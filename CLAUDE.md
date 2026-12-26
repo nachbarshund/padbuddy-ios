@@ -17,7 +17,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Bauen
 
-- `.github/workflows/build.yml` baut bei jedem Push, testet, archiviert ohne Signierung und legt Bilder aller Bildschirme als Artefakt `pictures` ab. Einen Bildschirm direkt öffnen: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`; Watch: `live`, `control`, `done`).
+- `.github/workflows/build.yml` baut bei jedem Push, testet, archiviert ohne Signierung und legt Bilder aller Bildschirme als Artefakte `pictures-…` ab. Einen Bildschirm direkt öffnen: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`; Watch: `live`, `control`, `done`).
 - Das Repository ist öffentlich, deshalb kosten Mac-Minuten bei GitHub nichts. Wird es privat, zählen sie zehnfach: dann den Auslöser auf `workflow_dispatch` beschränken.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.
