@@ -100,6 +100,58 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(week.map(\.isToday), [false, false, false, false, false, false, true])
     }
 
+    func testTreadmillData() throws {
+        // Speed, distance and elapsed time.
+        let plain = try XCTUnwrap(TreadmillData(Data([0x04, 0x04, 0x2C, 0x01, 0x7D, 0x00, 0x01, 0x96, 0x00])))
+        XCTAssertEqual(plain.speed, 3)
+        XCTAssertEqual(plain.meters, 65_661)
+        XCTAssertEqual(plain.seconds, 150)
+        // Average speed, distance, incline, energy, pulse and time.
+        let full = try XCTUnwrap(TreadmillData(Data([0x8E, 0x05, 0x90, 0x01, 1, 1, 10, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 99, 60, 0])))
+        XCTAssertEqual(full.speed, 4)
+        XCTAssertEqual(full.meters, 10)
+        XCTAssertEqual(full.seconds, 60)
+        // Bit 0 set: no speed in this message.
+        let more = try XCTUnwrap(TreadmillData(Data([0x05, 0x00, 10, 0, 0])))
+        XCTAssertNil(more.speed)
+        XCTAssertEqual(more.meters, 10)
+        XCTAssertNil(TreadmillData(Data([0x00])))
+        XCTAssertNil(TreadmillData(Data([0x00, 0x00, 0x2C])))
+        XCTAssertNil(TreadmillData(Data([0x04, 0x00, 0x2C, 0x01, 0x7D])))
+    }
+
+    func testBeltProtocol() {
+        XCTAssertEqual(BeltProtocol(services: ["1826": ["2ACD", "2AD9"], "FE00": ["FE01", "FE02"]]), .ftms(hasSpeed: true, hasControl: true))
+        XCTAssertEqual(BeltProtocol(services: ["FE00": ["FE01", "FE02"]]), .kingSmith)
+        XCTAssertEqual(BeltProtocol(services: ["FFF0": ["FFF1", "FFF2"]]), .fitShow)
+        XCTAssertEqual(BeltProtocol(services: ["180A": ["2A29"]]), .unknown)
+        XCTAssertEqual(BeltProtocol.shortID("0000fe00-0000-1000-8000-00805f9b34fb"), "FE00")
+        XCTAssertEqual(BeltProtocol.shortID("6E400001-B5A3-F393-E0A9-E50E24DCCA9E"), "6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
+        XCTAssertTrue(BeltProtocol.looksLikeBelt(name: "KS-HD-Z1D", services: []))
+        XCTAssertTrue(BeltProtocol.looksLikeBelt(name: nil, services: ["1826"]))
+        XCTAssertFalse(BeltProtocol.looksLikeBelt(name: "Kopfhörer", services: ["180F"]))
+    }
+
+    func testBeltReport() {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        var report = BeltReport(name: "Test", start: begin)
+        report.services = [.init(id: "1826", characteristics: [.init(id: "2ACD", properties: ["melden"])]),
+                           .init(id: "180A", characteristics: [.init(id: "2A29", properties: ["lesen"])])]
+        let value = Data([0x00, 0x00, 0xC8, 0x00])
+        report.receive(value, service: "1826", characteristic: "2ACD", now: begin.addingTimeInterval(2))
+        report.receive(value, service: "1826", characteristic: "2ACD", now: begin.addingTimeInterval(3))
+        report.receive(Data("Pad".utf8), service: "180A", characteristic: "2A29", now: begin.addingTimeInterval(4))
+        report.note("DISPLAY: 2 km/h", now: begin.addingTimeInterval(5))
+        XCTAssertEqual(report.log.count, 3, "The same value again is not logged")
+        XCTAssertEqual(report.treadmillData?.speed, 2)
+        for part in ["2ACD Laufband-Werte [melden] = 00 00 C8 00", "2.0  2ACD: 00 00 C8 00", "2A29: „Pad“", "5.0  DISPLAY: 2 km/h"] {
+            XCTAssertTrue(report.text.contains(part), part)
+        }
+        for _ in 0..<BeltReport.logLimit { report.note("x", now: begin) }
+        XCTAssertEqual(report.log.count, BeltReport.logLimit)
+        XCTAssertEqual(report.droppedEntries, 3)
+    }
+
     func testFormat() {
         XCTAssertEqual(Format.whole(4166.7), "4.167")
         XCTAssertEqual(Format.speed(4), "4,0")

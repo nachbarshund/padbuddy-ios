@@ -12,12 +12,17 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Demo-Modus
 
-- Das Training ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Es gibt kein Bluetooth, kein HealthKit und keine Verbindung zwischen iPhone und Watch.
+- Das Training ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Es gibt kein HealthKit und keine Verbindung zwischen iPhone und Watch.
 - Jeder iPhone-Bildschirm mit erfundenen Werten trägt das Zeichen „DEMO“, auf der Watch steht es am Start und am Ende. Nie „In Health gespeichert“ zeigen, solange das nicht stimmt.
+
+## Laufband (Bluetooth)
+
+- `BeltScanner` sucht ohne Filter, weil manche Bänder ein eigenes Protokoll statt FTMS nutzen, und liest nur mit: lesen und abonnieren, nie `writeValue`. Start und Tempo erst, wenn Christopher es will, und dann mit Bestätigung, niedrigstem Anlauftempo und Stopp auch ohne App.
+- `BeltProtocol` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
 
 ## Bauen
 
-- `.github/workflows/build.yml` baut bei jedem Push, testet, archiviert ohne Signierung und legt Bilder aller Bildschirme als Artefakte `pictures-…` ab. Einen Bildschirm direkt öffnen: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`; Watch: `live`, `control`, `done`).
+- `.github/workflows/build.yml` baut bei jedem Push, testet, archiviert ohne Signierung und legt Bilder aller Bildschirme als Artefakte `pictures-…` ab. Einen Bildschirm direkt öffnen: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`; Watch: `live`, `control`, `done`).
 - Das Repository ist öffentlich, deshalb kosten Mac-Minuten bei GitHub nichts. Wird es privat, zählen sie zehnfach: dann den Auslöser auf `workflow_dispatch` beschränken.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.

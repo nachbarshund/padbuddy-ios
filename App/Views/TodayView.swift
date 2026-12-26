@@ -6,12 +6,14 @@ struct TodayView: View {
     @AppStorage("speed") private var speed = 4.0
     @AppStorage("minutes") private var minutes = 45
     @State private var showsSettings = StartScreen.name == "settings"
+    @State private var showsBelt = StartScreen.name?.hasPrefix("belt") == true
 
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
                 header
                 startCard
+                beltButton
                 week
                 if let latest = store.latest { row(latest) }
             }
@@ -21,6 +23,30 @@ struct TodayView: View {
         .background(.black)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsSettings) { SettingsView() }
+        .sheet(isPresented: $showsBelt) { BeltView() }
+    }
+
+    private var beltButton: some View {
+        Button { showsBelt = true } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "antenna.radiowaves.left.and.right")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Laufband verbinden").font(.system(size: 17, weight: .bold))
+                    Text("Suchen und Bluetooth testen").font(.system(size: 15)).foregroundStyle(Theme.label)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(minHeight: 72)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var header: some View {

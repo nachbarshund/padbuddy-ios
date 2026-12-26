@@ -42,7 +42,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: iphone, system: iOS, device: iPhone 17, id: com.zotter.padbuddy, screens: today live detail settings }
+          - { name: iphone, system: iOS, device: iPhone 17, id: com.zotter.padbuddy, screens: today live detail settings belt belt-search belt-connected }
           - { name: watch, system: watchOS, device: Apple Watch Series, id: com.zotter.padbuddy.watchkitapp, screens: start live control done }
           - { name: watch-small, system: watchOS, device: Apple Watch SE, id: com.zotter.padbuddy.watchkitapp, screens: start live control done }
     steps:
