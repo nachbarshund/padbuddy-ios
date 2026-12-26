@@ -1,0 +1,150 @@
+import SwiftUI
+
+struct TodayView: View {
+    var start: (Double, Int) -> Void
+    @Environment(WalkStore.self) private var store
+    @AppStorage("speed") private var speed = 4.0
+    @AppStorage("minutes") private var minutes = 45
+    @State private var showsSettings = StartScreen.name == "settings"
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 28) {
+                header
+                startCard
+                week
+                if let latest = store.latest { row(latest) }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+        }
+        .background(.black)
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showsSettings) { SettingsView() }
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Logo(width: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 8) {
+                    Text("PadBuddy").font(.system(size: 30, weight: .heavy)).accessibilityAddTraits(.isHeader)
+                    DemoBadge()
+                }
+                Text("Your Walking Pad Companion").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.label)
+            }
+            Spacer(minLength: 0)
+            Button { showsSettings = true } label: {
+                Image(systemName: "person")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.surface, in: Circle())
+            }
+            .accessibilityLabel("Körperdaten und Einstellungen")
+        }
+    }
+
+    private var startCard: some View {
+        VStack(spacing: 18) {
+            SpeedControl(speed: speed, numberSize: 80, buttonSize: 56) { speed = WalkMath.changed(speed, by: $0) }
+            HStack(spacing: 8) {
+                ForEach([15, 30, 45, 60], id: \.self) { choice in
+                    Button { minutes = choice } label: {
+                        Text("\(choice) min")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(choice == minutes ? .black : .white)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(choice == minutes ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                    }
+                    .accessibilityAddTraits(choice == minutes ? .isSelected : [])
+                }
+            }
+            Button { start(speed, minutes) } label: {
+                Label("Demo-Training starten", systemImage: "play")
+            }
+            .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
+            HStack(spacing: 18) {
+                estimate(.steps, "\(Format.whole(WalkMath.steps(speed: speed, minutes: Double(minutes), body: store.body))) Schritte")
+                estimate(.calories, "\(Format.whole(WalkMath.activeCalories(speed: speed, minutes: Double(minutes), body: store.body))) kcal")
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(20)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
+    }
+
+    private func estimate(_ icon: WalkIcon, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            icon.view(size: 16)
+            Text("≈ \(text)").font(.system(size: 15)).foregroundStyle(Theme.label)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var week: some View {
+        let days = store.week()
+        let highest = max(days.map(\.steps).max() ?? 0, 1)
+        return VStack(spacing: 14) {
+            HStack {
+                Text("Diese Woche").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
+                Spacer()
+                HStack(spacing: 6) {
+                    WalkIcon.steps.view(size: 18)
+                    Text(Format.whole(days.reduce(0) { $0 + $1.steps })).numberStyle(20)
+                }
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(days) { day in
+                    VStack(spacing: 8) {
+                        RoundedRectangle(cornerRadius: day.steps > 0 ? 10 : 2)
+                            .fill(day.steps > 0 ? (day.isToday ? Theme.accent : Theme.accentDim) : Theme.surfaceHigh)
+                            .frame(height: max(4, 100 * day.steps / highest))
+                        Text(day.name)
+                            .font(.system(size: 14, weight: day.isToday ? .bold : .regular))
+                            .foregroundStyle(day.isToday ? .white : Theme.label)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(day.name): \(Format.whole(day.steps)) Schritte")
+                }
+            }
+            .frame(height: 128, alignment: .bottom)
+        }
+    }
+
+    private func row(_ record: WalkRecord) -> some View {
+        NavigationLink(value: record.id) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(Format.day(record.start)), \(Format.time(record.start))").font(.system(size: 17, weight: .bold))
+                    Text("\(Format.whole(record.minutes)) min bei \(Format.speed(record.speed)) km/h").font(.system(size: 15)).foregroundStyle(Theme.label)
+                }
+                Spacer()
+                HStack(spacing: 8) {
+                    WalkIcon.steps.view(size: 20)
+                    Text(Format.whole(record.steps)).numberStyle(30)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(minHeight: 72)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct BigButtonStyle: ButtonStyle {
+    var foreground: Color
+    var background: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 19, weight: .bold))
+            .foregroundStyle(foreground)
+            .frame(maxWidth: .infinity, minHeight: 58)
+            .background(background, in: Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}

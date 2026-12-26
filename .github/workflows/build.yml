@@ -1,0 +1,64 @@
+# Builds the iPhone app with the watch app inside, runs the tests and takes pictures of the screens.
+# Signs and uploads nothing: TestFlight builds come from Xcode Cloud.
+name: Build
+on:
+  push:
+    paths-ignore: ["**.md", "!CHANGELOG.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pick simulators
+        run: |
+          xcodebuild -version
+          id() { xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for r in sorted(json.load(sys.stdin)['devices'].items(), reverse=True) if '$1' in r[0] for d in r[1] if d['name'].startswith('$2')))"; }
+          IPHONE=$(id iOS 'iPhone 17'); WATCH=$(id watchOS 'Apple Watch Series'); SMALL_WATCH=$(id watchOS 'Apple Watch SE')
+          printf 'IPHONE=%s\nWATCH=%s\nSMALL_WATCH=%s\n' "$IPHONE" "$WATCH" "$SMALL_WATCH" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project PadBuddy.xcodeproj -scheme PadBuddy -destination "id=$IPHONE" -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E 'error|warning:|Test Case|Executed|\*\*'
+      - name: Archive for devices, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild archive -project PadBuddy.xcodeproj -scheme PadBuddy -destination 'generic/platform=iOS' -derivedDataPath build -archivePath build/PadBuddy.xcarchive CODE_SIGNING_ALLOWED=NO | grep -E 'error|warning:|\*\*'
+          APP=build/PadBuddy.xcarchive/Products/Applications/PadBuddy.app
+          for PLIST in "$APP/Info.plist" "$APP/Watch/PadBuddyWatch.app/Info.plist"; do
+            for KEY in CFBundleIdentifier CFBundleShortVersionString ITSAppUsesNonExemptEncryption CFBundleIcons; do
+              echo "$KEY: $(plutil -extract "$KEY" json -o - "$PLIST" 2>/dev/null || plutil -extract "$KEY" raw -o - "$PLIST")"
+            done
+          done
+          ls "$APP" "$APP/Watch/PadBuddyWatch.app"
+      - name: Pictures
+        run: |
+          mkdir shots
+          shoot() {
+            local NAME=$1 UDID=$2 APP=$3 ID=$4 PAGE; shift 4
+            xcrun simctl bootstatus "$UDID" -b > /dev/null
+            xcrun simctl install "$UDID" "$APP"
+            for PAGE in "$@"; do
+              xcrun simctl launch --terminate-running-process "$UDID" "$ID" -screen "$PAGE"
+              sleep 8
+              xcrun simctl io "$UDID" screenshot "shots/$NAME-$PAGE.png"
+            done
+          }
+          PRODUCTS=build/Build/Products
+          shoot iphone "$IPHONE" $PRODUCTS/Debug-iphonesimulator/PadBuddy.app com.zotter.padbuddy today live detail settings
+          for SIZE in WATCH SMALL_WATCH; do
+            shoot "$SIZE" "${!SIZE}" $PRODUCTS/Debug-watchsimulator/PadBuddyWatch.app com.zotter.padbuddy.watchkitapp start live control done
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures
+          path: shots
+          retention-days: 7
+          if-no-files-found: ignore
