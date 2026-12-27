@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.5.0 · 27.12.2026
+### Start und Stopp für „LJJ-sports“
+Laufbänder von LIJIUJIA stehen jetzt mit beiden Namen einzeln in der Suche, wähle am besten „LJJ-sports“. PadBuddy meldet sich nach dem Verbinden selbst am Band an, danach kannst Du starten und stoppen, auch wenn das Band nicht antwortet. Vor dem Start fragt PadBuddy nach. Halte beim Ausprobieren die Fernbedienung bereit.
+
 ## 0.4.0 · 27.12.2026
 ### Steuerung für Laufbänder von LIJIUJIA
 Laufbänder mit dem Namen „LJJ-…“ lehnen Befehle nach dem Standard ab. PadBuddy versucht es jetzt auf dem Weg des Herstellers: erst freischalten, dann starten. Der Startknopf erscheint nur, wenn das Band passend antwortet. Halte beim Ausprobieren die Fernbedienung bereit.

@@ -73,7 +73,7 @@ struct BeltView: View {
 
     private var isBusy: Bool { [.searching, .connecting, .reading, .connected].contains(scanner.phase) }
 
-    private var canControl: Bool { scanner.phase == .connected && scanner.canControl && scanner.report?.speedRange != nil }
+    private var canControl: Bool { scanner.phase == .connected && scanner.canControl }
 
     private func leave(_ step: Leaving) {
         if scanner.isMoving, !scanner.isExample { leaving = step } else { finish(step) }
@@ -148,7 +148,7 @@ struct BeltView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(device.name ?? "Ohne Namen").font(.system(size: 17, weight: .bold))
                 if device.looksLikeBelt {
-                    Text("Vermutlich ein Laufband").font(.system(size: 15)).foregroundStyle(Theme.accent)
+                    Text(device.isLJJSports ? "Laufband, am besten dieses" : "Vermutlich ein Laufband").font(.system(size: 15)).foregroundStyle(Theme.accent)
                 }
             }
             Spacer(minLength: 0)
@@ -177,10 +177,8 @@ struct BeltView: View {
             }
             .padding(.horizontal, 14)
         }
-        if canControl, let range = report.speedRange {
+        if canControl, let range = scanner.speedRange {
             controlCard(range)
-        } else if isConnected, scanner.needsUnlock {
-            unlockCard
         } else if isConnected {
             testCard
         }
@@ -202,22 +200,6 @@ struct BeltView: View {
             .tint(Theme.label)
     }
 
-    private var unlockCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Steuerung freischalten").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
-            Text("Dein Laufband nimmt Befehle nur auf dem Weg des Herstellers an. Der ist für ein ähnliches Modell beschrieben, für Deins noch nicht erprobt. Das Band sollte beim Freischalten stehen bleiben. Stell Dich trotzdem daneben und halte die Fernbedienung bereit.")
-                .font(.system(size: 15)).foregroundStyle(Theme.label)
-            if let message = scanner.message {
-                Text(message).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
-            }
-            Button { scanner.unlock() } label: { Label(scanner.isWaiting ? "Warte auf Antwort …" : "Freischalten", systemImage: "lock.open") }
-                .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
-                .disabled(scanner.isWaiting)
-        }
-        .padding(20)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
-    }
-
     private func controlCard(_ range: ClosedRange<Double>) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Band steuern").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
@@ -228,8 +210,19 @@ struct BeltView: View {
             }
             Button { asksToStart = true } label: { Label("Band starten", systemImage: "play.fill") }
                 .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
-                .disabled(scanner.isMoving || scanner.isWaiting)
-                .opacity(scanner.isMoving ? 0.4 : 1)
+                .disabled(!scanner.canStart)
+                .opacity(scanner.canStart ? 1 : 0.4)
+            if scanner.canGreetAgain {
+                Button { scanner.greet() } label: { Label("Noch einmal anmelden", systemImage: "arrow.clockwise") }
+                    .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
+            }
+            Button {
+                scanner.note("PIEPTON")
+                lastNote = "PIEPTON"
+            } label: {
+                Label(lastNote == "PIEPTON" ? "Piepton notiert" : "Es hat gepiepst (nur Notiz)", systemImage: "bell")
+            }
+            .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
             HStack(spacing: 8) {
                 ForEach([1.0, 2, 3].filter(range.contains), id: \.self) { speed in
                     let isCurrent = abs(speed - scanner.speed) < 0.05

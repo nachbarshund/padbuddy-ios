@@ -27,6 +27,8 @@ struct BeltReport: Equatable {
     var start: Date
     var advertisedServices: [String] = []
     var companyID: String?
+    /// Every name the device announced itself with, and what came along.
+    var announcements: [String] = []
     var services: [Service] = []
     private(set) var log: [Entry] = []
     private(set) var droppedEntries = 0
@@ -96,6 +98,7 @@ struct BeltReport: Equatable {
             "Angekündigte Dienste: \(advertisedServices.isEmpty ? "keine" : advertisedServices.joined(separator: ", "))",
         ]
         if let companyID { lines.append("Hersteller-Nummer: \(companyID)") }
+        lines += announcements.map { "Ankündigung: \($0)" }
         lines += ["", "DIENSTE"]
         for service in services {
             lines.append(Self.title(service.id))

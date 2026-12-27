@@ -2,11 +2,12 @@ import Foundation
 
 /// Commands for LIJIUJIA treadmills ("LJJ-…") that announce FTMS but refuse every command there.
 /// They listen on the maker's own service FFB0: FFB2 takes commands, FFB1 reports.
-/// Protocol: https://github.com/JordanNewell/hnk-treadmill-remote (LJJ P6, taken from the maker's app FITIME).
+/// Protocol: https://github.com/JordanNewell/hnk-treadmill-remote (LJJ P6), checked against the maker's app FITIME.
+/// Like FITIME, it does not insist on an answer to the greeting: some belts might stay silent and still obey.
 ///
 /// Knows nothing about CoreBluetooth: every call returns the command to write now, if there is one, and `timeout`
 /// has to be called after its `wait`. Commands are not acknowledged, only the reported speed tells what the belt does.
-/// Nothing can start the belt before it has answered in this protocol.
+/// Only `start` can start the belt. `stop` works at any time, also before the greeting.
 struct LJJControl: Equatable {
     enum Command: Equatable {
         case hello, ready, start, stop
@@ -30,8 +31,8 @@ struct LJJControl: Equatable {
 
         var text: String {
             switch self {
-            case .hello: "Freischalten 1"
-            case .ready: "Freischalten 2"
+            case .hello: "Anmelden 1"
+            case .ready: "Anmelden 2"
             case .start: "Start"
             case .stop: "Stopp"
             case .speed(let speed): "Tempo \(Format.speed(speed)) km/h"
@@ -57,8 +58,11 @@ struct LJJControl: Equatable {
     private(set) var message: String?
     /// The belt got a start and no stop since.
     private(set) var isStarted = false
+    /// The belt has said something in this protocol.
+    private(set) var hasAnswered = false
+    /// Slowest and fastest speed, if the belt told it.
+    private(set) var speedRange: ClosedRange<Double>?
     private var pending: Command?
-    private var hasAnswered = false
     private var lowestSpeed: Double?
     private var sawMovement = false
     private var stopAttempts = 0
@@ -69,7 +73,7 @@ struct LJJControl: Equatable {
     var isWaiting: Bool { pending != nil }
 
     mutating func unlock() -> Command? {
-        guard phase == .locked else { return nil }
+        guard phase != .unlocking, !isMoving, pending == nil else { return nil }
         phase = .unlocking
         hasAnswered = false
         message = nil
@@ -94,7 +98,8 @@ struct LJJControl: Equatable {
     }
 
     mutating func stop() -> Command? {
-        guard phase == .ready else { return nil }
+        // A stop also ends the greeting, its next part must not follow.
+        phase = .ready
         message = nil
         lowestSpeed = nil
         stopsCountdown = isStarted && !sawMovement
@@ -103,11 +108,27 @@ struct LJJControl: Equatable {
         return send(.stop)
     }
 
-    /// Something arrived on FFB1. The belt stays silent there until it accepts the greeting.
+    /// The speed in a report from FFB1. "91" with F3 only says that the belt runs.
+    static func speed(in data: Data) -> Double? {
+        guard let bytes = checked(data), bytes[2] == 0x92 || (bytes[2] == 0x91 && bytes[7] != 0xF3) else { return nil }
+        return Double(bytes[6]) / 10
+    }
+
+    private static func checked(_ data: Data) -> [UInt8]? {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 9, bytes[0] == 0xFA, bytes[1] == 0xEF,
+              bytes.dropFirst(2).dropLast().reduce(0, &+) == bytes.last else { return nil }
+        return bytes
+    }
+
+    /// Something arrived on FFB1.
     mutating func received(_ data: Data) {
         let bytes = [UInt8](data.prefix(3))
         guard bytes.count == 3, bytes[0] == 0xFA, bytes[1] == 0xEF, (0x90...0x9F).contains(bytes[2]) else { return }
         hasAnswered = true
+        if let report = Self.checked(data), report[2] == 0x90, report[5] > 0, report[5] <= report[6] {
+            speedRange = Double(report[5]) / 10...Double(report[6]) / 10
+        }
         if pending == .ready {
             pending = nil
             phase = .ready
@@ -148,13 +169,13 @@ struct LJJControl: Equatable {
             }
             return command
         case .ready:
-            phase = .locked
-            message = "Das Band hat auf das Freischalten nicht geantwortet. Bitte schick den Bericht. Gibt es in der Suche auch ein Gerät „LJJ-sports“, versuch es damit."
+            phase = .ready
+            message = "Das Band hat auf die Anmeldung nicht geantwortet. Start und Stopp kannst Du trotzdem ausprobieren."
             return nil
         case .start:
             // Stop, so that it does not start late, when nobody expects it anymore.
             let command = stop()
-            message = "Das Band ist nicht angelaufen. PadBuddy hat zur Sicherheit Stopp gesendet."
+            message = "Das Band hat keine Bewegung gemeldet. PadBuddy hat zur Sicherheit Stopp gesendet."
             return command
         case .stop:
             if stopAttempts < 3, speed > 0 || stopsCountdown {

@@ -204,17 +204,20 @@ final class PadBuddyTests: XCTestCase {
         return control
     }
 
-    func testLJJStartsOnlyAfterAnAnswer() {
+    func testLJJGreeting() {
         var control = LJJControl()
-        XCTAssertNil(control.start(lowest: 1))
-        XCTAssertNil(control.stop())
+        XCTAssertNil(control.start(lowest: 1), "Not before the greeting")
         _ = control.unlock()
         XCTAssertEqual(control.timeout(), .ready)
         control.received(Data([0x01, 0x02, 0x03]))
-        XCTAssertNil(control.start(lowest: 1), "Something else is no answer")
+        XCTAssertEqual(control.phase, .unlocking, "Something else is no answer")
         XCTAssertNil(control.timeout())
-        XCTAssertEqual(control.phase, .locked)
+        XCTAssertFalse(control.hasAnswered)
         XCTAssertNotNil(control.message)
+        XCTAssertEqual(control.unlock(), .hello, "The greeting can be repeated")
+        XCTAssertEqual(control.timeout(), .ready)
+        XCTAssertNil(control.timeout())
+        XCTAssertEqual(control.start(lowest: 1), .start, "Like FITIME, also without an answer")
 
         control = LJJControl()
         _ = control.unlock()
@@ -223,6 +226,27 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(control.timeout(), .ready)
         XCTAssertEqual(control.phase, .ready)
         XCTAssertFalse(control.isWaiting)
+    }
+
+    func testLJJStopWorksAtAnyTime() {
+        var control = LJJControl()
+        XCTAssertEqual(control.stop(), .stop)
+        control = LJJControl()
+        _ = control.unlock()
+        XCTAssertEqual(control.stop(), .stop)
+        XCTAssertNil(control.timeout(), "The greeting does not go on")
+        XCTAssertFalse(control.isWaiting)
+    }
+
+    func testLJJReports() {
+        XCTAssertEqual(LJJControl.speed(in: Data([0xFA, 0xEF, 0x92, 0, 0, 0, 0, 0, 0x92])), 0)
+        XCTAssertEqual(LJJControl.speed(in: Data([0xFA, 0xEF, 0x92, 0, 0, 0, 10, 0, 0x9C])), 1)
+        XCTAssertNil(LJJControl.speed(in: Data([0xFA, 0xEF, 0x92, 0, 0, 0, 10, 0, 0x9D])), "Wrong checksum")
+        XCTAssertNil(LJJControl.speed(in: Data([0xFA, 0xEF, 0x91, 0, 0, 0, 0, 0xF3, 0x84])), "Runs, but no speed")
+        XCTAssertNil(LJJControl.speed(in: Data([0xFA, 0xEF, 0x92])))
+        var control = LJJControl()
+        control.received(Data([0xFA, 0xEF, 0x90, 0, 0, 10, 60, 0, 0xD6]))
+        XCTAssertEqual(control.speedRange, 1...6)
     }
 
     func testLJJStartSpeedStop() {

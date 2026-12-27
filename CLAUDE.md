@@ -18,7 +18,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 ## Laufband (Bluetooth)
 
 - `BeltScanner` sucht ohne Filter, weil manche Bänder ein eigenes Protokoll statt FTMS nutzen. Befehle gehen nur an den FTMS-Steuerpunkt `2AD9` oder, bei Geräten namens „LJJ-…“, an `FFB2`. Nie geratene Bytes senden, nur dokumentierte.
-- `LJJControl`: Diese Bänder lehnen über `2AD9` alles ab (`80 00 05`). Das Protokoll stammt aus https://github.com/JordanNewell/hnk-treadmill-remote. Start gibt es erst, wenn das Band auf `FFB1` mit `FA EF 9x` geantwortet hat.
+- `LJJControl`: Diese Bänder lehnen über `2AD9` alles ab (`80 00 05`). Das Protokoll stammt aus https://github.com/JordanNewell/hnk-treadmill-remote. Reihenfolge wie in FITIME (in der Android-App nachgelesen): `88`, Modell `2A24` lesen, `FFB1` abonnieren, dann `07 00 00 00 00 2C 09`. Auch FITIME wartet auf keine Antwort, darum geht Start danach auch ohne. Andere Meldungen erst nach der Anmeldung abonnieren, `2AD9` hier nie. Das Band kündigt sich abwechselnd als „LJJ-…“ und „LJJ-sports“ mit derselben Kennung an, die Suche zeigt beide getrennt und verbindet, wenn der gewählte Name gerade gesendet wird.
 - Sicherheit: Start nur nach Antippen und Bestätigung, nie automatisch. Anlauf mit dem niedrigsten Tempo. Stopp ist immer sichtbar und geht vor allen anderen Befehlen (`BeltControl` und `LJJControl`, getestet). Trennen bei laufendem Band fragt nach.
 - `BeltProtocol`, `BeltControl`, `LJJControl` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
 
