@@ -7,6 +7,8 @@ struct BeltReport: Equatable {
         var properties: [String]
         var value: Data?
         var error: String?
+        /// Also counts values that did not change and are not in the log.
+        var count = 0
     }
 
     struct Service: Equatable, Identifiable {
@@ -38,14 +40,25 @@ struct BeltReport: Equatable {
         services.first { $0.id == "1826" }?.characteristics.first { $0.id == "2ACD" }?.value.flatMap(TreadmillData.init)
     }
 
+    /// Slowest and fastest speed the device allows (2AD4).
+    var speedRange: ClosedRange<Double>? {
+        guard let value = services.first(where: { $0.id == "1826" })?.characteristics.first(where: { $0.id == "2AD4" })?.value, value.count >= 4 else { return nil }
+        let bytes = [UInt8](value)
+        let low = Double(Int(bytes[0]) | Int(bytes[1]) << 8) / 100
+        let high = Double(Int(bytes[2]) | Int(bytes[3]) << 8) / 100
+        return low > 0 && low <= high ? low...high : nil
+    }
+
     mutating func note(_ text: String, now: Date = .now) {
         guard log.count < Self.logLimit else { droppedEntries += 1; return }
         log.append(Entry(seconds: now.timeIntervalSince(start), text: text))
     }
 
-    /// Keeps the value and logs it if it changed.
+    /// Keeps the value and logs it if it changed. Answers and status messages are events, they are always logged.
     mutating func receive(_ value: Data, service: String, characteristic: String, now: Date = .now) {
-        guard let (s, c) = position(service, characteristic), services[s].characteristics[c].value != value else { return }
+        guard let (s, c) = position(service, characteristic) else { return }
+        services[s].characteristics[c].count += 1
+        guard services[s].characteristics[c].value != value || ["2AD9", "2ADA"].contains(characteristic) else { return }
         services[s].characteristics[c].value = value
         services[s].characteristics[c].error = nil
         note("\(characteristic): \(Self.describe(value, id: characteristic))", now: now)
@@ -89,6 +102,7 @@ struct BeltReport: Equatable {
             for item in service.characteristics {
                 var line = "  \(Self.title(item.id)) [\(item.properties.joined(separator: ", "))]"
                 if let value = item.value { line += " = \(Self.describe(value, id: item.id))" }
+                if item.count > 1 { line += " (\(item.count)-mal empfangen)" }
                 if let error = item.error { line += " Fehler: \(error)" }
                 lines.append(line)
             }

@@ -69,7 +69,7 @@ settings(app,
   "LD_RUNPATH_SEARCH_PATHS" => ["$(inherited)", "@executable_path/Frameworks"],
   "INFOPLIST_KEY_UIApplicationSceneManifest_Generation" => "YES",
   "INFOPLIST_KEY_UILaunchScreen_Generation" => "YES",
-  "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" => "PadBuddy sucht Dein Laufband und liest mit, welche Werte es sendet.",
+  "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" => "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.",
   "INFOPLIST_KEY_UIUserInterfaceStyle" => "Dark",
   "INFOPLIST_KEY_LSApplicationCategoryType" => "public.app-category.healthcare-fitness",
   "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" => "UIInterfaceOrientationPortrait")

@@ -132,6 +132,83 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertFalse(BeltProtocol.looksLikeBelt(name: "Kopfhörer", services: ["180F"]))
     }
 
+    func testStartAsksForControlAndKeepsTheLowestSpeed() {
+        var control = BeltControl()
+        XCTAssertNil(control.setSpeed(2), "No speed while the belt stands")
+        XCTAssertEqual(control.start(lowest: 1), .request)
+        XCTAssertFalse(control.isMoving)
+        XCTAssertEqual(control.answer(Data([0x80, 0x00, 0x01])), .start)
+        XCTAssertTrue(control.isMoving)
+        XCTAssertNil(control.start(lowest: 1))
+        XCTAssertNil(control.received(speed: 0), "The countdown before the belt moves")
+        XCTAssertTrue(control.isMoving)
+        XCTAssertNil(control.answer(Data([0x80, 0x07, 0x01])))
+        XCTAssertNil(control.received(speed: 1))
+        XCTAssertEqual(control.received(speed: 1.5), .speed(1))
+        XCTAssertNil(control.received(speed: 1.8), "Only once")
+        XCTAssertNil(control.setSpeed(3), "Waits for the answer")
+        XCTAssertEqual(control.answer(Data([0x80, 0x02, 0x01])), .speed(3))
+        XCTAssertNil(control.answer(Data([0x80, 0x02, 0x01])))
+        XCTAssertNil(control.received(speed: 0))
+        XCTAssertFalse(control.isMoving, "Stopped with the remote")
+    }
+
+    func testStopGoesFirst() {
+        var control = BeltControl()
+        _ = control.start(lowest: 1)
+        XCTAssertEqual(control.stop(), .stop)
+        XCTAssertNil(control.answer(Data([0x80, 0x00, 0x01])), "The late answer must not release the start")
+        XCTAssertEqual(control.answer(Data([0x80, 0x08, 0x05])), .request)
+        XCTAssertEqual(control.answer(Data([0x80, 0x00, 0x04])), .stop, "Tried again even without control")
+        XCTAssertNil(control.answer(Data([0x80, 0x08, 0x01])))
+        XCTAssertFalse(control.isMoving)
+        XCTAssertNil(control.message)
+
+        _ = control.received(speed: 1)
+        XCTAssertTrue(control.isMoving)
+        control.fellSilent()
+        XCTAssertFalse(control.isMoving, "The last value before the stop was not zero")
+    }
+
+    func testMissingAnswers() {
+        var control = BeltControl()
+        _ = control.start(lowest: 1)
+        XCTAssertNil(control.timeout(), "No start without control")
+        XCTAssertFalse(control.isMoving)
+        XCTAssertNotNil(control.message)
+        XCTAssertEqual(control.stop(), .stop)
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertNil(control.timeout())
+        XCTAssertTrue(control.message?.contains("Fernbedienung") == true)
+
+        _ = control.start(lowest: 1)
+        _ = control.answer(Data([0x80, 0x00, 0x01]))
+        XCTAssertNil(control.answer(Data([0x80, 0x07, 0x04])))
+        XCTAssertFalse(control.isMoving, "The belt refused to start")
+    }
+
+    func testCommandBytes() {
+        XCTAssertEqual(BeltControl.Command.request.data, Data([0x00]))
+        XCTAssertEqual(BeltControl.Command.start.data, Data([0x07]))
+        XCTAssertEqual(BeltControl.Command.stop.data, Data([0x08, 0x01]))
+        XCTAssertEqual(BeltControl.Command.speed(3).data, Data([0x02, 0x2C, 0x01]))
+    }
+
+    /// What a real treadmill (LJJ-sports) sent.
+    func testRealTreadmill() throws {
+        let data = try XCTUnwrap(TreadmillData(Data([0x84, 0x05] + [UInt8](repeating: 0, count: 13))))
+        XCTAssertEqual(data, try XCTUnwrap(TreadmillData(Data([0x04, 0x04, 0, 0, 0, 0, 0, 0, 0]))))
+        let running = try XCTUnwrap(TreadmillData(Data([0x84, 0x05, 0x64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0B, 0])))
+        XCTAssertEqual(running.speed, 1)
+        XCTAssertEqual(running.seconds, 11)
+        var report = BeltReport(name: "Test", start: .now)
+        report.services = [.init(id: "1826", characteristics: [.init(id: "2AD4", properties: ["lesen"])])]
+        XCTAssertNil(report.speedRange)
+        report.receive(Data([0x64, 0x00, 0x58, 0x02, 0x0A, 0x00]), service: "1826", characteristic: "2AD4")
+        XCTAssertEqual(report.speedRange, 1...6)
+    }
+
     func testBeltReport() {
         let begin = Date(timeIntervalSinceReferenceDate: 0)
         var report = BeltReport(name: "Test", start: begin)
@@ -144,7 +221,7 @@ final class PadBuddyTests: XCTestCase {
         report.note("DISPLAY: 2 km/h", now: begin.addingTimeInterval(5))
         XCTAssertEqual(report.log.count, 3, "The same value again is not logged")
         XCTAssertEqual(report.treadmillData?.speed, 2)
-        for part in ["2ACD Laufband-Werte [melden] = 00 00 C8 00", "2.0  2ACD: 00 00 C8 00", "2A29: „Pad“", "5.0  DISPLAY: 2 km/h"] {
+        for part in ["2ACD Laufband-Werte [melden] = 00 00 C8 00 (2-mal empfangen)", "2.0  2ACD: 00 00 C8 00", "2A29: „Pad“", "5.0  DISPLAY: 2 km/h"] {
             XCTAssertTrue(report.text.contains(part), part)
         }
         for _ in 0..<BeltReport.logLimit { report.note("x", now: begin) }

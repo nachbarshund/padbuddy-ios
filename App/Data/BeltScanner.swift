@@ -1,8 +1,8 @@
 import CoreBluetooth
 import Observation
 
-/// Searches for the treadmill, connects and listens. It only reads and subscribes and never writes a command,
-/// so it can't start the belt or change its speed. Bluetooth calls back on the main queue.
+/// Searches for the treadmill, connects, listens and passes on commands. Nothing here starts the belt by itself:
+/// `startBelt` is only called after a tap and a confirmation. Bluetooth calls back on the main queue.
 @Observable
 final class BeltScanner: NSObject {
     enum Phase: Equatable {
@@ -26,12 +26,18 @@ final class BeltScanner: NSObject {
     private(set) var devices: [Device] = []
     private(set) var report: BeltReport?
     private(set) var isExample = false
+    private(set) var control = BeltControl()
+    /// The treadmill takes commands and its answers arrive.
+    private(set) var canControl = false
 
     @ObservationIgnored private var central: CBCentralManager?
     @ObservationIgnored private var peripherals: [UUID: CBPeripheral] = [:]
     @ObservationIgnored private var current: CBPeripheral?
     @ObservationIgnored private var openServices = 0
     @ObservationIgnored private var timeout: Timer?
+    @ObservationIgnored private var controlPoint: CBCharacteristic?
+    @ObservationIgnored private var answerTimeout: Timer?
+    @ObservationIgnored private var silence: Timer?
 
     /// Likely treadmills first, then the closest.
     var sortedDevices: [Device] {
@@ -84,6 +90,35 @@ final class BeltScanner: NSObject {
         report?.note(text)
     }
 
+    // MARK: Commands
+
+    func startBelt() {
+        guard canControl, let lowest = report?.speedRange?.lowerBound else { return }
+        send(control.start(lowest: lowest))
+    }
+
+    func stopBelt() { send(control.stop()) }
+
+    func setSpeed(_ speed: Double) {
+        guard report?.speedRange?.contains(speed) == true else { return }
+        send(control.setSpeed(speed))
+    }
+
+    private func send(_ command: BeltControl.Command?) {
+        if control.inFlight == nil { answerTimeout?.invalidate() }
+        guard let command, let current, let controlPoint else { return }
+        report?.note("GESENDET \(command.text): \(BeltReport.describe(command.data, id: "2AD9"))")
+        current.writeValue(command.data, for: controlPoint, type: .withResponse)
+        answerTimeout?.invalidate()
+        answerTimeout = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            self.report?.note("Keine Antwort")
+            self.send(self.control.timeout())
+        }
+    }
+
+    // MARK: Search and connection
+
     private func scan() {
         guard let central, central.state == .poweredOn, phase == .searching else { return }
         // A device that another app is connected to no longer announces itself.
@@ -118,6 +153,12 @@ final class BeltScanner: NSObject {
         timeout?.invalidate()
         timeout = nil
         guard let peripheral = current else { return }
+        let message = control.isMoving ? "\(message) Das Band läuft vielleicht noch. Stopp es mit der Fernbedienung." : message
+        answerTimeout?.invalidate()
+        silence?.invalidate()
+        controlPoint = nil
+        canControl = false
+        control = BeltControl()
         current = nil
         report?.note(message)
         central?.cancelPeripheralConnection(peripheral)
@@ -191,8 +232,8 @@ extension BeltScanner: CBPeripheralDelegate {
         for characteristic in characteristics {
             let id = characteristic.uuid.shortID
             if characteristic.properties.contains(.read), !BeltProtocol.privateIDs.contains(id) { peripheral.readValue(for: characteristic) }
-            // The control point only answers commands, and none are sent.
-            if !characteristic.properties.isDisjoint(with: [.notify, .indicate]), id != "2AD9" { peripheral.setNotifyValue(true, for: characteristic) }
+            if id == "2AD9" { controlPoint = characteristic }
+            if !characteristic.properties.isDisjoint(with: [.notify, .indicate]) { peripheral.setNotifyValue(true, for: characteristic) }
         }
         openServices -= 1
         finishReading()
@@ -205,11 +246,28 @@ extension BeltScanner: CBPeripheralDelegate {
             report?.fail(error.localizedDescription, service: service, characteristic: id)
         } else if let value = characteristic.value {
             report?.receive(value, service: service, characteristic: id)
+            switch id {
+            case "2ACD":
+                silence?.invalidate()
+                silence = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in self?.control.fellSilent() }
+                if let speed = TreadmillData(value)?.speed { send(control.received(speed: speed)) }
+            case "2AD9": send(control.answer(value))
+            case "2ADA": control.received(status: value)
+            default: break
+            }
         }
     }
 
+    func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+        guard peripheral === current, let error else { return }
+        report?.note("Senden fehlgeschlagen: \(error.localizedDescription)")
+        send(control.timeout())
+    }
+
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
-        guard peripheral === current, let error, let service = characteristic.service?.uuid.shortID else { return }
+        guard peripheral === current, let service = characteristic.service?.uuid.shortID else { return }
+        if characteristic === controlPoint { canControl = characteristic.isNotifying }
+        guard let error else { return }
         report?.fail(error.localizedDescription, service: service, characteristic: characteristic.uuid.shortID)
     }
 }
@@ -227,7 +285,7 @@ private extension CBCharacteristicProperties {
 }
 
 extension BeltScanner {
-    /// Made-up devices for the pictures in CI, because the simulator has no Bluetooth.
+    /// Made-up devices for pictures, because the simulator has no Bluetooth.
     static func example(connected: Bool) -> BeltScanner {
         let scanner = BeltScanner()
         scanner.isExample = true
@@ -241,10 +299,13 @@ extension BeltScanner {
         guard connected else { return scanner }
         var report = BeltReport(name: "Beispiel-Laufband", start: .now, advertisedServices: ["1826"])
         report.services = [.init(id: "1826", characteristics: [
-            .init(id: "2ACD", properties: ["melden"]), .init(id: "2AD9", properties: ["schreiben", "melden mit Antwort"]),
+            .init(id: "2ACD", properties: ["melden"]), .init(id: "2AD4", properties: ["lesen"], value: Data([0x64, 0x00, 0x58, 0x02, 0x0A, 0x00])),
+            .init(id: "2AD9", properties: ["schreiben", "melden mit Antwort"]),
         ])]
         report.receive(Data([0x04, 0x04, 0x2C, 0x01, 0x7D, 0x00, 0x00, 0x96, 0x00]), service: "1826", characteristic: "2ACD")
         scanner.report = report
+        scanner.canControl = true
+        _ = scanner.control.received(speed: 3)
         return scanner
     }
 }

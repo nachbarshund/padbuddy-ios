@@ -1,13 +1,18 @@
 import SwiftUI
 
-/// Finds the treadmill and shows what it says over Bluetooth. Never moves the belt.
+/// Finds the treadmill, shows what it says over Bluetooth and starts and stops it for a test.
 struct BeltView: View {
     @State private var scanner: BeltScanner
     @State private var showsUnnamed = false
     @State private var copied = false
     @State private var lastNote: String?
+    @State private var asksToStart = false
+    @State private var leaving: Leaving?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+
+    /// What waits for an answer while the belt still runs.
+    private enum Leaving { case disconnect, close }
 
     init() {
         let example = StartScreen.name.flatMap { ["belt-search": false, "belt-connected": true][$0] }
@@ -35,13 +40,28 @@ struct BeltView: View {
                 .padding(20)
             }
             .background(.black)
+            // Outside of the scroll view, so it can always be reached.
+            .safeAreaInset(edge: .bottom) { if canControl { stopButton } }
             .navigationTitle("Laufband verbinden")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { leave(.close) } }
             }
         }
         .preferredColorScheme(.dark)
+        .confirmationDialog("Laufband jetzt starten?", isPresented: $asksToStart, titleVisibility: .visible) {
+            Button("Band starten") { scanner.startBelt() }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Das Band setzt sich in Bewegung. Stell Dich neben das Band oder auf die Seitenteile und halte die Fernbedienung bereit.")
+        }
+        .confirmationDialog("Das Band läuft noch", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible, presenting: leaving) { step in
+            Button("Band stoppen") { scanner.stopBelt() }
+            Button("Trotzdem trennen", role: .destructive) { finish(step) }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { _ in
+            Text("Ohne Verbindung kann PadBuddy es nicht mehr stoppen.")
+        }
         .interactiveDismissDisabled(scanner.report != nil)
         // iOS would stop listening when the screen locks.
         .onChange(of: isBusy, initial: true) { _, isBusy in UIApplication.shared.isIdleTimerDisabled = isBusy }
@@ -52,6 +72,19 @@ struct BeltView: View {
     }
 
     private var isBusy: Bool { [.searching, .connecting, .reading, .connected].contains(scanner.phase) }
+
+    private var canControl: Bool { scanner.phase == .connected && scanner.canControl && scanner.report?.speedRange != nil }
+
+    private func leave(_ step: Leaving) {
+        if scanner.control.isMoving, !scanner.isExample { leaving = step } else { finish(step) }
+    }
+
+    private func finish(_ step: Leaving) {
+        switch step {
+        case .disconnect: scanner.disconnect()
+        case .close: dismiss()
+        }
+    }
 
     private var problem: (title: String, text: String)? {
         switch scanner.bluetooth {
@@ -67,7 +100,7 @@ struct BeltView: View {
         switch scanner.phase {
         case .idle:
             card("So geht’s", "1. Schalte das Laufband ein.\n2. Schließ die App des Herstellers ganz, sonst hält sie die Verbindung.\n3. Leg das iPhone nah ans Band und starte die Suche.")
-            Text("PadBuddy liest nur mit. Das Band wird von hier aus weder gestartet noch schneller gestellt.")
+            Text("Suchen und Verbinden setzt das Band nicht in Bewegung. Es startet erst, wenn Du das danach antippst und bestätigst.")
                 .font(.system(size: 15)).foregroundStyle(Theme.label)
             Button { scanner.search() } label: { Label("Laufband suchen", systemImage: "magnifyingglass") }
                 .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
@@ -81,7 +114,8 @@ struct BeltView: View {
             cancelButton("Abbrechen")
         case .connected:
             if let report = scanner.report { result(report, isConnected: true) }
-            cancelButton("Trennen")
+            Button("Trennen") { leave(.disconnect) }
+                .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
         case .ended(let message):
             card("Nicht mehr verbunden", message)
             if let report = scanner.report, !report.services.isEmpty { result(report, isConnected: false) }
@@ -143,7 +177,7 @@ struct BeltView: View {
             }
             .padding(.horizontal, 14)
         }
-        if isConnected { testCard }
+        if canControl, let range = report.speedRange { controlCard(range) } else if isConnected { testCard }
         ShareLink(item: report.text) { Label("Bericht teilen", systemImage: "square.and.arrow.up") }
             .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
         Button {
@@ -162,11 +196,52 @@ struct BeltView: View {
             .tint(Theme.label)
     }
 
+    private func controlCard(_ range: ClosedRange<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Band steuern").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
+            Text("Zum Testen: starten, kurz laufen lassen, ein Tempo antippen, dann stoppen. Die Antworten des Bands stehen im Bericht.")
+                .font(.system(size: 15)).foregroundStyle(Theme.label)
+            if let message = scanner.control.message {
+                Text(message).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
+            }
+            Button { asksToStart = true } label: { Label("Band starten", systemImage: "play.fill") }
+                .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
+                .disabled(scanner.control.isMoving || scanner.control.inFlight != nil)
+                .opacity(scanner.control.isMoving ? 0.4 : 1)
+            HStack(spacing: 8) {
+                ForEach([1.0, 2, 3].filter(range.contains), id: \.self) { speed in
+                    let isCurrent = abs(speed - scanner.control.speed) < 0.05
+                    Button { scanner.setSpeed(speed) } label: {
+                        Text("\(Format.whole(speed)) km/h")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(isCurrent ? .black : .white)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(isCurrent ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                }
+            }
+            .disabled(scanner.control.speed == 0)
+            .opacity(scanner.control.speed == 0 ? 0.4 : 1)
+        }
+        .padding(20)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
+    }
+
+    private var stopButton: some View {
+        Button { scanner.stopBelt() } label: { Label("Band stoppen", systemImage: "stop.fill") }
+            .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .background(.black)
+    }
+
     /// Marks in the report show which bytes hold the speed, even if the protocol is unknown.
     private var testCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Kurzer Test").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
-            Text("Starte das Band mit seiner Fernbedienung. Tippe hier jedes Mal an, was sein Display zeigt, und warte dann etwa 10 Sekunden.")
+            Text("Was zeigt das Display?").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
+            Text("Diese Knöpfe steuern nichts, sie schreiben nur eine Notiz in den Bericht. Starte das Band mit seiner Fernbedienung, tippe an, was sein Display zeigt, und warte dann etwa 10 Sekunden.")
                 .font(.system(size: 15)).foregroundStyle(Theme.label)
             HStack(spacing: 8) {
                 ForEach(["Steht", "1 km/h", "2 km/h", "3 km/h"], id: \.self) { mark in

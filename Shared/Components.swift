@@ -187,7 +187,7 @@ struct DemoBadge: View {
     }
 }
 
-/// Opens one screen directly, for the pictures in CI: `-screen live`.
+/// Opens one screen directly, for pictures: `-screen live`.
 enum StartScreen {
     static var name: String? { UserDefaults.standard.string(forKey: "screen") }
 }

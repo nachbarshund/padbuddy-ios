@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.3.0 · 27.12.2026
+### Laufband starten und stoppen
+Bietet Dein Laufband eine Steuerung nach dem Standard FTMS an, kannst Du es nach dem Verbinden starten, auf 1, 2 oder 3 km/h stellen und stoppen. Vor dem Start fragt PadBuddy nach. Halte beim Ausprobieren die Fernbedienung bereit. Das Training selbst bleibt simuliert.
+
 ## 0.2.0 · 26.12.2026
 ### Laufband suchen und verbinden
 Unter „Laufband verbinden“ sucht PadBuddy Dein Laufband per Bluetooth, verbindet sich und zeigt, was es sendet. Den Bericht kannst Du teilen oder kopieren. Die App liest nur mit und setzt das Band nicht in Bewegung, das Training selbst bleibt simuliert.

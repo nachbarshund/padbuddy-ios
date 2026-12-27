@@ -17,13 +17,16 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Laufband (Bluetooth)
 
-- `BeltScanner` sucht ohne Filter, weil manche Bänder ein eigenes Protokoll statt FTMS nutzen, und liest nur mit: lesen und abonnieren, nie `writeValue`. Start und Tempo erst, wenn Christopher es will, und dann mit Bestätigung, niedrigstem Anlauftempo und Stopp auch ohne App.
-- `BeltProtocol` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
+- `BeltScanner` sucht ohne Filter, weil manche Bänder ein eigenes Protokoll statt FTMS nutzen. Befehle gehen nur an den FTMS-Steuerpunkt `2AD9`, nie an unbekannte Merkmale.
+- Sicherheit: Start nur nach Antippen und Bestätigung, nie automatisch. Anlauf mit dem niedrigsten Tempo. Stopp ist immer sichtbar und geht vor allen anderen Befehlen (`BeltControl`, getestet). Trennen bei laufendem Band fragt nach.
+- `BeltProtocol`, `BeltControl` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
 
 ## Bauen
 
-- `.github/workflows/build.yml` baut bei jedem Push, testet, archiviert ohne Signierung und legt Bilder aller Bildschirme als Artefakte `pictures-…` ab. Einen Bildschirm direkt öffnen: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`; Watch: `live`, `control`, `done`).
-- Das Repository ist öffentlich, deshalb kosten Mac-Minuten bei GitHub nichts. Wird es privat, zählen sie zehnfach: dann den Auslöser auf `workflow_dispatch` beschränken.
+- Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
+- Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`; Watch: `live`, `control`, `done`).
+- Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.
 

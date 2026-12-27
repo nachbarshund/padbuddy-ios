@@ -35,7 +35,7 @@ struct TodayView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Laufband verbinden").font(.system(size: 17, weight: .bold))
-                    Text("Suchen und Bluetooth testen").font(.system(size: 15)).foregroundStyle(Theme.label)
+                    Text("Suchen, verbinden und testen").font(.system(size: 15)).foregroundStyle(Theme.label)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)
