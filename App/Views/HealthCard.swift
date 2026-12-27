@@ -47,8 +47,9 @@ struct HealthCard: View {
     private var text: String {
         switch state {
         case .saved, .kept:
-            "Als Training „Gehen“ in Innenräumen. Schritte schreibt PadBuddy noch nicht, damit nichts doppelt zählt."
-                + (health.isIncomplete ? " Strecke oder Kalorien fehlen, weil PadBuddy sie nicht schreiben darf." : "")
+            health.isIncomplete
+                ? "Als Training „Gehen“ in Innenräumen. Strecke oder Kalorien fehlen, weil PadBuddy sie nicht schreiben darf."
+                : "Als Training „Gehen“ in Innenräumen mit Dauer, Strecke und Kalorien."
         case .covered(let source):
             "„\(source)“ hat zur selben Zeit ein Training aufgezeichnet. Damit nichts doppelt zählt, hat PadBuddy keines gespeichert."
         case .doubled(let source):

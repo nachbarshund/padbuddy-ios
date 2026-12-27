@@ -128,8 +128,8 @@ final class PhoneLink: NSObject {
     private func deliver(_ command: WatchCommand, done: @escaping @MainActor (Bool) -> Void) {
         guard !isExample, WCSession.default.activationState == .activated else { return done(false) }
         // WatchConnectivity answers on its own queue.
-        let answer: @Sendable (WalkSnapshot?) -> Void = { snapshot in
-            Task { @MainActor [weak self] in
+        let answer: @Sendable (WalkSnapshot?) -> Void = { [weak self] snapshot in
+            Task { @MainActor in
                 if let snapshot { self?.receive(snapshot) }
                 done(snapshot != nil)
             }

@@ -3,7 +3,7 @@ import Observation
 import UIKit
 
 /// Writes real walks to Apple Health as indoor walking workouts. Demo walks never get here, see `HealthPlan`.
-/// Steps are left out on purpose: iPhone and watch count their own, and both together would be too many.
+/// Of the steps only those are added that iPhone and watch missed, see `HealthSteps`.
 @MainActor
 @Observable
 final class HealthExport {
@@ -23,6 +23,9 @@ final class HealthExport {
 
     private(set) var states: [UUID: State] { didSet { defaults.set(try? JSONEncoder().encode(states), forKey: "healthStates") } }
     private(set) var problem: String?
+    private(set) var steps: [UUID: HealthSteps.Report] { didSet { defaults.set(try? JSONEncoder().encode(steps), forKey: "healthSteps") } }
+    private(set) var stepsProblem: String?
+    var addsSteps: Bool { didSet { defaults.set(addsSteps, forKey: "addsStepsToHealth") } }
     var isOn: Bool { didSet { defaults.set(isOn, forKey: "savesToHealth") } }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -35,10 +38,13 @@ final class HealthExport {
     private static let walkKey = "PadBuddyWalk"
     private static let distance = HKQuantityType(.distanceWalkingRunning)
     private static let energy = HKQuantityType(.activeEnergyBurned)
+    private static let stepCount = HKQuantityType(.stepCount)
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         states = defaults.data(forKey: "healthStates").flatMap { try? JSONDecoder().decode([UUID: State].self, from: $0) } ?? [:]
+        steps = defaults.data(forKey: "healthSteps").flatMap { try? JSONDecoder().decode([UUID: HealthSteps.Report].self, from: $0) } ?? [:]
+        addsSteps = defaults.object(forKey: "addsStepsToHealth") as? Bool ?? true
         isOn = defaults.object(forKey: "savesToHealth") as? Bool ?? true
     }
 
@@ -57,15 +63,18 @@ final class HealthExport {
     /// Writes the walk although another source has it or saving was off.
     func save(_ record: WalkRecord) async {
         guard record.isReal else { return }
-        await exclusively { await self.write(record, evenIfCovered: true) }
+        await exclusively {
+            await self.write(record, evenIfCovered: true)
+            if self.wantsSteps(record) { await self.addSteps(record) }
+        }
     }
 
-    /// Takes PadBuddy's entry out of Health again.
+    /// Takes PadBuddy's workout out of Health again, because another source has one. The added steps stay.
     func remove(_ record: WalkRecord) async {
         await exclusively {
             do {
                 try await self.delete(record.id)
-                self.states[record.id] = .skipped
+                if case .doubled(let source) = self.states[record.id] { self.states[record.id] = .covered(source) } else { self.states[record.id] = .skipped }
                 self.problem = nil
             } catch {
                 self.problem = "Der Eintrag ließ sich nicht entfernen. Du kannst ihn in der Health-App löschen."
@@ -92,6 +101,8 @@ final class HealthExport {
                 if let plan = HealthPlan(record), let other = try? await otherSource(for: plan) { states[record.id] = .doubled(other) }
             default: break
             }
+            // Steps of the watch can arrive late as well.
+            if Date.now.timeIntervalSince(record.end) < 86_400, wantsSteps(record) { await addSteps(record) }
         }
     }
 
@@ -116,7 +127,7 @@ final class HealthExport {
             return
         }
         do {
-            try await store.requestAuthorization(toShare: [.workoutType(), Self.distance, Self.energy], read: [.workoutType()])
+            try await requestAuthorization()
             guard store.authorizationStatus(for: .workoutType()) == .sharingAuthorized else {
                 states[record.id] = .waiting
                 problem = nil
@@ -144,6 +155,104 @@ final class HealthExport {
                 try? await delete(record.id)
             }
         }
+    }
+
+    private func requestAuthorization() async throws {
+        try await store.requestAuthorization(toShare: [.workoutType(), Self.distance, Self.energy, Self.stepCount], read: [.workoutType(), Self.stepCount])
+    }
+
+    // MARK: Steps
+
+    /// Steps count for walks that are in Health, also if another source wrote the workout.
+    private func wantsSteps(_ record: WalkRecord) -> Bool {
+        guard addsSteps, steps[record.id]?.isRemoved != true else { return false }
+        switch states[record.id] {
+        case .saved, .kept, .covered, .doubled: return true
+        default: return false
+        }
+    }
+
+    /// The user asks for it, so an earlier removal no longer counts.
+    func compareSteps(_ record: WalkRecord) async {
+        await exclusively { await self.addSteps(record) }
+    }
+
+    func removeSteps(_ record: WalkRecord) async {
+        await exclusively {
+            do {
+                try await self.delete(record.id, types: [Self.stepCount])
+                self.steps[record.id]?.added = 0
+                self.steps[record.id]?.isRemoved = true
+                self.stepsProblem = nil
+                if let plan = HealthPlan(record) { self.steps[record.id]?.total = try await self.countSteps(plan) }
+            } catch {
+                self.stepsProblem = error.localizedDescription
+            }
+        }
+    }
+
+    private func addSteps(_ record: WalkRecord) async {
+        guard let plan = HealthPlan(record), HKHealthStore.isHealthDataAvailable(),
+              UIApplication.shared.isProtectedDataAvailable, UIApplication.shared.applicationState != .background else { return }
+        do {
+            try await requestAuthorization()
+            guard store.authorizationStatus(for: Self.stepCount) == .sharingAuthorized, try await canReadSteps() else {
+                stepsProblem = "PadBuddy braucht für Schritte die Erlaubnis zum Lesen und zum Schreiben. Öffne die Health-App, tippe auf Dein Profil, dann auf „Apps“ und „PadBuddy“."
+                return
+            }
+            let calculated = Int(record.steps.rounded())
+            let counted = try await countSteps(plan, onlyOthers: true)
+            let others = try await HKSampleQueryDescriptor(predicates: [.quantitySample(type: Self.stepCount, predicate: Self.others(in: plan))], sortDescriptors: [])
+                .result(for: store).map { DateInterval(start: $0.startDate, end: $0.endDate) }
+            let new = HealthSteps(plan: plan, missing: calculated - counted, others: others)
+            var report = HealthSteps.Report(calculated: calculated, counted: counted, added: new.added, total: 0)
+            let old = steps[record.id]
+            if old == nil || old?.isRemoved == true || old?.counted != counted || old?.added != new.added {
+                // Without a report nobody would know about steps that were written before a failure.
+                try await delete(record.id, types: [Self.stepCount])
+                steps[record.id] = nil
+                let samples = new.samples.map {
+                    HKQuantitySample(type: Self.stepCount, quantity: HKQuantity(unit: .count(), doubleValue: Double($0.steps)), start: $0.start, end: $0.end,
+                                     metadata: [Self.walkKey: record.id.uuidString])
+                }
+                if !samples.isEmpty { try await store.save(samples) }
+            }
+            report.total = try await countSteps(plan)
+            if steps[record.id] != report { steps[record.id] = report }
+            stepsProblem = nil
+        } catch {
+            stepsProblem = error.localizedDescription
+        }
+    }
+
+    /// Health does not tell if reading is allowed, it just finds nothing. An iPhone always counts some steps within a week,
+    /// so without any PadBuddy must not take them for zero and add everything a second time.
+    private func canReadSteps() async throws -> Bool {
+        let week = HKQuery.predicateForSamples(withStart: Date.now.addingTimeInterval(-7 * 86_400), end: nil, options: [])
+        let found = HKSampleQueryDescriptor(predicates: [.quantitySample(type: Self.stepCount, predicate: Self.withoutOwn(week))], sortDescriptors: [], limit: 1)
+        return try await !found.result(for: store).isEmpty
+    }
+
+    /// The same sum as in the Health app. The interval of a collection splits samples that reach beyond the walk.
+    private func countSteps(_ plan: HealthPlan, onlyOthers: Bool = false) async throws -> Int {
+        let predicate = onlyOthers ? Self.others(in: plan) : HKQuery.predicateForSamples(withStart: plan.start, end: plan.end, options: [])
+        let seconds = max(1, Int(plan.end.timeIntervalSince(plan.start).rounded(.up)))
+        let query = HKStatisticsCollectionQueryDescriptor(predicate: .quantitySample(type: Self.stepCount, predicate: predicate), options: .cumulativeSum,
+                                                          anchorDate: plan.start, intervalComponents: DateComponents(second: seconds))
+        do {
+            let sum = try await query.result(for: store).statistics(for: plan.start)?.sumQuantity()
+            return Int((sum?.doubleValue(for: .count()) ?? 0).rounded())
+        } catch let error as HKError where error.code == .errorNoData {
+            return 0
+        }
+    }
+
+    private static func others(in plan: HealthPlan) -> NSPredicate {
+        withoutOwn(HKQuery.predicateForSamples(withStart: plan.start, end: plan.end, options: []))
+    }
+
+    private static func withoutOwn(_ predicate: NSPredicate) -> NSPredicate {
+        NSCompoundPredicate(andPredicateWithSubpredicates: [predicate, NSCompoundPredicate(notPredicateWithSubpredicate: HKQuery.predicateForObjects(from: HKSource.default()))])
     }
 
     private func build(_ plan: HealthPlan, id: UUID) async throws {
@@ -209,8 +318,9 @@ final class HealthExport {
         try await HKSampleQueryDescriptor(predicates: [.workout(predicate)], sortDescriptors: []).result(for: store)
     }
 
-    private func delete(_ id: UUID) async throws {
-        for type in [.workoutType(), Self.distance, Self.energy] as [HKSampleType] where store.authorizationStatus(for: type) == .sharingAuthorized {
+    /// Without other types: the workout and what belongs to it. Steps live on their own.
+    private func delete(_ id: UUID, types: [HKSampleType]? = nil) async throws {
+        for type in types ?? [.workoutType(), Self.distance, Self.energy] where store.authorizationStatus(for: type) == .sharingAuthorized {
             do {
                 _ = try await store.deleteObjects(of: type, predicate: Self.predicate(id))
             } catch let error as HKError where error.code == .errorNoData {

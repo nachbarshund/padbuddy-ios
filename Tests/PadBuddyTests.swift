@@ -505,6 +505,35 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertFalse(snapshot.hasBelt)
     }
 
+    func testHealthSteps() throws {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        func time(_ from: Double, _ to: Double) -> DateInterval { DateInterval(start: after(from), end: after(to)) }
+        let segments = (0..<5).map { WalkSegment(start: after(Double($0) * 60), end: after(Double($0) * 60 + 60), speed: 4, steps: 100, kilometers: 0.07, calories: 3) }
+        let record = WalkRecord(start: begin, seconds: 300, speed: 4, steps: 500, kilometers: 0.35, calories: 15, pulse: nil, source: .belt, segments: segments)
+        let plan = try XCTUnwrap(HealthPlan(record))
+
+        // Nobody else counted.
+        let all = HealthSteps(plan: plan, missing: 500, others: [])
+        XCTAssertEqual(all.added, 500)
+        XCTAssertEqual(all.samples.map(\.steps), [100, 100, 100, 100, 100])
+
+        // The watch counted some, in two parts that overlap each other. Nothing goes into that time.
+        let others = [time(200, 230), time(-50, 90), time(80, 100)]
+        let some = HealthSteps(plan: plan, missing: 333, others: others)
+        XCTAssertEqual(some.added, 333)
+        XCTAssertEqual(some.samples.first?.start, after(100))
+        XCTAssertEqual(some.samples.last?.end, after(300))
+        XCTAssertTrue(some.samples.allSatisfy { sample in others.allSatisfy { $0.end <= sample.start || $0.start >= sample.end } })
+
+        // Counted enough, or the whole time.
+        XCTAssertEqual(HealthSteps(plan: plan, missing: 0, others: []).samples, [])
+        XCTAssertEqual(HealthSteps(plan: plan, missing: -20, others: []).samples, [])
+        XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 300)]).samples, [])
+        // Only 20 seconds are free, nobody makes 300 steps in them.
+        XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 280)]).added, 60)
+    }
+
     func testFormat() {
         XCTAssertEqual(Format.whole(4166.7), "4.167")
         XCTAssertEqual(Format.speed(4), "4,0")

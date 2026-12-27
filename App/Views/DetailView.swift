@@ -39,6 +39,7 @@ struct DetailView: View {
                 value(.stepLength, "Schrittlänge", Format.whole(record.stepLengthCm), "cm")
             }
             if record.isReal {
+                StepsCard(record: record)
                 HealthCard(record: record)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
