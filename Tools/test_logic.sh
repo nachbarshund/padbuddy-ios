@@ -6,7 +6,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/Sources/PadBuddy" "$WORK/Tests/PadBuddyTests"
-cp "$ROOT"/App/Data/{BeltControl,BeltProtocol,BeltReport,Release}.swift "$ROOT"/Shared/{Format,Walk,WalkMath}.swift "$WORK/Sources/PadBuddy/"
+cp "$ROOT"/App/Data/{BeltControl,BeltProtocol,BeltReport,LJJControl,Release}.swift "$ROOT"/Shared/{Format,Walk,WalkMath}.swift "$WORK/Sources/PadBuddy/"
 cat > "$WORK/Package.swift" <<'SWIFT'
 // swift-tools-version:5.9
 import PackageDescription

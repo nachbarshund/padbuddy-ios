@@ -188,6 +188,94 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertFalse(control.isMoving, "The belt refused to start")
     }
 
+    /// The frames as documented for the LJJ P6.
+    func testLJJBytes() {
+        XCTAssertEqual(LJJControl.Command.hello.data, Data([0x88]))
+        XCTAssertEqual(LJJControl.Command.start.data, Data([0xFA, 0xEF, 0x11, 0, 0, 0, 0, 0xF3, 0x04]))
+        XCTAssertEqual(LJJControl.Command.stop.data, Data([0xFA, 0xEF, 0x11, 0, 0, 0, 0, 0xF4, 0x05]))
+        XCTAssertEqual(LJJControl.Command.speed(3).data, Data([0xFA, 0xEF, 0x11, 0, 0, 0, 30, 0x11, 64]))
+    }
+
+    private func unlocked() -> LJJControl {
+        var control = LJJControl()
+        XCTAssertEqual(control.unlock(), .hello)
+        XCTAssertEqual(control.timeout(), .ready)
+        control.received(Data([0xFA, 0xEF, 0x91, 0, 0, 0, 0, 0x91]))
+        return control
+    }
+
+    func testLJJStartsOnlyAfterAnAnswer() {
+        var control = LJJControl()
+        XCTAssertNil(control.start(lowest: 1))
+        XCTAssertNil(control.stop())
+        _ = control.unlock()
+        XCTAssertEqual(control.timeout(), .ready)
+        control.received(Data([0x01, 0x02, 0x03]))
+        XCTAssertNil(control.start(lowest: 1), "Something else is no answer")
+        XCTAssertNil(control.timeout())
+        XCTAssertEqual(control.phase, .locked)
+        XCTAssertNotNil(control.message)
+
+        control = LJJControl()
+        _ = control.unlock()
+        control.received(Data([0xFA, 0xEF, 0x90, 0]))
+        XCTAssertEqual(control.phase, .unlocking, "Only ready after both parts")
+        XCTAssertEqual(control.timeout(), .ready)
+        XCTAssertEqual(control.phase, .ready)
+        XCTAssertFalse(control.isWaiting)
+    }
+
+    func testLJJStartSpeedStop() {
+        var control = unlocked()
+        XCTAssertNil(control.setSpeed(2), "No speed while the belt stands")
+        XCTAssertEqual(control.start(lowest: 1), .start)
+        XCTAssertNil(control.start(lowest: 1))
+        XCTAssertNil(control.received(speed: 0))
+        XCTAssertTrue(control.isMoving)
+        XCTAssertEqual(control.received(speed: 2), .speed(1))
+        XCTAssertNil(control.received(speed: 2))
+        XCTAssertNil(control.timeout(), "It moves, nothing to do")
+        XCTAssertEqual(control.setSpeed(3), .speed(3))
+        XCTAssertEqual(control.stop(), .stop)
+        XCTAssertNil(control.setSpeed(3), "No new speed while stopping")
+        XCTAssertNil(control.received(speed: 1))
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertNil(control.received(speed: 0))
+        XCTAssertNil(control.timeout())
+        XCTAssertFalse(control.isMoving)
+        XCTAssertNil(control.message)
+        XCTAssertEqual(control.start(lowest: 1), .start, "Works again")
+    }
+
+    func testLJJStopThatIsIgnored() {
+        var control = unlocked()
+        _ = control.received(speed: 2)
+        XCTAssertEqual(control.stop(), .stop, "Also stops a belt started with the remote")
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertNil(control.timeout())
+        XCTAssertTrue(control.message?.contains("Fernbedienung") == true)
+    }
+
+    func testLJJStopDuringTheCountdown() {
+        var control = unlocked()
+        _ = control.start(lowest: 1)
+        XCTAssertEqual(control.stop(), .stop)
+        XCTAssertNil(control.received(speed: 0))
+        XCTAssertEqual(control.timeout(), .stop, "Sent again although the belt still stands")
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertNil(control.timeout())
+        XCTAssertNil(control.message)
+    }
+
+    func testLJJStartThatDoesNothing() {
+        var control = unlocked()
+        _ = control.start(lowest: 1)
+        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertFalse(control.isMoving)
+        XCTAssertNotNil(control.message)
+    }
+
     func testCommandBytes() {
         XCTAssertEqual(BeltControl.Command.request.data, Data([0x00]))
         XCTAssertEqual(BeltControl.Command.start.data, Data([0x07]))

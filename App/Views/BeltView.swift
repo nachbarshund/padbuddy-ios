@@ -76,7 +76,7 @@ struct BeltView: View {
     private var canControl: Bool { scanner.phase == .connected && scanner.canControl && scanner.report?.speedRange != nil }
 
     private func leave(_ step: Leaving) {
-        if scanner.control.isMoving, !scanner.isExample { leaving = step } else { finish(step) }
+        if scanner.isMoving, !scanner.isExample { leaving = step } else { finish(step) }
     }
 
     private func finish(_ step: Leaving) {
@@ -177,7 +177,13 @@ struct BeltView: View {
             }
             .padding(.horizontal, 14)
         }
-        if canControl, let range = report.speedRange { controlCard(range) } else if isConnected { testCard }
+        if canControl, let range = report.speedRange {
+            controlCard(range)
+        } else if isConnected, scanner.needsUnlock {
+            unlockCard
+        } else if isConnected {
+            testCard
+        }
         ShareLink(item: report.text) { Label("Bericht teilen", systemImage: "square.and.arrow.up") }
             .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
         Button {
@@ -196,21 +202,37 @@ struct BeltView: View {
             .tint(Theme.label)
     }
 
+    private var unlockCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Steuerung freischalten").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
+            Text("Dein Laufband nimmt Befehle nur auf dem Weg des Herstellers an. Der ist für ein ähnliches Modell beschrieben, für Deins noch nicht erprobt. Das Band sollte beim Freischalten stehen bleiben. Stell Dich trotzdem daneben und halte die Fernbedienung bereit.")
+                .font(.system(size: 15)).foregroundStyle(Theme.label)
+            if let message = scanner.message {
+                Text(message).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
+            }
+            Button { scanner.unlock() } label: { Label(scanner.isWaiting ? "Warte auf Antwort …" : "Freischalten", systemImage: "lock.open") }
+                .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
+                .disabled(scanner.isWaiting)
+        }
+        .padding(20)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
+    }
+
     private func controlCard(_ range: ClosedRange<Double>) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Band steuern").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
             Text("Zum Testen: starten, kurz laufen lassen, ein Tempo antippen, dann stoppen. Die Antworten des Bands stehen im Bericht.")
                 .font(.system(size: 15)).foregroundStyle(Theme.label)
-            if let message = scanner.control.message {
+            if let message = scanner.message {
                 Text(message).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
             }
             Button { asksToStart = true } label: { Label("Band starten", systemImage: "play.fill") }
                 .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
-                .disabled(scanner.control.isMoving || scanner.control.inFlight != nil)
-                .opacity(scanner.control.isMoving ? 0.4 : 1)
+                .disabled(scanner.isMoving || scanner.isWaiting)
+                .opacity(scanner.isMoving ? 0.4 : 1)
             HStack(spacing: 8) {
                 ForEach([1.0, 2, 3].filter(range.contains), id: \.self) { speed in
-                    let isCurrent = abs(speed - scanner.control.speed) < 0.05
+                    let isCurrent = abs(speed - scanner.speed) < 0.05
                     Button { scanner.setSpeed(speed) } label: {
                         Text("\(Format.whole(speed)) km/h")
                             .font(.system(size: 15, weight: .bold))
@@ -222,8 +244,8 @@ struct BeltView: View {
                     .accessibilityAddTraits(isCurrent ? .isSelected : [])
                 }
             }
-            .disabled(scanner.control.speed == 0)
-            .opacity(scanner.control.speed == 0 ? 0.4 : 1)
+            .disabled(scanner.speed == 0)
+            .opacity(scanner.speed == 0 ? 0.4 : 1)
         }
         .padding(20)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))

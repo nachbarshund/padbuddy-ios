@@ -26,9 +26,12 @@ final class BeltScanner: NSObject {
     private(set) var devices: [Device] = []
     private(set) var report: BeltReport?
     private(set) var isExample = false
-    private(set) var control = BeltControl()
-    /// The treadmill takes commands and its answers arrive.
-    private(set) var canControl = false
+    private var control = BeltControl()
+    private var ljj = LJJControl()
+    /// The answers of the FTMS control point arrive.
+    private var hasControlPoint = false
+    /// The reports on FFB1 arrive, and FFB2 is there for commands.
+    private var hasLJJ = false
 
     @ObservationIgnored private var central: CBCentralManager?
     @ObservationIgnored private var peripherals: [UUID: CBPeripheral] = [:]
@@ -36,6 +39,8 @@ final class BeltScanner: NSObject {
     @ObservationIgnored private var openServices = 0
     @ObservationIgnored private var timeout: Timer?
     @ObservationIgnored private var controlPoint: CBCharacteristic?
+    @ObservationIgnored private var ljjInput: CBCharacteristic?
+    @ObservationIgnored private var ljjTimeout: Timer?
     @ObservationIgnored private var answerTimeout: Timer?
     @ObservationIgnored private var silence: Timer?
 
@@ -92,16 +97,44 @@ final class BeltScanner: NSObject {
 
     // MARK: Commands
 
-    func startBelt() {
-        guard canControl, let lowest = report?.speedRange?.lowerBound else { return }
-        send(control.start(lowest: lowest))
+    /// The treadmill takes commands.
+    var canControl: Bool { hasLJJ ? ljj.phase == .ready : hasControlPoint }
+    /// The treadmill only takes commands after a greeting.
+    var needsUnlock: Bool { hasLJJ && ljj.phase != .ready }
+    var isMoving: Bool { hasLJJ ? ljj.isMoving : control.isMoving }
+    var isWaiting: Bool { hasLJJ ? ljj.isWaiting : control.inFlight != nil }
+    var speed: Double { hasLJJ ? ljj.speed : control.speed }
+    var message: String? { hasLJJ ? ljj.message : control.message }
+
+    func unlock() {
+        if hasLJJ { send(ljj.unlock()) }
     }
 
-    func stopBelt() { send(control.stop()) }
+    func startBelt() {
+        guard canControl, let lowest = report?.speedRange?.lowerBound else { return }
+        if hasLJJ { send(ljj.start(lowest: lowest)) } else { send(control.start(lowest: lowest)) }
+    }
+
+    func stopBelt() {
+        if hasLJJ { send(ljj.stop()) } else { send(control.stop()) }
+    }
 
     func setSpeed(_ speed: Double) {
         guard report?.speedRange?.contains(speed) == true else { return }
-        send(control.setSpeed(speed))
+        if hasLJJ { send(ljj.setSpeed(speed)) } else { send(control.setSpeed(speed)) }
+    }
+
+    private func send(_ command: LJJControl.Command?) {
+        guard let command, let current, let ljjInput else { return }
+        report?.note("GESENDET \(command.text): \(BeltReport.describe(command.data, id: "FFB2"))")
+        current.writeValue(command.data, for: ljjInput, type: .withoutResponse)
+        // A new speed must not cancel the waiting for something else.
+        guard let wait = command.wait else { return }
+        ljjTimeout?.invalidate()
+        ljjTimeout = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in
+            guard let self else { return }
+            self.send(self.ljj.timeout())
+        }
     }
 
     private func send(_ command: BeltControl.Command?) {
@@ -153,12 +186,16 @@ final class BeltScanner: NSObject {
         timeout?.invalidate()
         timeout = nil
         guard let peripheral = current else { return }
-        let message = control.isMoving ? "\(message) Das Band läuft vielleicht noch. Stopp es mit der Fernbedienung." : message
+        let message = isMoving ? "\(message) Das Band läuft vielleicht noch. Stopp es mit der Fernbedienung." : message
         answerTimeout?.invalidate()
         silence?.invalidate()
+        ljjTimeout?.invalidate()
         controlPoint = nil
-        canControl = false
+        hasControlPoint = false
         control = BeltControl()
+        ljjInput = nil
+        hasLJJ = false
+        ljj = LJJControl()
         current = nil
         report?.note(message)
         central?.cancelPeripheralConnection(peripheral)
@@ -233,6 +270,7 @@ extension BeltScanner: CBPeripheralDelegate {
             let id = characteristic.uuid.shortID
             if characteristic.properties.contains(.read), !BeltProtocol.privateIDs.contains(id) { peripheral.readValue(for: characteristic) }
             if id == "2AD9" { controlPoint = characteristic }
+            if id == "FFB2", report?.name.hasPrefix("LJJ") == true { ljjInput = characteristic }
             if !characteristic.properties.isDisjoint(with: [.notify, .indicate]) { peripheral.setNotifyValue(true, for: characteristic) }
         }
         openServices -= 1
@@ -249,8 +287,15 @@ extension BeltScanner: CBPeripheralDelegate {
             switch id {
             case "2ACD":
                 silence?.invalidate()
-                silence = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in self?.control.fellSilent() }
-                if let speed = TreadmillData(value)?.speed { send(control.received(speed: speed)) }
+                silence = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
+                    self?.control.fellSilent()
+                    self?.ljj.fellSilent()
+                }
+                if let speed = TreadmillData(value)?.speed {
+                    if hasLJJ { send(ljj.received(speed: speed)) } else { send(control.received(speed: speed)) }
+                }
+            case "FFB1":
+                ljj.received(value)
             case "2AD9": send(control.answer(value))
             case "2ADA": control.received(status: value)
             default: break
@@ -266,7 +311,9 @@ extension BeltScanner: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard peripheral === current, let service = characteristic.service?.uuid.shortID else { return }
-        if characteristic === controlPoint { canControl = characteristic.isNotifying }
+        if characteristic === controlPoint { hasControlPoint = characteristic.isNotifying }
+        // Both belong to one service, so FFB2 is already known here.
+        if characteristic.uuid.shortID == "FFB1", ljjInput != nil { hasLJJ = characteristic.isNotifying }
         guard let error else { return }
         report?.fail(error.localizedDescription, service: service, characteristic: characteristic.uuid.shortID)
     }
@@ -304,7 +351,7 @@ extension BeltScanner {
         ])]
         report.receive(Data([0x04, 0x04, 0x2C, 0x01, 0x7D, 0x00, 0x00, 0x96, 0x00]), service: "1826", characteristic: "2ACD")
         scanner.report = report
-        scanner.canControl = true
+        scanner.hasControlPoint = true
         _ = scanner.control.received(speed: 3)
         return scanner
     }

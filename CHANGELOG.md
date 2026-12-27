@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.4.0 · 27.12.2026
+### Steuerung für Laufbänder von LIJIUJIA
+Laufbänder mit dem Namen „LJJ-…“ lehnen Befehle nach dem Standard ab. PadBuddy versucht es jetzt auf dem Weg des Herstellers: erst freischalten, dann starten. Der Startknopf erscheint nur, wenn das Band passend antwortet. Halte beim Ausprobieren die Fernbedienung bereit.
+
 ## 0.3.0 · 27.12.2026
 ### Laufband starten und stoppen
 Bietet Dein Laufband eine Steuerung nach dem Standard FTMS an, kannst Du es nach dem Verbinden starten, auf 1, 2 oder 3 km/h stellen und stoppen. Vor dem Start fragt PadBuddy nach. Halte beim Ausprobieren die Fernbedienung bereit. Das Training selbst bleibt simuliert.
