@@ -30,7 +30,7 @@ final class HealthExport {
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let store = HKHealthStore()
-    @ObservationIgnored private var isWorking = false
+    private(set) var isWorking = false
     @ObservationIgnored private var worksAgain = false
     @ObservationIgnored private var records: [WalkRecord] = []
 

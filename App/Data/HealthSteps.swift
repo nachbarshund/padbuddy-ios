@@ -23,6 +23,10 @@ struct HealthSteps: Equatable {
         var isRemoved = false
 
         var missing: Int { max(0, calculated - counted) }
+        /// Could not be added, because others counted all the time.
+        var left: Int { max(0, missing - added) }
+        /// Health shows clearly something else than it should. Others may have counted more.
+        var isOff: Bool { abs(total - max(calculated, counted)) > max(5, calculated / 50) }
     }
 
     /// Nobody walks faster on a treadmill.

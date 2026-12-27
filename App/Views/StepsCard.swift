@@ -40,10 +40,10 @@ struct StepsCard: View {
         guard let report else { return "PadBuddy liest, was iPhone und Uhr schon gezählt haben, und ergänzt nur die fehlenden Schritte." }
         if report.isRemoved { return "Du hast die ergänzten Schritte entfernt." }
         if report.missing == 0 { return "iPhone oder Uhr haben schon genug gezählt, PadBuddy ergänzt nichts." }
-        if report.added < report.missing {
-            return "\(Format.whole(Double(report.missing - report.added))) Schritte fehlen noch, weil iPhone oder Uhr die ganze Zeit mitgezählt haben und Apple Health gleichzeitige Schritte nicht zusammenzählt."
+        if report.left > 0 {
+            return "\(Format.whole(Double(report.left))) Schritte fehlen noch, weil iPhone oder Uhr die ganze Zeit mitgezählt haben und Apple Health gleichzeitige Schritte nicht zusammenzählt."
         }
-        if abs(report.total - report.calculated) > max(5, report.calculated / 50) {
+        if report.isOff {
             return "Die Summe in Apple Health weicht vom errechneten Wert ab. Vergleiche in ein paar Minuten noch einmal. Bleibt es so, kannst Du die ergänzten Schritte entfernen."
         }
         return "Kommen von der Uhr noch Schritte nach, passt PadBuddy die ergänzten beim nächsten Öffnen an, bis einen Tag nach dem Training."

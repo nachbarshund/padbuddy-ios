@@ -45,7 +45,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Apple Health
 
-- `HealthPlan` (getestet, ohne HealthKit) macht aus einer echten Einheit Abschnitte und Pausen, nil bei Demos. `HealthExport` schreibt sie als „Gehen“ in Innenräumen und merkt sich je Einheit den Stand. `HealthCard` zeigt ihn.
+- `HealthPlan` (getestet, ohne HealthKit) macht aus einer echten Einheit Abschnitte und Pausen, nil bei Demos. `HealthExport` schreibt sie als „Gehen“ in Innenräumen und merkt sich je Einheit den Stand. In der Einheit steht nur eine kurze Erfolgsmeldung (`HealthSummary`, Wunsch von Christopher), Probleme sind direkt sichtbar, alles andere liegt hinter dem Antippen (`HealthCard`, `StepsCard`).
 - Schritte: `HealthSteps` (getestet) schreibt nur die Differenz zu dem, was Uhr und iPhone gezählt haben, und nur in Zeiten, in denen sie nichts gezählt haben. Gleichzeitige Schritte mehrerer Quellen zählt Health nur einmal, nach Priorität. `StepsCard` zeigt errechnet, gezählt, ergänzt und die Summe in Health. Bis einen Tag nach dem Training gleicht die App beim Öffnen neu ab, weil die Uhr Schritte verspätet liefert.
 - Fehlt die Leseerlaubnis, meldet Health keinen Fehler, sondern findet nichts. Darum schreibt die App keine Schritte, wenn sie aus der letzten Woche keine fremden findet.
 - Hat eine andere Quelle zur selben Zeit ein Training, wird nichts geschrieben. Kommt es erst später an, bietet die App an, den eigenen Eintrag zu entfernen.

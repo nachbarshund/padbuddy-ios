@@ -39,8 +39,7 @@ struct DetailView: View {
                 value(.stepLength, "Schrittlänge", Format.whole(record.stepLengthCm), "cm")
             }
             if record.isReal {
-                StepsCard(record: record)
-                HealthCard(record: record)
+                HealthSummary(record: record)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 10) {
@@ -53,9 +52,9 @@ struct DetailView: View {
                 .padding(20)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
             }
-            Text(record.isReal ? "Tempo und Zeit kommen von Deinem Laufband, Schritte und Kalorien sind daraus geschätzt." : "Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
-                .font(.system(size: 15)).foregroundStyle(Theme.label)
             if !record.isReal {
+                Text("Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
+                    .font(.system(size: 15)).foregroundStyle(Theme.label)
                 Button { correctsSpeed = true } label: {
                     Text("Tempo korrigieren")
                         .font(.system(size: 18, weight: .bold))

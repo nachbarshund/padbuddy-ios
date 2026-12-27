@@ -530,6 +530,13 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(HealthSteps(plan: plan, missing: 0, others: []).samples, [])
         XCTAssertEqual(HealthSteps(plan: plan, missing: -20, others: []).samples, [])
         XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 300)]).samples, [])
+        let fine = HealthSteps.Report(calculated: 500, counted: 167, added: 333, total: 500)
+        XCTAssertEqual(fine.left, 0)
+        XCTAssertFalse(fine.isOff)
+        XCTAssertFalse(HealthSteps.Report(calculated: 500, counted: 620, added: 0, total: 620).isOff, "The watch counted more")
+        XCTAssertTrue(HealthSteps.Report(calculated: 500, counted: 167, added: 333, total: 167).isOff, "Health ignores the added ones")
+        XCTAssertEqual(HealthSteps.Report(calculated: 500, counted: 100, added: 60, total: 160).left, 340)
+
         // Only 20 seconds are free, nobody makes 300 steps in them.
         XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 280)]).added, 60)
     }

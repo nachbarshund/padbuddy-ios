@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.11.1 · 27.12.2026
+### Aufgeräumte Übersicht
+Nach dem Training steht unten nur noch „In Apple Health gespeichert“. Tippe darauf, um die Schrittzahlen und die Knöpfe zum Vergleichen und Entfernen zu sehen. Klappt etwas nicht, zeigt PadBuddy das weiterhin direkt an.
+
 ## 0.11.0 · 27.12.2026
 ### Schritte in Apple Health
 PadBuddy liest nach dem Training, wie viele Schritte iPhone und Uhr schon gezählt haben, und ergänzt nur die fehlenden. Die Übersicht nach dem Training zeigt, wie viele errechnet, schon gezählt und ergänzt wurden. Die ergänzten Schritte kannst Du dort auch wieder entfernen. PadBuddy fragt dafür einmal um Erlaubnis.
