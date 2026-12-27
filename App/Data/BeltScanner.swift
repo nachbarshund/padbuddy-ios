@@ -46,6 +46,8 @@ final class BeltScanner: NSObject {
     var savedName: String? { saved.map { $0.name ?? "Laufband" } }
     /// Every message with treadmill data, for the running walk.
     @ObservationIgnored var onData: ((TreadmillData) -> Void)?
+    /// No more messages: the connection is gone or the belt fell silent.
+    @ObservationIgnored var onSilence: (() -> Void)?
     /// Disconnected on purpose, so it does not come back on its own.
     @ObservationIgnored private var staysAway = false
 
@@ -323,6 +325,7 @@ final class BeltScanner: NSObject {
         central?.stopScan()
         central?.cancelPeripheralConnection(peripheral)
         phase = .ended(message)
+        onSilence?()
     }
 
     private func finishReading() {
@@ -448,6 +451,7 @@ extension BeltScanner: CBPeripheralDelegate {
                 silence = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
                     self?.control.fellSilent()
                     self?.ljj.fellSilent()
+                    self?.onSilence?()
                 }
                 if let data = TreadmillData(value) {
                     if let speed = data.speed {

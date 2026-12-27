@@ -489,4 +489,55 @@ final class PadBuddyTests: XCTestCase {
             XCTAssertEqual(watch.object(forInfoDictionaryKey: key) as? String, Bundle.main.object(forInfoDictionaryKey: key) as? String)
         }
     }
+
+    /// The extension for the Live Activity, with the same version.
+    func testWidgetIsEmbedded() throws {
+        let widget = try XCTUnwrap(Bundle(url: Bundle.main.bundleURL.appending(path: "PlugIns/PadBuddyWidget.appex")))
+        XCTAssertEqual(widget.bundleIdentifier, "com.zotter.padbuddy.widget")
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities") as? Bool, true)
+        for key in ["CFBundleShortVersionString", "CFBundleVersion"] {
+            XCTAssertEqual(widget.object(forInfoDictionaryKey: key) as? String, Bundle.main.object(forInfoDictionaryKey: key) as? String)
+        }
+    }
+
+    // MARK: Live Activity
+
+    private let start = Date(timeIntervalSinceReferenceDate: 0)
+
+    private func status(_ phase: WalkStatus.Phase = .walking, second: Double, counted: Double? = nil, speed: Double = 3) -> WalkStatus {
+        let seconds = counted ?? second
+        return WalkStatus(phase: phase, steps: seconds * 1.25, speed: speed, kilometers: seconds * speed / 3600, calories: seconds / 20,
+                          seconds: seconds, now: start.addingTimeInterval(second))
+    }
+
+    func testActivityIsUpdatedEveryFewSeconds() {
+        var pacer = WalkStatusPacer()
+        let sent = (0...60).filter { pacer.next(status(second: Double($0)), now: start.addingTimeInterval(Double($0))) != nil }
+        XCTAssertEqual(sent, Array(stride(from: 0, through: 60, by: 5)))
+    }
+
+    func testActivityShowsSpeedAndPauseAtOnce() {
+        var pacer = WalkStatusPacer()
+        XCTAssertNotNil(pacer.next(status(second: 10), now: start.addingTimeInterval(10)))
+        XCTAssertNil(pacer.next(status(second: 11), now: start.addingTimeInterval(11)))
+        XCTAssertEqual(pacer.next(status(second: 12, speed: 3.5), now: start.addingTimeInterval(12))?.speed, 3.5)
+        XCTAssertEqual(pacer.next(status(.paused, second: 13), now: start.addingTimeInterval(13))?.phase, .paused)
+        // Nothing changes during the pause, still a sign of life now and then.
+        XCTAssertNil(pacer.next(status(.paused, second: 27, counted: 13), now: start.addingTimeInterval(27)))
+        XCTAssertNotNil(pacer.next(status(.paused, second: 28, counted: 13), now: start.addingTimeInterval(28)))
+    }
+
+    func testActivityClockDoesNotJitterButFollowsAPause() {
+        var pacer = WalkStatusPacer()
+        XCTAssertEqual(pacer.next(status(second: 10), now: start.addingTimeInterval(10))?.clockStart, start)
+        XCTAssertEqual(pacer.next(status(second: 15, counted: 14), now: start.addingTimeInterval(15))?.clockStart, start)
+        XCTAssertNil(status(.paused, second: 20).clockStart)
+        XCTAssertEqual(pacer.next(status(second: 60, counted: 20), now: start.addingTimeInterval(60))?.clockStart, start.addingTimeInterval(40))
+    }
+
+    func testActivityBecomesOutdated() {
+        XCTAssertEqual(status(second: 10).staleDate(now: start), start.addingTimeInterval(30))
+        XCTAssertGreaterThan(30, WalkStatusPacer.refresh)
+        XCTAssertNil(status(.disconnected, second: 10).staleDate(now: start))
+    }
 }

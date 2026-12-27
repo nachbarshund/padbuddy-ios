@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.9.0 · 27.12.2026
+### Training in der Dynamic Island
+Wischst Du PadBuddy beim Gehen weg oder sperrst das iPhone, siehst Du Schritte, Zeit und Tempo weiter in der Dynamic Island und auf dem Sperrbildschirm. Dort kannst Du das Band auch stoppen. Das gilt für Trainings auf dem Laufband, nicht für Demo-Trainings.
+
 ## 0.8.0 · 27.12.2026
 ### Querformat und Training ohne Zeitvorgabe
 Stell Dein iPhone beim Gehen quer hin: Links stehen groß die Schritte, rechts Zeit, Werte und die Tasten zum Stoppen. Eine Dauer wählst Du nicht mehr aus, das Training läuft, bis Du es beendest. Der Ring füllt sich jetzt alle 1.000 Schritte einmal.

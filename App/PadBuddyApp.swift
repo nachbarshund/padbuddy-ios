@@ -45,7 +45,10 @@ struct RootView: View {
                 }
             }
         }
-        .onAppear(perform: openStartScreen)
+        .onAppear {
+            LiveWalk.endLeftovers()
+            openStartScreen()
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:

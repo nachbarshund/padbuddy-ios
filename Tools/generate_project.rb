@@ -30,9 +30,10 @@ end
 
 app = project.new_target(:application, "PadBuddy", :ios, "17.0", nil, :swift)
 watch = project.new_target(:application, "PadBuddyWatch", :watchos, "10.0", nil, :swift)
+widget = project.new_target(:app_extension, "PadBuddyWidget", :ios, "17.0", nil, :swift)
 tests = project.new_target(:unit_test_bundle, "PadBuddyTests", :ios, "17.0", nil, :swift)
 # Swift links what it imports. The entries made here name a fixed SDK version.
-[app, watch, tests].each { |target| target.frameworks_build_phase.clear }
+[app, watch, widget, tests].each { |target| target.frameworks_build_phase.clear }
 project.files.select { |file| file.path.end_with?(".framework") }.each(&:remove_from_project)
 project.frameworks_group.remove_from_project
 
@@ -52,7 +53,10 @@ end
 
 add_folder(project, "App", [app])
 add_folder(project, "Watch", [watch])
-add_folder(project, "Shared", [app, watch])
+# Draws the Live Activity.
+add_folder(project, "Widget", [widget])
+add_folder(project, "Activity", [app, widget])
+add_folder(project, "Shared", [app, watch, widget])
 add_folder(project, "Tests", [tests])
 # Shown in the app under "Was ist neu".
 app.resources_build_phase.add_file_reference(project.main_group.new_file("CHANGELOG.md"))
@@ -75,6 +79,7 @@ settings(app,
   "INFOPLIST_KEY_UIApplicationSceneManifest_Generation" => "YES",
   "INFOPLIST_KEY_UILaunchScreen_Generation" => "YES",
   "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" => "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.",
+  "INFOPLIST_KEY_NSSupportsLiveActivities" => "YES",
   "INFOPLIST_KEY_UIUserInterfaceStyle" => "Dark",
   "INFOPLIST_KEY_LSApplicationCategoryType" => "public.app-category.healthcare-fitness",
   "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" => "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight")
@@ -88,6 +93,13 @@ settings(watch,
   "INFOPLIST_KEY_WKCompanionAppBundleIdentifier" => BUNDLE_ID,
   "INFOPLIST_KEY_WKApplication" => "YES",
   "SKIP_INSTALL" => "YES")
+settings(widget,
+  "PRODUCT_BUNDLE_IDENTIFIER" => "#{BUNDLE_ID}.widget",
+  "TARGETED_DEVICE_FAMILY" => "1",
+  "INFOPLIST_FILE" => "Widget/Info.plist",
+  "APPLICATION_EXTENSION_API_ONLY" => "YES",
+  "LD_RUNPATH_SEARCH_PATHS" => ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"],
+  "SKIP_INSTALL" => "YES")
 settings(tests,
   "PRODUCT_BUNDLE_IDENTIFIER" => "#{BUNDLE_ID}.tests",
   "TEST_HOST" => "$(BUILT_PRODUCTS_DIR)/PadBuddy.app/PadBuddy",
@@ -98,6 +110,10 @@ embed = app.new_copy_files_build_phase("Embed Watch Content")
 embed.symbol_dst_subfolder_spec = :products_directory
 embed.dst_path = "$(CONTENTS_FOLDER_PATH)/Watch"
 embed.add_file_reference(watch.product_reference).settings = { "ATTRIBUTES" => ["RemoveHeadersOnCopy"] }
+app.add_dependency(widget)
+extensions = app.new_copy_files_build_phase("Embed Foundation Extensions")
+extensions.symbol_dst_subfolder_spec = :plug_ins
+extensions.add_file_reference(widget.product_reference).settings = { "ATTRIBUTES" => ["RemoveHeadersOnCopy"] }
 tests.add_dependency(app)
 
 project.save

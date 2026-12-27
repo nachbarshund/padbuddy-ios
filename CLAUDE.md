@@ -4,9 +4,9 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Aufbau
 
-- `App/` iPhone-App, `Watch/` Watch-App, `Shared/` von beiden genutzt (Rechenlogik, Training, Farben, Bausteine), `Tests/`
+- `App/` iPhone-App, `Watch/` Watch-App, `Shared/` von beiden genutzt (Rechenlogik, Training, Farben, Bausteine), `Widget/` Erweiterung für die Live-Aktivität, `Activity/` von iPhone-App und Erweiterung genutzt, `Tests/`
 - `PadBuddy.xcodeproj` wird aus den Ordnern erzeugt und eingecheckt. Nach jeder neuen, verschobenen oder gelöschten Datei und nach jeder Änderung an `VERSION`: `ruby Tools/generate_project.rb`. Einstellungen im Skript ändern, nicht in Xcode, sonst gehen sie beim nächsten Erzeugen verloren.
-- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy` und `com.zotter.padbuddy.watchkitapp`. Die Watch-App steckt in der iPhone-App. Die iPhone-App hat die Capability HealthKit (`App/PadBuddy.entitlements`), die Watch-App noch keine.
+- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy`, `com.zotter.padbuddy.watchkitapp` und `com.zotter.padbuddy.widget`. Eine neue Bundle ID muss Christopher erst bei Apple registrieren, sonst scheitert der Export in Xcode Cloud. Die Watch-App steckt in der iPhone-App. Die iPhone-App hat die Capability HealthKit (`App/PadBuddy.entitlements`), die Watch-App noch keine.
 - `Shared/WalkMath.swift` ist die Formel der Web-App `walking-pad-step-calculator`. Änderungen dort und hier gleich halten.
 - App-Icon: `python3 Tools/make_icon.py`
 
@@ -28,6 +28,12 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Hintergrund: `App/Info.plist` enthält nur den Hintergrundmodus `bluetooth-central`, alles andere kommt aus `Tools/generate_project.rb`.
 - Sicherheit: Start nur nach Antippen und Bestätigung, nie automatisch. Anlauf mit dem niedrigsten Tempo. Stopp ist immer sichtbar und geht vor allen anderen Befehlen (`BeltControl` und `LJJControl`, getestet). Trennen bei laufendem Band fragt nach.
 - `BeltProtocol`, `BeltControl`, `LJJControl` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
+
+## Live-Aktivität
+
+- `BeltSession` meldet jeden Stand an `LiveWalk`, nur bei echten Trainings. Beginnen kann die Aktivität nur bei offener App, darum schon beim Start des Bands. Im Hintergrund wecken die Bluetooth-Meldungen die App.
+- `WalkStatusPacer` (getestet) lässt Phase und Tempo sofort durch, den Rest alle 5 Sekunden, weil iOS häufige Aktualisierungen bremsen kann. Die Uhr läuft im System von selbst.
+- Bleiben Meldungen 30 Sekunden aus, zeigt die Aktivität „Keine Verbindung“ und keinen Stopp-Knopf mehr, damit niemand sich darauf verlässt. Einen Start-Knopf gibt es dort nie, weil Start eine Bestätigung braucht.
 
 ## Apple Health
 

@@ -12,6 +12,7 @@ final class BeltSession {
     /// Shown until the belt reports its new speed.
     private var wantedSpeed: Double?
     @ObservationIgnored private var sending: Task<Void, Never>?
+    @ObservationIgnored private let live = LiveWalk()
 
     init(belt: BeltScanner, body: BodyData) {
         self.belt = belt
@@ -19,6 +20,10 @@ final class BeltSession {
         belt.onData = { [weak self] data in
             MainActor.assumeIsolated { self?.received(data) }
         }
+        belt.onSilence = { [weak self] in
+            MainActor.assumeIsolated { self?.updateActivity() }
+        }
+        StopBeltIntent.stop = { [weak self] in self?.halt() }
     }
 
     var speed: Double { wantedSpeed ?? belt.speed }
@@ -27,11 +32,22 @@ final class BeltSession {
     func received(_ data: TreadmillData, now: Date = .now) {
         guard let speed = data.speed else { return }
         walk.received(seconds: data.seconds, speed: speed, now: now)
+        updateActivity(now: now)
+    }
+
+    /// Dynamic Island and Lock Screen. Never for made-up walks.
+    private func updateActivity(now: Date = .now) {
+        guard !belt.isExample else { return }
+        let phase: WalkStatus.Phase = !belt.isReady ? .disconnected : isWalking ? .walking : belt.isMoving ? .starting : .paused
+        live.show(WalkStatus(phase: phase, steps: walk.steps, speed: belt.speed, kilometers: walk.kilometers,
+                             calories: walk.calories, seconds: walk.seconds, now: now), now: now)
     }
 
     func start() {
         isEnding = false
         belt.startBelt()
+        // Already now, because it cannot begin once the app is swiped away.
+        updateActivity()
     }
 
     func halt() {
@@ -51,6 +67,9 @@ final class BeltSession {
     func close() {
         sending?.cancel()
         belt.onData = nil
+        belt.onSilence = nil
+        StopBeltIntent.stop = nil
+        live.end()
     }
 
     func changeSpeed(by steps: Int) {
