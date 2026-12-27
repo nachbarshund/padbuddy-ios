@@ -24,8 +24,8 @@ struct WatchRootView: View {
         .onAppear(perform: openStartScreen)
     }
 
-    private func start(speed: Double, minutes: Int) {
-        let runner = WalkRunner(walk: Walk(speed: speed, goalMinutes: minutes, body: BodyData()))
+    private func start(speed: Double) {
+        let runner = WalkRunner(walk: Walk(speed: speed, body: BodyData()))
         runner.start()
         self.runner = runner
     }
@@ -38,7 +38,7 @@ struct WatchRootView: View {
     }
 
     private func openStartScreen() {
-        var walk = Walk(speed: 4, goalMinutes: 45, body: BodyData())
+        var walk = Walk(speed: 4, body: BodyData())
         switch StartScreen.name {
         case "live", "control":
             walk.advance(by: 1930)
@@ -46,7 +46,7 @@ struct WatchRootView: View {
             runner.start()
             self.runner = runner
         case "done":
-            walk.advance(by: walk.goalSeconds)
+            walk.advance(by: 2700)
             finished = WalkRecord(walk, end: .now)
         default: break
         }

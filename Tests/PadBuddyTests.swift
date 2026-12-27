@@ -31,19 +31,26 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(WalkMath.changed(20, by: 1), 20)
     }
 
-    func testWalkInSmallStepsEndsAtTheGoal() {
-        var walk = Walk(speed: 4, goalMinutes: 45, body: person)
+    func testWalkRunsUntilItIsEnded() {
+        var walk = Walk(speed: 4, body: person)
         for _ in 0..<20_000 { walk.advance(by: 0.31) }
-        XCTAssertTrue(walk.isDone)
-        XCTAssertEqual(walk.seconds, 2700)
-        XCTAssertEqual(walk.steps, 4166.67, accuracy: 0.1)
+        XCTAssertEqual(walk.seconds, 6200, accuracy: 0.001)
+        XCTAssertEqual(walk.steps, WalkMath.steps(speed: 4, minutes: 6200.0 / 60, body: person), accuracy: 0.1)
         XCTAssertEqual(walk.averageSpeed, 4, accuracy: 0.001)
+    }
+
+    func testOneLapIsAThousandSteps() {
+        XCTAssertEqual(Lap.progress(0), 0)
+        XCTAssertEqual(Lap.progress(4250), 0.25, accuracy: 0.001)
+        XCTAssertEqual(Lap.text(0), "noch 1.000 bis 1.000 Schritte")
+        XCTAssertEqual(Lap.text(4166.7), "noch 833 bis 5.000 Schritte")
+        XCTAssertEqual(Lap.text(999.6), "noch 1.000 bis 2.000 Schritte")
     }
 
     func testRunnerUsesTheClockAndPauses() throws {
         let begin = Date(timeIntervalSinceReferenceDate: 0)
         func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
-        let runner = WalkRunner(walk: Walk(speed: 4, goalMinutes: 45, body: person), pace: 60, now: begin)
+        let runner = WalkRunner(walk: Walk(speed: 4, body: person), pace: 60, now: begin)
         runner.tick(now: after(10))
         XCTAssertEqual(runner.walk.seconds, 600, accuracy: 0.001)
         runner.togglePause(now: after(10))
@@ -58,7 +65,7 @@ final class PadBuddyTests: XCTestCase {
 
     func testVeryShortWalkIsNotKept() {
         let begin = Date(timeIntervalSinceReferenceDate: 0)
-        let runner = WalkRunner(walk: Walk(speed: 4, goalMinutes: 45, body: person), pace: 1, now: begin)
+        let runner = WalkRunner(walk: Walk(speed: 4, body: person), pace: 1, now: begin)
         XCTAssertNil(runner.finish(now: begin.addingTimeInterval(5)))
     }
 
@@ -70,7 +77,7 @@ final class PadBuddyTests: XCTestCase {
         let examples = store.records.count
         XCTAssertGreaterThan(examples, 0)
 
-        var walk = Walk(speed: 4, goalMinutes: 45, body: person)
+        var walk = Walk(speed: 4, body: person)
         walk.advance(by: 2700)
         let record = WalkRecord(walk, end: .now)
         store.add(record)
@@ -94,7 +101,7 @@ final class PadBuddyTests: XCTestCase {
         let store = WalkStore(defaults: defaults)
         XCTAssertFalse(store.hasRealWalks)
         let old = Date.now.addingTimeInterval(-30 * 86_400)
-        let real = WalkRecord(start: old, seconds: 60, goalMinutes: 45, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt,
+        let real = WalkRecord(start: old, seconds: 60, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt,
                               segments: [WalkSegment(start: old, end: old.addingTimeInterval(90), speed: 3, steps: 75, kilometers: 0.05, calories: 2)])
         store.add(real)
         XCTAssertEqual(store.latest, real, "Newer examples no longer count")
@@ -317,7 +324,7 @@ final class PadBuddyTests: XCTestCase {
     func testBeltWalk() throws {
         let begin = Date(timeIntervalSinceReferenceDate: 0)
         func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
-        var walk = BeltWalk(goalMinutes: 45, body: person)
+        var walk = BeltWalk(body: person)
         walk.received(seconds: 0, speed: 0, now: after(0))
         walk.received(seconds: 0, speed: 1, now: after(1))
         XCTAssertFalse(walk.isCounting, "Countdown")
@@ -364,7 +371,7 @@ final class PadBuddyTests: XCTestCase {
     }
 
     func testBeltWalkIsNotKeptIfVeryShort() {
-        var walk = BeltWalk(goalMinutes: 45, body: person)
+        var walk = BeltWalk(body: person)
         for second in 0...10 { walk.received(seconds: second, speed: 1, now: Date(timeIntervalSinceReferenceDate: Double(second))) }
         XCTAssertEqual(walk.seconds, 10)
         XCTAssertNil(walk.record)
@@ -436,7 +443,7 @@ final class PadBuddyTests: XCTestCase {
         func segment(_ from: Double, _ to: Double, meters: Double) -> WalkSegment {
             WalkSegment(start: after(from), end: after(to), speed: 3, steps: 10, kilometers: meters / 1000, calories: 6)
         }
-        var record = WalkRecord(start: begin, seconds: 210, goalMinutes: 45, speed: 3, steps: 30, kilometers: 0.18, calories: 18, pulse: nil, source: .belt,
+        var record = WalkRecord(start: begin, seconds: 210, speed: 3, steps: 30, kilometers: 0.18, calories: 18, pulse: nil, source: .belt,
                                 segments: [segment(0, 60, meters: 50), segment(61, 151, meters: 80), segment(300, 360, meters: 50)])
         let plan = try XCTUnwrap(HealthPlan(record))
         XCTAssertEqual(plan.start, begin)

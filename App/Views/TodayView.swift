@@ -7,12 +7,11 @@ struct TodayView: View {
     }
 
     @Binding var sheet: Sheet?
-    var start: (Double, Int) -> Void
+    var start: (Double) -> Void
     var openWalk: () -> Void
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
     @AppStorage("speed") private var speed = 4.0
-    @AppStorage("minutes") private var minutes = 45
 
     var body: some View {
         ScrollView {
@@ -25,6 +24,7 @@ struct TodayView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
+            .readableWidth()
         }
         .background(.black)
         .toolbar(.hidden, for: .navigationBar)
@@ -111,38 +111,14 @@ struct TodayView: View {
     private var startCard: some View {
         VStack(spacing: 18) {
             SpeedControl(speed: speed, numberSize: 80, buttonSize: 56) { speed = WalkMath.changed(speed, by: $0) }
-            HStack(spacing: 8) {
-                ForEach([15, 30, 45, 60], id: \.self) { choice in
-                    Button { minutes = choice } label: {
-                        Text("\(choice) min")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(choice == minutes ? .black : .white)
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(choice == minutes ? Theme.accent : Theme.surfaceHigh, in: Capsule())
-                    }
-                    .accessibilityAddTraits(choice == minutes ? .isSelected : [])
-                }
-            }
-            Button { start(speed, minutes) } label: {
+            Button { start(speed) } label: {
                 Label("Demo-Training starten", systemImage: "play")
             }
             .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
-            HStack(spacing: 18) {
-                estimate(.steps, "\(Format.whole(WalkMath.steps(speed: speed, minutes: Double(minutes), body: store.body))) Schritte")
-                estimate(.calories, "\(Format.whole(WalkMath.activeCalories(speed: speed, minutes: Double(minutes), body: store.body))) kcal")
-            }
         }
         .buttonStyle(.plain)
         .padding(20)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
-    }
-
-    private func estimate(_ icon: WalkIcon, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            icon.view(size: 16)
-            Text("≈ \(text)").font(.system(size: 15)).foregroundStyle(Theme.label)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private var week: some View {

@@ -12,6 +12,11 @@ enum Theme {
 }
 
 extension View {
+    /// Keeps cards from becoming endless bars on an iPhone that lies on its side.
+    func readableWidth() -> some View {
+        frame(maxWidth: 560).frame(maxWidth: .infinity)
+    }
+
     /// Numbers: system font, heavy and italic, digits of equal width.
     func numberStyle(_ size: CGFloat) -> some View {
         font(.system(size: size, weight: .heavy).italic())

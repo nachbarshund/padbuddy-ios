@@ -10,6 +10,11 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - `Shared/WalkMath.swift` ist die Formel der Web-App `walking-pad-step-calculator`. Änderungen dort und hier gleich halten.
 - App-Icon: `python3 Tools/make_icon.py`
 
+## Training auf dem iPhone
+
+- Ein Training hat kein Ziel und keine Dauer, es läuft bis zum Beenden (Wunsch von Christopher). Der Ring zählt Runden zu 1.000 Schritten (`Lap`), nach dem Ende ist er voll.
+- `WalkLayout` ordnet Demo und echtes Training hoch und quer an. Quer muss Stopp ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
+
 ## Demo-Modus
 
 - „Demo-Training“ ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Demo-Einheiten kommen nie in Apple Health. Es gibt keine Verbindung zwischen iPhone und Watch.

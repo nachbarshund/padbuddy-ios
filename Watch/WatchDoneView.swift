@@ -8,12 +8,12 @@ struct WatchDoneView: View {
         WatchScreen { scale in
             HStack(spacing: 5 * scale) {
                 Image(systemName: "checkmark.circle").font(.system(size: 15 * scale, weight: .semibold)).foregroundStyle(Theme.accent)
-                Text(record.progress >= 1 ? "Geschafft" : "Beendet").font(.system(size: 14 * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text("Geschafft").font(.system(size: 14 * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
             }
         } content: { scale in
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                BeltRing(progress: record.progress, steps: record.steps, isMoving: false, lineWidth: 9 * scale, numberSize: 34 * scale)
+                BeltRing(progress: 1, steps: record.steps, isMoving: false, lineWidth: 9 * scale, numberSize: 34 * scale)
                     .frame(height: 81 * scale)
                 Spacer(minLength: 0)
                 HStack {

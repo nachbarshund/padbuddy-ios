@@ -63,7 +63,7 @@ final class WalkStore {
         [(days: 1, minutes: 45, speed: 4.0), (3, 45, 4.2), (5, 30, 3.8), (7, 60, 4.0)].compactMap { example in
             guard let day = calendar.date(byAdding: .day, value: -example.days, to: now),
                   let start = calendar.date(bySettingHour: 14, minute: 0, second: 0, of: day) else { return nil }
-            var walk = Walk(speed: example.speed, goalMinutes: example.minutes, body: body)
+            var walk = Walk(speed: example.speed, body: body)
             for _ in 0..<example.minutes { walk.advance(by: 60) }
             return WalkRecord(walk, end: start.addingTimeInterval(walk.seconds))
         }

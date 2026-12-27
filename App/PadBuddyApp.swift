@@ -24,7 +24,6 @@ struct RootView: View {
     @Environment(BeltScanner.self) private var belt
     @Environment(HealthExport.self) private var health
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage("minutes") private var minutes = 45
     @State private var session: BeltSession?
     @State private var sheet: TodayView.Sheet?
     /// The treadmill has just connected, so the walk opens on its own once.
@@ -88,7 +87,7 @@ struct RootView: View {
         guard session == nil else { return }
         opensWalk = false
         path = []
-        session = BeltSession(belt: belt, goalMinutes: minutes, body: store.body)
+        session = BeltSession(belt: belt, body: store.body)
     }
 
     private func finish(_ session: BeltSession) {
@@ -102,8 +101,8 @@ struct RootView: View {
         path = [record.id]
     }
 
-    private func start(speed: Double, minutes: Int) {
-        let walk = Walk(speed: speed, goalMinutes: minutes, body: store.body)
+    private func start(speed: Double) {
+        let walk = Walk(speed: speed, body: store.body)
         let runner = WalkRunner(walk: walk, pace: store.usesTimeLapse ? WalkRunner.timeLapse : 1)
         runner.start()
         path = []
@@ -122,13 +121,13 @@ struct RootView: View {
     private func openStartScreen() {
         switch StartScreen.name {
         case "live":
-            var walk = Walk(speed: 4, goalMinutes: 45, body: store.body)
+            var walk = Walk(speed: 4, body: store.body)
             walk.advance(by: 1930)
             let runner = WalkRunner(walk: walk, pace: 1)
             runner.start()
             self.runner = runner
         case "walk":
-            let session = BeltSession(belt: belt, goalMinutes: 45, body: store.body)
+            let session = BeltSession(belt: belt, body: store.body)
             for second in 0...1200 {
                 session.received(.init(speed: 3, seconds: second), now: .now.addingTimeInterval(Double(second - 1200)))
             }

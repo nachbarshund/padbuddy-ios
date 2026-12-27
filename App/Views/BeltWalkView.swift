@@ -5,7 +5,6 @@ struct BeltWalkView: View {
     var session: BeltSession
     /// Saves the walk, if there is one, and closes the screen.
     var finish: () -> Void
-    @AppStorage("minutes") private var minutes = 45
     @State private var asksToStart = false
 
     private var belt: BeltScanner { session.belt }
@@ -13,42 +12,25 @@ struct BeltWalkView: View {
     private var isMoving: Bool { belt.isReady && belt.isMoving }
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 6) {
+        WalkLayout(seconds: walk.seconds, steps: walk.steps, isMoving: session.isWalking, status: status, warning: warning) {
+            HStack(spacing: 6) {
                 if belt.isExample { DemoBadge() }
-                HStack(spacing: 6) {
-                    Circle().fill(belt.isReady ? Theme.accent : Theme.end).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(belt.isReady ? belt.savedName ?? "Laufband verbunden" : "Keine Verbindung").font(.system(size: 14)).foregroundStyle(Theme.label)
-                }
-                Text(Format.clock(walk.seconds)).numberStyle(52)
-                Text(status).font(.system(size: 17)).monospacedDigit().foregroundStyle(Theme.label)
+                Circle().fill(belt.isReady ? Theme.accent : Theme.end).frame(width: 8, height: 8).accessibilityHidden(true)
+                Text(belt.isReady ? belt.savedName ?? "Laufband verbunden" : "Keine Verbindung")
+                    .font(.system(size: 14)).foregroundStyle(Theme.label).lineLimit(1)
             }
-            Spacer(minLength: 10)
-            BeltRing(progress: walk.progress, steps: walk.steps, isMoving: session.isWalking, lineWidth: 18, numberSize: 84)
-                .frame(minHeight: 150, maxHeight: 236)
-                .frame(maxWidth: 380)
-            Spacer(minLength: 10)
-            HStack {
-                Metric(icon: .distance, value: Format.kilometers(walk.kilometers), unit: "km", size: 34)
-                Spacer(minLength: 4)
-                Metric(icon: .steps, value: Format.whole(cadence), unit: "pro Minute", size: 34)
-                Spacer(minLength: 4)
-                Metric(icon: .calories, value: Format.whole(walk.calories), unit: "kcal aktiv", size: 34)
-            }
-            .padding(.horizontal, 14)
-            Spacer(minLength: 10)
-            if let warning {
-                Text(warning).font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
-                    .multilineTextAlignment(.center)
-                    .padding(.bottom, 10)
-            }
-            card
-            Spacer(minLength: 10)
+        } metrics: { size in
+            Metric(icon: .distance, value: Format.kilometers(walk.kilometers), unit: "km", size: size)
+            Spacer(minLength: 4)
+            Metric(icon: .steps, value: Format.whole(cadence), unit: "pro Minute", size: size)
+            Spacer(minLength: 4)
+            Metric(icon: .calories, value: Format.whole(walk.calories), unit: "kcal aktiv", size: size)
+        } controls: { isTight in
+            // Before the start there is nothing to set, the belt begins with its lowest speed.
+            if isMoving || walk.seconds > 0 { speedCard(isTight: isTight) }
+        } buttons: {
             buttons
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .background(.black)
         .confirmationDialog("Laufband jetzt starten?", isPresented: $asksToStart, titleVisibility: .visible) {
             Button("Band starten") { session.start() }
             Button("Abbrechen", role: .cancel) {}
@@ -68,7 +50,7 @@ struct BeltWalkView: View {
         if !belt.isReady { return "Verbinde neu …" }
         if session.isWalking {
             if session.isEnding { return "Band hält an …" }
-            return walk.remainingSeconds > 0 ? "noch \(Format.clock(walk.remainingSeconds))" : "Ziel erreicht"
+            return Lap.text(walk.steps)
         }
         if belt.isMoving { return "Band läuft an …" }
         return walk.seconds > 0 ? "Pause" : "Bereit"
@@ -79,66 +61,56 @@ struct BeltWalkView: View {
         return belt.message
     }
 
-    // MARK: Goal and speed
+    // MARK: Speed
 
-    private var card: some View {
+    private func speedCard(isTight: Bool) -> some View {
         VStack(spacing: 14) {
-            if isMoving || walk.seconds > 0 {
-                SpeedControl(speed: session.speed, numberSize: 48, buttonSize: 56) { session.changeSpeed(by: $0) }
-                chips([1, 2, 3, 4, 5].filter { belt.speedRange?.contains(Double($0)) == true }, unit: "", isSelected: { abs(Double($0) - session.speed) < 0.05 }) {
-                    session.setSpeed(Double($0))
-                }
-            } else {
-                Text("Ziel").font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
-                chips([15, 30, 45, 60], unit: " min", isSelected: { $0 == walk.goalMinutes }) {
-                    minutes = $0
-                    session.setGoal($0)
-                }
-            }
+            SpeedControl(speed: session.speed, numberSize: isTight ? 40 : 48, buttonSize: 56) { session.changeSpeed(by: $0) }
+            if !isTight { speedChips }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 14)
+        .padding(.vertical, isTight ? 8 : 14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
         .disabled(walk.seconds > 0 && !session.isWalking)
         .opacity(walk.seconds > 0 && !session.isWalking ? 0.4 : 1)
     }
 
-    private func chips(_ values: [Int], unit: String, isSelected: @escaping (Int) -> Bool, choose: @escaping (Int) -> Void) -> some View {
+    private var speedChips: some View {
         HStack(spacing: 8) {
-            ForEach(values, id: \.self) { value in
-                Button { choose(value) } label: {
-                    Text("\(value)\(unit)")
+            ForEach([1, 2, 3, 4, 5].filter { belt.speedRange?.contains(Double($0)) == true }, id: \.self) { speed in
+                let isSelected = abs(Double(speed) - session.speed) < 0.05
+                Button { session.setSpeed(Double(speed)) } label: {
+                    Text("\(speed)")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(isSelected(value) ? .black : .white)
+                        .foregroundStyle(isSelected ? .black : .white)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(isSelected(value) ? Theme.accent : Theme.surfaceHigh, in: Capsule())
+                        .background(isSelected ? Theme.accent : Theme.surfaceHigh, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(unit.isEmpty ? "\(value) Kilometer pro Stunde" : "\(value) Minuten")
-                .accessibilityAddTraits(isSelected(value) ? .isSelected : [])
+                .accessibilityLabel("\(speed) Kilometer pro Stunde")
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
 
     // MARK: Buttons
 
+    @ViewBuilder
     private var buttons: some View {
-        HStack(spacing: 12) {
-            Button {
-                if session.end() { finish() }
-            } label: {
-                Label(walk.seconds > 0 || isMoving ? "Beenden" : "Schließen", systemImage: "xmark")
-            }
-            .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
-            if isMoving {
-                Button { session.halt() } label: { Label("Stopp", systemImage: "stop.fill") }
-                    .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
-            } else {
-                Button { asksToStart = true } label: { Label(walk.seconds > 0 ? "Weiter" : "Starten", systemImage: "play.fill") }
-                    .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
-                    .disabled(!belt.isReady || !belt.canStart)
-                    .opacity(belt.isReady && belt.canStart ? 1 : 0.4)
-            }
+        Button {
+            if session.end() { finish() }
+        } label: {
+            Label(walk.seconds > 0 || isMoving ? "Beenden" : "Schließen", systemImage: "xmark")
+        }
+        .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
+        if isMoving {
+            Button { session.halt() } label: { Label("Stopp", systemImage: "stop.fill") }
+                .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
+        } else {
+            Button { asksToStart = true } label: { Label(walk.seconds > 0 ? "Weiter" : "Starten", systemImage: "play.fill") }
+                .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
+                .disabled(!belt.isReady || !belt.canStart)
+                .opacity(belt.isReady && belt.canStart ? 1 : 0.4)
         }
     }
 }

@@ -13,9 +13,9 @@ final class BeltSession {
     private var wantedSpeed: Double?
     @ObservationIgnored private var sending: Task<Void, Never>?
 
-    init(belt: BeltScanner, goalMinutes: Int, body: BodyData) {
+    init(belt: BeltScanner, body: BodyData) {
         self.belt = belt
-        walk = BeltWalk(goalMinutes: goalMinutes, body: body)
+        walk = BeltWalk(body: body)
         belt.onData = { [weak self] data in
             MainActor.assumeIsolated { self?.received(data) }
         }
@@ -23,8 +23,6 @@ final class BeltSession {
 
     var speed: Double { wantedSpeed ?? belt.speed }
     var isWalking: Bool { belt.isReady && belt.isMoving && walk.isCounting }
-
-    func setGoal(_ minutes: Int) { walk.goalMinutes = minutes }
 
     func received(_ data: TreadmillData, now: Date = .now) {
         guard let speed = data.speed else { return }

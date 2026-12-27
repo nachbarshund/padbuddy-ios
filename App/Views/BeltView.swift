@@ -32,6 +32,7 @@ struct BeltView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
+                .readableWidth()
             }
             .background(.black)
             // Outside of the scroll view, so it can always be reached.

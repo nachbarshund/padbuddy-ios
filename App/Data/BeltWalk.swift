@@ -4,7 +4,6 @@ import Foundation
 /// if messages arrive late or the connection was gone for a moment. The belt only knows whole seconds and steps of
 /// 10 meters, so the distance comes from speed and time. Steps and calories are estimates.
 struct BeltWalk: Equatable {
-    var goalMinutes: Int
     let body: BodyData
 
     private(set) var segments: [WalkSegment] = []
@@ -14,17 +13,13 @@ struct BeltWalk: Equatable {
     private var beltSeconds: Int?
     private var lastData: Date?
 
-    init(goalMinutes: Int, body: BodyData) {
-        self.goalMinutes = goalMinutes
+    init(body: BodyData) {
         self.body = body
     }
 
     var steps: Double { segments.reduce(0) { $0 + $1.steps } }
     var kilometers: Double { segments.reduce(0) { $0 + $1.kilometers } }
     var calories: Double { segments.reduce(0) { $0 + $1.calories } }
-    var goalSeconds: Double { Double(goalMinutes) * 60 }
-    var remainingSeconds: Double { max(0, goalSeconds - seconds) }
-    var progress: Double { min(1, seconds / goalSeconds) }
 
     /// One message from the belt. The first one only sets the clock.
     mutating func received(seconds counter: Int?, speed: Double, now: Date) {
@@ -74,7 +69,7 @@ struct BeltWalk: Equatable {
     /// Nil if it was too short to keep.
     var record: WalkRecord? {
         guard seconds >= 30, let start = segments.first?.start else { return nil }
-        return WalkRecord(start: start, seconds: seconds, goalMinutes: goalMinutes, speed: kilometers / (seconds / 3600), steps: steps,
+        return WalkRecord(start: start, seconds: seconds, speed: kilometers / (seconds / 3600), steps: steps,
                           kilometers: kilometers, calories: calories, pulse: nil, source: .belt, segments: segments)
     }
 }

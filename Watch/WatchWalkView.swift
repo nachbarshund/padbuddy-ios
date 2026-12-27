@@ -15,9 +15,6 @@ struct WatchWalkView: View {
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .ignoresSafeArea()
-        .onChange(of: runner.walk.isDone) { _, isDone in
-            if isDone { finish() }
-        }
     }
 
     private func clock(_ scale: CGFloat) -> some View {
@@ -29,7 +26,7 @@ struct WatchWalkView: View {
         return WatchScreen(leading: clock) { scale in
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                BeltRing(progress: walk.progress, steps: walk.steps, isMoving: !runner.isPaused, lineWidth: 10 * scale, numberSize: 41 * scale)
+                BeltRing(progress: Lap.progress(walk.steps), steps: walk.steps, isMoving: !runner.isPaused, lineWidth: 10 * scale, numberSize: 41 * scale)
                     .frame(height: 108 * scale)
                 Spacer(minLength: 0)
                 HStack {

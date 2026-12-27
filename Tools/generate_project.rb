@@ -77,7 +77,7 @@ settings(app,
   "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" => "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.",
   "INFOPLIST_KEY_UIUserInterfaceStyle" => "Dark",
   "INFOPLIST_KEY_LSApplicationCategoryType" => "public.app-category.healthcare-fitness",
-  "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" => "UIInterfaceOrientationPortrait")
+  "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" => "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight")
 settings(watch,
   "PRODUCT_BUNDLE_IDENTIFIER" => "#{BUNDLE_ID}.watchkitapp",
   "SDKROOT" => "watchos",

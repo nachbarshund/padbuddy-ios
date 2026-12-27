@@ -24,7 +24,7 @@ struct DetailView: View {
             Text("\(Format.day(record.start)), \(Format.time(record.start)) bis \(Format.time(record.end))")
                 .font(.system(size: 20, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
-            BeltRing(progress: record.progress, steps: record.steps, isMoving: false, lineWidth: 16, numberSize: 54)
+            BeltRing(progress: 1, steps: record.steps, isMoving: false, lineWidth: 16, numberSize: 54)
                 .frame(height: 136)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .leading), count: 3), alignment: .leading, spacing: 20) {
                 value(.distance, "Strecke", Format.kilometers(record.kilometers), "km")
@@ -67,6 +67,7 @@ struct DetailView: View {
             }
         }
         .padding(20)
+        .readableWidth()
     }
 
     private func value(_ icon: WalkIcon, _ name: String, _ value: String, _ unit: String) -> some View {
@@ -92,6 +93,17 @@ private struct CorrectionView: View {
     var body: some View {
         VStack(spacing: 28) {
             Text("Tempo korrigieren").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity)
+                // On its side the sheet can fill the screen, where it cannot be swiped away.
+                .overlay(alignment: .trailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.label)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Abbrechen")
+                }
             SpeedControl(speed: speed, numberSize: 80, buttonSize: 56) { speed = WalkMath.changed(speed, by: $0) }
             Button("Übernehmen") {
                 save(speed)

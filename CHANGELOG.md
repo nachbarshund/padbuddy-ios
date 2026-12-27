@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.8.0 · 27.12.2026
+### Querformat und Training ohne Zeitvorgabe
+Stell Dein iPhone beim Gehen quer hin: Links stehen groß die Schritte, rechts Zeit, Werte und die Tasten zum Stoppen. Eine Dauer wählst Du nicht mehr aus, das Training läuft, bis Du es beendest. Der Ring füllt sich jetzt alle 1.000 Schritte einmal.
+
 ## 0.7.0 · 27.12.2026
 ### Trainings in Apple Health
 Ein Training auf dem Laufband steht danach mit Dauer, Strecke und Kalorien in Apple Health. Beim ersten Mal fragt PadBuddy um Erlaubnis. Hat Deine Uhr zur selben Zeit schon ein Training gespeichert, legt PadBuddy kein zweites an. Schritte schreibt PadBuddy noch nicht, und Demo-Trainings bleiben nur in der App.
