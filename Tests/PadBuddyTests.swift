@@ -430,6 +430,36 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(report.droppedEntries, 3)
     }
 
+    func testHealthPlan() throws {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        func segment(_ from: Double, _ to: Double, meters: Double) -> WalkSegment {
+            WalkSegment(start: after(from), end: after(to), speed: 3, steps: 10, kilometers: meters / 1000, calories: 6)
+        }
+        var record = WalkRecord(start: begin, seconds: 210, goalMinutes: 45, speed: 3, steps: 30, kilometers: 0.18, calories: 18, pulse: nil, source: .belt,
+                                segments: [segment(0, 60, meters: 50), segment(61, 151, meters: 80), segment(300, 360, meters: 50)])
+        let plan = try XCTUnwrap(HealthPlan(record))
+        XCTAssertEqual(plan.start, begin)
+        XCTAssertEqual(plan.end, after(360))
+        // The second one is longer than a minute.
+        XCTAssertEqual(plan.samples.map(\.end), [after(60), after(106), after(151), after(360)])
+        XCTAssertEqual(plan.samples.reduce(0) { $0 + $1.meters }, 180, accuracy: 0.001)
+        XCTAssertEqual(plan.samples.reduce(0) { $0 + $1.calories }, 18, accuracy: 0.001)
+        // One second is no pause.
+        XCTAssertEqual(plan.pauses, [DateInterval(start: after(151), end: after(300))])
+
+        XCTAssertTrue(plan.isCovered(from: after(-100), to: after(1000)))
+        XCTAssertTrue(plan.isCovered(from: after(300), to: after(1000)))
+        XCTAssertFalse(plan.isCovered(from: after(320), to: after(1000)))
+        XCTAssertFalse(plan.isCovered(from: after(400), to: after(1000)))
+
+        record.source = .demo
+        XCTAssertNil(HealthPlan(record))
+        record.source = .belt
+        record.segments = nil
+        XCTAssertNil(HealthPlan(record))
+    }
+
     func testFormat() {
         XCTAssertEqual(Format.whole(4166.7), "4.167")
         XCTAssertEqual(Format.speed(4), "4,0")

@@ -3,11 +3,13 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
+    @Environment(HealthExport.self) private var health
     var openBelt: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         @Bindable var store = store
+        @Bindable var health = health
         NavigationStack {
             Form {
                 Section {
@@ -28,6 +30,13 @@ struct SettingsView: View {
                     Text("Laufband")
                 } footer: {
                     Text("Mit dem gemerkten Band verbindet sich PadBuddy von selbst. Es startet erst, wenn Du es antippst und bestätigst. Im Test findest Du auch den Bericht für die Fehlersuche.")
+                }
+                Section {
+                    Toggle("Trainings speichern", isOn: $health.isOn)
+                } header: {
+                    Text("Apple Health")
+                } footer: {
+                    Text("Trainings auf dem Laufband kommen mit Dauer, Strecke und Kalorien in Apple Health, Demo-Trainings nie. Hat zur selben Zeit schon Deine Uhr oder eine andere App ein Training aufgezeichnet, speichert PadBuddy keines.")
                 }
                 Section {
                     Toggle("Zeitraffer", isOn: $store.usesTimeLapse)

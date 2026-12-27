@@ -38,18 +38,21 @@ struct DetailView: View {
                 value(.steps, "Kadenz", Format.whole(record.cadence), "/min")
                 value(.stepLength, "Schrittlänge", Format.whole(record.stepLengthCm), "cm")
             }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 10) {
-                    if !record.isReal { DemoBadge() }
-                    Text("Nicht in Apple Health").font(.system(size: 18, weight: .bold))
+            if record.isReal {
+                HealthCard(record: record)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        DemoBadge()
+                        Text("Nicht in Apple Health").font(.system(size: 18, weight: .bold))
+                    }
+                    Text("Diese Einheit ist simuliert und bleibt nur in der App.").font(.system(size: 15)).foregroundStyle(Theme.label)
                 }
-                Text(record.isReal ? "Tempo und Zeit kommen von Deinem Laufband. Die Einheit bleibt vorerst nur in der App." : "Diese Einheit ist simuliert und bleibt nur in der App. Das Speichern in Apple Health kommt in einer späteren Version.")
-                    .font(.system(size: 15)).foregroundStyle(Theme.label)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
-            Text(record.isReal ? "Schritte und Kalorien sind aus dem Tempo geschätzt." : "Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
+            Text(record.isReal ? "Tempo und Zeit kommen von Deinem Laufband, Schritte und Kalorien sind daraus geschätzt." : "Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
                 .font(.system(size: 15)).foregroundStyle(Theme.label)
             if !record.isReal {
                 Button { correctsSpeed = true } label: {

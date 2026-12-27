@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct PadBuddyApp: App {
     @State private var store = WalkStore()
+    @State private var health = HealthExport()
     @State private var belt = ["belt-search": false, "belt-connected": true, "walk": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
 
     var body: some Scene {
@@ -10,6 +11,7 @@ struct PadBuddyApp: App {
             RootView()
                 .environment(store)
                 .environment(belt)
+                .environment(health)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -20,6 +22,7 @@ struct PadBuddyApp: App {
 struct RootView: View {
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
+    @Environment(HealthExport.self) private var health
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage("minutes") private var minutes = 45
     @State private var session: BeltSession?
@@ -46,7 +49,9 @@ struct RootView: View {
         .onAppear(perform: openStartScreen)
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
-            case .active: belt.reconnect()
+            case .active:
+                belt.reconnect()
+                Task { await health.update(store.records) }
             case .background: belt.pauseSearch()
             default: break
             }
@@ -93,6 +98,7 @@ struct RootView: View {
         self.session = nil
         guard let record = session.walk.record else { return }
         store.add(record)
+        Task { await health.finished(record, all: store.records) }
         path = [record.id]
     }
 

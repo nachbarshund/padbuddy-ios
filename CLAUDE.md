@@ -6,13 +6,13 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - `App/` iPhone-App, `Watch/` Watch-App, `Shared/` von beiden genutzt (Rechenlogik, Training, Farben, Bausteine), `Tests/`
 - `PadBuddy.xcodeproj` wird aus den Ordnern erzeugt und eingecheckt. Nach jeder neuen, verschobenen oder gelöschten Datei und nach jeder Änderung an `VERSION`: `ruby Tools/generate_project.rb`. Einstellungen im Skript ändern, nicht in Xcode, sonst gehen sie beim nächsten Erzeugen verloren.
-- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy` und `com.zotter.padbuddy.watchkitapp`. Die Watch-App steckt in der iPhone-App. Bisher keine Capabilities.
+- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy` und `com.zotter.padbuddy.watchkitapp`. Die Watch-App steckt in der iPhone-App. Die iPhone-App hat die Capability HealthKit (`App/PadBuddy.entitlements`), die Watch-App noch keine.
 - `Shared/WalkMath.swift` ist die Formel der Web-App `walking-pad-step-calculator`. Änderungen dort und hier gleich halten.
 - App-Icon: `python3 Tools/make_icon.py`
 
 ## Demo-Modus
 
-- „Demo-Training“ ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Es gibt kein HealthKit und keine Verbindung zwischen iPhone und Watch.
+- „Demo-Training“ ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Demo-Einheiten kommen nie in Apple Health. Es gibt keine Verbindung zwischen iPhone und Watch.
 - Jeder iPhone-Bildschirm mit erfundenen Werten trägt das Zeichen „DEMO“, auf der Watch steht es am Start und am Ende. Nie „In Health gespeichert“ zeigen, solange das nicht stimmt.
 
 ## Laufband (Bluetooth)
@@ -23,6 +23,13 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Hintergrund: `App/Info.plist` enthält nur den Hintergrundmodus `bluetooth-central`, alles andere kommt aus `Tools/generate_project.rb`.
 - Sicherheit: Start nur nach Antippen und Bestätigung, nie automatisch. Anlauf mit dem niedrigsten Tempo. Stopp ist immer sichtbar und geht vor allen anderen Befehlen (`BeltControl` und `LJJControl`, getestet). Trennen bei laufendem Band fragt nach.
 - `BeltProtocol`, `BeltControl`, `LJJControl` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
+
+## Apple Health
+
+- `HealthPlan` (getestet, ohne HealthKit) macht aus einer echten Einheit Abschnitte und Pausen, nil bei Demos. `HealthExport` schreibt sie als „Gehen“ in Innenräumen und merkt sich je Einheit den Stand. `HealthCard` zeigt ihn.
+- Schritte schreibt die App absichtlich nicht. Vereinbart ist, später nur die Differenz zu dem zu schreiben, was Uhr und iPhone gezählt haben, und das vorher auf der Uhr zu testen.
+- Hat eine andere Quelle zur selben Zeit ein Training, wird nichts geschrieben. Kommt es erst später an, bietet die App an, den eigenen Eintrag zu entfernen.
+- Bei gesperrtem iPhone kann `finishWorkout` ohne Fehler nichts speichern (https://developer.apple.com/forums/thread/825838). Darum wird nur entsperrt geschrieben, sonst beim nächsten Öffnen. Alles Geschriebene trägt `PadBuddyWalk` mit der Kennung der Einheit, vor jedem neuen Versuch werden Reste entfernt.
 
 ## Bauen
 
