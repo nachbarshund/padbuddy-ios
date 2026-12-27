@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.6.0 · 27.12.2026
+### Echtes Training mit Deinem Laufband
+PadBuddy merkt sich Dein Laufband, verbindet sich beim Öffnen von selbst und zeigt gleich den Trainingsbildschirm mit den Werten vom Band. Gestartet wird erst, wenn Du es antippst und bestätigst. Das Training läuft auch bei gesperrtem iPhone weiter und steht danach in der App. Suche, Test und Bericht findest Du in den Einstellungen.
+
 ## 0.5.0 · 27.12.2026
 ### Start und Stopp für „LJJ-sports“
 Laufbänder von LIJIUJIA stehen jetzt mit beiden Namen einzeln in der Suche, wähle am besten „LJJ-sports“. PadBuddy meldet sich nach dem Verbinden selbst am Band an, danach kannst Du starten und stoppen, auch wenn das Band nicht antwortet. Vor dem Start fragt PadBuddy nach. Halte beim Ausprobieren die Fernbedienung bereit.

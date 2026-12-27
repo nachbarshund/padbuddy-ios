@@ -29,33 +29,39 @@ struct DetailView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .leading), count: 3), alignment: .leading, spacing: 20) {
                 value(.distance, "Strecke", Format.kilometers(record.kilometers), "km")
                 value(.calories, "Aktiv", Format.whole(record.calories), "kcal")
-                value(.pulse, "Puls Ø", Format.whole(record.pulse), "bpm")
+                if let pulse = record.pulse {
+                    value(.pulse, "Puls Ø", Format.whole(pulse), "bpm")
+                } else {
+                    value(.duration, "Dauer", Format.clock(record.seconds), "min")
+                }
                 value(.speed, "Tempo", Format.speed(record.speed), "km/h")
                 value(.steps, "Kadenz", Format.whole(record.cadence), "/min")
                 value(.stepLength, "Schrittlänge", Format.whole(record.stepLengthCm), "cm")
             }
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    DemoBadge()
+                    if !record.isReal { DemoBadge() }
                     Text("Nicht in Apple Health").font(.system(size: 18, weight: .bold))
                 }
-                Text("Diese Einheit ist simuliert und bleibt nur in der App. Das Speichern in Apple Health kommt in einer späteren Version.")
+                Text(record.isReal ? "Tempo und Zeit kommen von Deinem Laufband. Die Einheit bleibt vorerst nur in der App." : "Diese Einheit ist simuliert und bleibt nur in der App. Das Speichern in Apple Health kommt in einer späteren Version.")
                     .font(.system(size: 15)).foregroundStyle(Theme.label)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
-            Text("Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
+            Text(record.isReal ? "Schritte und Kalorien sind aus dem Tempo geschätzt." : "Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
                 .font(.system(size: 15)).foregroundStyle(Theme.label)
-            Button { correctsSpeed = true } label: {
-                Text("Tempo korrigieren")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .overlay { Capsule().strokeBorder(Theme.accent, lineWidth: 2) }
-                    .contentShape(Capsule())
+            if !record.isReal {
+                Button { correctsSpeed = true } label: {
+                    Text("Tempo korrigieren")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .overlay { Capsule().strokeBorder(Theme.accent, lineWidth: 2) }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
         .padding(20)
     }

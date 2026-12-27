@@ -2,22 +2,16 @@ import SwiftUI
 
 /// Finds the treadmill, shows what it says over Bluetooth and starts and stops it for a test.
 struct BeltView: View {
-    @State private var scanner: BeltScanner
+    var scanner: BeltScanner
+    /// A treadmill chosen here goes straight to the walk. Opened with a connection, this screen stays for tests.
+    @State private var connectsHere = false
     @State private var showsUnnamed = false
     @State private var copied = false
     @State private var lastNote: String?
     @State private var asksToStart = false
-    @State private var leaving: Leaving?
+    @State private var asksToDisconnect = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-
-    /// What waits for an answer while the belt still runs.
-    private enum Leaving { case disconnect, close }
-
-    init() {
-        let example = StartScreen.name.flatMap { ["belt-search": false, "belt-connected": true][$0] }
-        _scanner = State(initialValue: example.map(BeltScanner.example) ?? BeltScanner())
-    }
 
     var body: some View {
         NavigationStack {
@@ -45,7 +39,7 @@ struct BeltView: View {
             .navigationTitle("Laufband verbinden")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { leave(.close) } }
+                ToolbarItem(placement: .confirmationAction) { Button("Fertig") { dismiss() } }
             }
         }
         .preferredColorScheme(.dark)
@@ -55,36 +49,23 @@ struct BeltView: View {
         } message: {
             Text("Das Band setzt sich in Bewegung. Stell Dich neben das Band oder auf die Seitenteile und halte die Fernbedienung bereit.")
         }
-        .confirmationDialog("Das Band läuft noch", isPresented: Binding { leaving != nil } set: { if !$0 { leaving = nil } }, titleVisibility: .visible, presenting: leaving) { step in
+        .confirmationDialog("Das Band läuft noch", isPresented: $asksToDisconnect, titleVisibility: .visible) {
             Button("Band stoppen") { scanner.stopBelt() }
-            Button("Trotzdem trennen", role: .destructive) { finish(step) }
+            Button("Trotzdem trennen", role: .destructive) { scanner.disconnect() }
             Button("Abbrechen", role: .cancel) {}
-        } message: { _ in
+        } message: {
             Text("Ohne Verbindung kann PadBuddy es nicht mehr stoppen.")
         }
-        .interactiveDismissDisabled(scanner.report != nil)
-        // iOS would stop listening when the screen locks.
-        .onChange(of: isBusy, initial: true) { _, isBusy in UIApplication.shared.isIdleTimerDisabled = isBusy }
+        .onChange(of: scanner.isReady) { _, isReady in
+            if isReady, connectsHere { dismiss() }
+        }
         .onDisappear {
-            scanner.stop()
-            UIApplication.shared.isIdleTimerDisabled = false
+            scanner.pauseSearch()
+            scanner.reconnect()
         }
     }
-
-    private var isBusy: Bool { [.searching, .connecting, .reading, .connected].contains(scanner.phase) }
 
     private var canControl: Bool { scanner.phase == .connected && scanner.canControl }
-
-    private func leave(_ step: Leaving) {
-        if scanner.isMoving, !scanner.isExample { leaving = step } else { finish(step) }
-    }
-
-    private func finish(_ step: Leaving) {
-        switch step {
-        case .disconnect: scanner.disconnect()
-        case .close: dismiss()
-        }
-    }
 
     private var problem: (title: String, text: String)? {
         switch scanner.bluetooth {
@@ -104,6 +85,12 @@ struct BeltView: View {
                 .font(.system(size: 15)).foregroundStyle(Theme.label)
             Button { scanner.search() } label: { Label("Laufband suchen", systemImage: "magnifyingglass") }
                 .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
+        case .waiting:
+            waiting("Suche \(scanner.savedName ?? "Laufband") …")
+            Text("Schalte das Band ein und schließ die App des Herstellers.").font(.system(size: 15)).foregroundStyle(Theme.label)
+            Button { scanner.search() } label: { Label("Anderes Laufband suchen", systemImage: "magnifyingglass") }
+                .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surface))
+            if let report = scanner.report, !report.services.isEmpty { result(report, isConnected: false) }
         case .searching:
             deviceList
         case .connecting:
@@ -114,7 +101,7 @@ struct BeltView: View {
             cancelButton("Abbrechen")
         case .connected:
             if let report = scanner.report { result(report, isConnected: true) }
-            Button("Trennen") { leave(.disconnect) }
+            Button("Trennen") { if scanner.isMoving, !scanner.isExample { asksToDisconnect = true } else { scanner.disconnect() } }
                 .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
         case .ended(let message):
             card("Nicht mehr verbunden", message)
@@ -133,7 +120,7 @@ struct BeltView: View {
         waiting("Suche läuft. Tippe auf Dein Laufband.")
         VStack(spacing: 10) {
             ForEach(devices.filter { showsUnnamed || $0.name != nil || $0.looksLikeBelt }) { device in
-                Button { scanner.connect(device) } label: { row(device) }.buttonStyle(.plain)
+                Button { choose(device) } label: { row(device) }.buttonStyle(.plain)
             }
         }
         if unnamed > 0 {
@@ -141,6 +128,11 @@ struct BeltView: View {
         }
         Text("Nicht dabei? Schließ die App des Herstellers, schalte das Band kurz aus und wieder ein und schau auch bei den Geräten ohne Namen.")
             .font(.system(size: 15)).foregroundStyle(Theme.label)
+    }
+
+    private func choose(_ device: BeltScanner.Device) {
+        connectsHere = true
+        scanner.connect(device)
     }
 
     private func row(_ device: BeltScanner.Device) -> some View {

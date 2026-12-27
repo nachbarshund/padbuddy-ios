@@ -6,7 +6,8 @@ import Observation
 @Observable
 final class BeltScanner: NSObject {
     enum Phase: Equatable {
-        case idle, searching, connecting, reading, connected
+        /// `waiting`: looks for the treadmill it knows and connects on its own.
+        case idle, waiting, searching, connecting, reading, connected
         case ended(String)
     }
 
@@ -27,6 +28,26 @@ final class BeltScanner: NSObject {
         var isLJJSports: Bool { name == "LJJ-sports" }
         var looksLikeBelt: Bool { BeltProtocol.looksLikeBelt(name: name, services: services) }
     }
+
+    /// The treadmill that worked last.
+    struct Saved: Codable, Equatable {
+        var id: UUID
+        var name: String?
+
+        /// An LJJ belt only listens properly behind the name that worked. "LJJ-sports" is also known by its service.
+        func matches(id: UUID, name: String?, services: [String]) -> Bool {
+            guard id == self.id else { return false }
+            guard let own = self.name, own.hasPrefix("LJJ") else { return true }
+            return name == own || (own == "LJJ-sports" && services.contains("FFB0"))
+        }
+    }
+
+    private(set) var saved: Saved?
+    var savedName: String? { saved.map { $0.name ?? "Laufband" } }
+    /// Every message with treadmill data, for the running walk.
+    @ObservationIgnored var onData: ((TreadmillData) -> Void)?
+    /// Disconnected on purpose, so it does not come back on its own.
+    @ObservationIgnored private var staysAway = false
 
     private(set) var phase = Phase.idle
     private(set) var bluetooth = CBManagerState.unknown
@@ -67,14 +88,49 @@ final class BeltScanner: NSObject {
         }
     }
 
-    /// The first call makes iOS ask for permission.
-    func search() {
-        guard !isExample else { return }
+    override init() {
+        saved = UserDefaults.standard.data(forKey: "belt").flatMap { try? JSONDecoder().decode(Saved.self, from: $0) }
+        super.init()
+    }
+
+    var isEnded: Bool { if case .ended = phase { true } else { false } }
+
+    /// Connected, and it takes commands.
+    var isReady: Bool { phase == .connected && canControl && (!hasLJJ || ljj.phase == .ready) }
+
+    /// Looks for the known treadmill until it is there. Never moves it. A tap also brings back one that was disconnected on purpose.
+    func reconnect(byTap: Bool = false) {
+        if byTap { staysAway = false }
+        guard !isExample, saved != nil, !staysAway, current == nil, phase != .searching, phase != .waiting else { return }
+        phase = .waiting
+        startCentral()
+    }
+
+    /// The search does not work in the background. A connection stays.
+    func pauseSearch() {
+        guard phase == .waiting || phase == .searching else { return }
+        central?.stopScan()
+        phase = .idle
+    }
+
+    func forget() {
         disconnect()
-        report = nil
-        devices = []
-        peripherals = [:]
-        phase = .searching
+        pauseSearch()
+        saved = nil
+        UserDefaults.standard.removeObject(forKey: "belt")
+    }
+
+    private func rememberIfReady() {
+        guard !isExample, isReady, !hasLJJ || ljj.hasAnswered, let current, let report else { return }
+        let belt = Saved(id: current.identifier, name: report.name == Self.unnamed ? nil : report.name)
+        guard belt != saved else { return }
+        saved = belt
+        UserDefaults.standard.set(try? JSONEncoder().encode(belt), forKey: "belt")
+    }
+
+    private static let unnamed = "ohne Namen"
+
+    private func startCentral() {
         if central == nil {
             central = CBCentralManager(delegate: self, queue: .main)
         } else {
@@ -82,18 +138,25 @@ final class BeltScanner: NSObject {
         }
     }
 
+    /// The first call makes iOS ask for permission.
+    func search() {
+        guard !isExample else { return }
+        end("Verbindung getrennt.")
+        staysAway = false
+        report = nil
+        devices = []
+        peripherals = [:]
+        phase = .searching
+        startCentral()
+    }
+
     func connect(_ device: Device) {
         guard let central, let peripheral = peripherals[device.peripheral], phase == .searching else { return }
-        current = peripheral
-        peripheral.delegate = self
-        report = BeltReport(name: device.name ?? "ohne Namen", start: .now, advertisedServices: device.services, companyID: device.companyID)
+        prepare(peripheral, name: device.name, services: device.services, companyID: device.companyID)
         let names = devices.filter { $0.peripheral == device.peripheral && $0.hasOwnEntry }
         report?.announcements = names.map {
             "\($0.name ?? "") · Dienste \($0.services.isEmpty ? "keine" : $0.services.joined(separator: ", ")) · Hersteller-Daten \($0.companyData ?? "keine")"
         }
-        phase = .connecting
-        // iOS itself would try forever.
-        limit(15, message: "Das Gerät hat nicht geantwortet. Schließ die App des Herstellers, geh näher heran und versuch es noch einmal.")
         if names.count > 1, device.hasOwnEntry {
             // Keeps scanning until the belt shows this name again, in case the name decides what it listens to.
             awaitedName = device.name
@@ -103,15 +166,19 @@ final class BeltScanner: NSObject {
         }
     }
 
-    /// Ends the connection and keeps the report.
-    func disconnect() {
-        end("Verbindung getrennt.")
+    private func prepare(_ peripheral: CBPeripheral, name: String?, services: [String], companyID: String?) {
+        current = peripheral
+        peripheral.delegate = self
+        report = BeltReport(name: name ?? Self.unnamed, start: .now, advertisedServices: services, companyID: companyID)
+        phase = .connecting
+        // iOS itself would try forever.
+        limit(15, message: "Das Gerät hat nicht geantwortet. Schließ die App des Herstellers, geh näher heran und versuch es noch einmal.")
     }
 
-    func stop() {
-        central?.stopScan()
-        disconnect()
-        if phase == .searching { phase = .idle }
+    /// Ends the connection for good and keeps the report.
+    func disconnect() {
+        staysAway = true
+        end("Verbindung getrennt.")
     }
 
     func note(_ text: String) {
@@ -166,12 +233,20 @@ final class BeltScanner: NSObject {
         report?.note("GESENDET \(command.text): \(BeltReport.describe(command.data, id: "FFB2"))")
         current.writeValue(command.data, for: ljjInput, type: ljjInput.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse)
         // A new speed must not cancel the waiting for something else.
-        guard let wait = command.wait else { return }
+        if let wait = command.wait { scheduleLJJTimeout(wait) }
+    }
+
+    private func scheduleLJJTimeout(_ wait: Double) {
         ljjTimeout?.invalidate()
         ljjTimeout = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self] _ in
             guard let self else { return }
-            self.send(self.ljj.timeout())
+            if let next = self.ljj.timeout() {
+                self.send(next)
+            } else if let wait = self.ljj.wait {
+                self.scheduleLJJTimeout(wait)
+            }
             self.listenToTheRest()
+            self.rememberIfReady()
         }
     }
 
@@ -191,7 +266,10 @@ final class BeltScanner: NSObject {
     // MARK: Search and connection
 
     private func scan() {
-        guard let central, central.state == .poweredOn, phase == .searching else { return }
+        guard let central, central.state == .poweredOn, phase == .searching || phase == .waiting else { return }
+        guard phase == .searching else {
+            return central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: true])
+        }
         // A device that another app is connected to no longer announces itself.
         for peripheral in central.retrieveConnectedPeripherals(withServices: ["1826", "FE00", "FFF0", "FFB0"].map { CBUUID(string: $0) }) {
             found(peripheral, name: peripheral.name, services: [], companyID: nil, signal: 3, companyData: nil)
@@ -252,6 +330,7 @@ final class BeltScanner: NSObject {
         timeout?.invalidate()
         timeout = nil
         phase = .connected
+        rememberIfReady()
         guard hasLJJ else {
             lateNotifications.forEach { current?.setNotifyValue(true, for: $0) }
             return
@@ -275,12 +354,20 @@ extension BeltScanner: CBCentralManagerDelegate {
             central.connect(peripheral)
             return
         }
-        guard phase == .searching else { return }
+        guard phase == .searching || phase == .waiting else { return }
         let services = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []).map(\.shortID)
         let companyData = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data
         let company = companyData.flatMap { data -> String? in
             let bytes = [UInt8](data.prefix(2))
             return bytes.count == 2 ? String(format: "%02X%02X", bytes[1], bytes[0]) : nil
+        }
+        if phase == .waiting {
+            guard let saved, saved.matches(id: peripheral.identifier, name: advertisementData[CBAdvertisementDataLocalNameKey] as? String, services: services) else { return }
+            central.stopScan()
+            prepare(peripheral, name: saved.name, services: services, companyID: company)
+            report?.note("Bekanntes Laufband gefunden")
+            central.connect(peripheral)
+            return
         }
         // 127 means that the signal is not known.
         let strength = rssi.intValue == 127 ? -100 : rssi.intValue
@@ -362,14 +449,18 @@ extension BeltScanner: CBPeripheralDelegate {
                     self?.control.fellSilent()
                     self?.ljj.fellSilent()
                 }
-                if let speed = TreadmillData(value)?.speed {
-                    if hasLJJ { send(ljj.received(speed: speed)) } else { send(control.received(speed: speed)) }
+                if let data = TreadmillData(value) {
+                    if let speed = data.speed {
+                        if hasLJJ { send(ljj.received(speed: speed)) } else { send(control.received(speed: speed)) }
+                    }
+                    onData?(data)
                 }
             case "FFB1":
                 ljj.received(value)
                 // The standard values are more precise, if they arrive.
                 if silence?.isValid != true, let speed = LJJControl.speed(in: value) { send(ljj.received(speed: speed)) }
                 listenToTheRest()
+                rememberIfReady()
             case "2AD9": send(control.answer(value))
             case "2ADA": control.received(status: value)
             default: break
@@ -385,7 +476,10 @@ extension BeltScanner: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard peripheral === current, let service = characteristic.service?.uuid.shortID else { return }
-        if characteristic === controlPoint { hasControlPoint = characteristic.isNotifying }
+        if characteristic === controlPoint {
+            hasControlPoint = characteristic.isNotifying
+            rememberIfReady()
+        }
         guard let error else { return }
         report?.fail(error.localizedDescription, service: service, characteristic: characteristic.uuid.shortID)
     }
@@ -408,6 +502,7 @@ extension BeltScanner {
     static func example(connected: Bool) -> BeltScanner {
         let scanner = BeltScanner()
         scanner.isExample = true
+        scanner.saved = nil
         scanner.bluetooth = .poweredOn
         scanner.phase = connected ? .connected : .searching
         scanner.devices = [

@@ -1,19 +1,25 @@
 import SwiftUI
 
 struct TodayView: View {
+    enum Sheet: String, Identifiable {
+        case settings, belt
+        var id: String { rawValue }
+    }
+
+    @Binding var sheet: Sheet?
     var start: (Double, Int) -> Void
+    var openWalk: () -> Void
     @Environment(WalkStore.self) private var store
+    @Environment(BeltScanner.self) private var belt
     @AppStorage("speed") private var speed = 4.0
     @AppStorage("minutes") private var minutes = 45
-    @State private var showsSettings = StartScreen.name == "settings"
-    @State private var showsBelt = StartScreen.name?.hasPrefix("belt") == true
 
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
                 header
-                startCard
                 beltButton
+                startCard
                 week
                 if let latest = store.latest { row(latest) }
             }
@@ -22,23 +28,31 @@ struct TodayView: View {
         }
         .background(.black)
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showsSettings) { SettingsView() }
-        .sheet(isPresented: $showsBelt) { BeltView() }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .settings: SettingsView { self.sheet = .belt }
+            case .belt: BeltView(scanner: belt)
+            }
+        }
     }
 
     private var beltButton: some View {
-        Button { showsBelt = true } label: {
+        Button(action: tapBelt) {
             HStack(spacing: 14) {
                 Image(systemName: "antenna.radiowaves.left.and.right")
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Laufband verbinden").font(.system(size: 17, weight: .bold))
-                    Text("Suchen, verbinden und testen").font(.system(size: 15)).foregroundStyle(Theme.label)
+                    Text(belt.savedName ?? "Laufband verbinden").font(.system(size: 17, weight: .bold))
+                    Text(beltStatus).font(.system(size: 15)).foregroundStyle(belt.isReady ? Theme.accent : Theme.label)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)
+                if isConnecting {
+                    ProgressView()
+                } else {
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -49,18 +63,41 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
+    private var isConnecting: Bool {
+        belt.savedName != nil && belt.bluetooth != .poweredOff && [.waiting, .connecting, .reading].contains(belt.phase)
+    }
+
+    private var beltStatus: String {
+        if belt.isReady { return "Verbunden, Training öffnen" }
+        if belt.savedName == nil { return "Einmal suchen, danach merkt sich PadBuddy das Band" }
+        if belt.bluetooth == .poweredOff { return "Bluetooth ist aus" }
+        if belt.bluetooth == .unauthorized { return "Bluetooth ist nicht erlaubt" }
+        if belt.phase == .waiting { return "Wird gesucht, schalte das Band ein" }
+        return isConnecting || belt.phase == .connected ? "Verbinde …" : "Nicht verbunden, tippe zum Verbinden"
+    }
+
+    private func tapBelt() {
+        if belt.isReady {
+            openWalk()
+        } else if belt.savedName != nil, belt.phase == .idle || belt.isEnded {
+            belt.reconnect(byTap: true)
+        } else {
+            sheet = .belt
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 12) {
             Logo(width: 40)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text("PadBuddy").font(.system(size: 30, weight: .heavy)).accessibilityAddTraits(.isHeader)
-                    DemoBadge()
+                    if !store.hasRealWalks { DemoBadge() }
                 }
                 Text("Your Walking Pad Companion").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.label)
             }
             Spacer(minLength: 0)
-            Button { showsSettings = true } label: {
+            Button { sheet = .settings } label: {
                 Image(systemName: "person")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.white)

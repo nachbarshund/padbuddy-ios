@@ -47,8 +47,20 @@ struct Walk: Equatable {
     }
 }
 
+/// A part of a real walk with real times: one speed, at most about a minute. Between two parts the belt stood.
+struct WalkSegment: Codable, Equatable, Hashable {
+    var start: Date
+    var end: Date
+    var speed: Double
+    var steps: Double
+    var kilometers: Double
+    var calories: Double
+}
+
 /// A finished walk.
 struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
+    enum Source: String, Codable { case demo, belt }
+
     var id = UUID()
     var start: Date
     var seconds: Double
@@ -57,9 +69,16 @@ struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
     var steps: Double
     var kilometers: Double
     var calories: Double
-    var pulse: Double
+    /// Only made up for the demo, a treadmill does not measure it.
+    var pulse: Double?
+    /// Missing in walks from before 0.6.0, all of them were demos.
+    var source: Source?
+    /// Only for walks on a real treadmill.
+    var segments: [WalkSegment]?
 
-    var end: Date { start.addingTimeInterval(seconds) }
+    var isReal: Bool { source == .belt }
+    /// `seconds` leaves out the breaks.
+    var end: Date { segments?.last?.end ?? start.addingTimeInterval(seconds) }
     var minutes: Double { seconds / 60 }
     var progress: Double { min(1, minutes / Double(goalMinutes)) }
     var cadence: Double { minutes > 0 ? steps / minutes : 0 }
@@ -69,7 +88,7 @@ struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
 extension WalkRecord {
     init(_ walk: Walk, end: Date) {
         self.init(start: end.addingTimeInterval(-walk.seconds), seconds: walk.seconds, goalMinutes: walk.goalMinutes, speed: walk.averageSpeed,
-                  steps: walk.steps, kilometers: walk.kilometers, calories: walk.calories, pulse: walk.averagePulse)
+                  steps: walk.steps, kilometers: walk.kilometers, calories: walk.calories, pulse: walk.averagePulse, source: .demo)
     }
 
     /// The same time at another speed, for when the belt ran at a different one.

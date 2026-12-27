@@ -12,13 +12,15 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Demo-Modus
 
-- Das Training ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Es gibt kein HealthKit und keine Verbindung zwischen iPhone und Watch.
+- „Demo-Training“ ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Es gibt kein HealthKit und keine Verbindung zwischen iPhone und Watch.
 - Jeder iPhone-Bildschirm mit erfundenen Werten trägt das Zeichen „DEMO“, auf der Watch steht es am Start und am Ende. Nie „In Health gespeichert“ zeigen, solange das nicht stimmt.
 
 ## Laufband (Bluetooth)
 
 - `BeltScanner` sucht ohne Filter, weil manche Bänder ein eigenes Protokoll statt FTMS nutzen. Befehle gehen nur an den FTMS-Steuerpunkt `2AD9` oder, bei Geräten namens „LJJ-…“, an `FFB2`. Nie geratene Bytes senden, nur dokumentierte.
 - `LJJControl`: Diese Bänder lehnen über `2AD9` alles ab (`80 00 05`). Das Protokoll stammt aus https://github.com/JordanNewell/hnk-treadmill-remote. Reihenfolge wie in FITIME (in der Android-App nachgelesen): `88`, Modell `2A24` lesen, `FFB1` abonnieren, dann `07 00 00 00 00 2C 09`. Auch FITIME wartet auf keine Antwort, darum geht Start danach auch ohne. Andere Meldungen erst nach der Anmeldung abonnieren, `2AD9` hier nie. Das Band kündigt sich abwechselnd als „LJJ-…“ und „LJJ-sports“ mit derselben Kennung an, die Suche zeigt beide getrennt und verbindet, wenn der gewählte Name gerade gesendet wird.
+- Echtes Training: `BeltScanner` (einer für die ganze App) merkt sich das Band, das zuletzt funktioniert hat, und verbindet sich von selbst, solange die App offen ist. Danach öffnet `RootView` den `BeltWalkView`, auch immer dann, wenn das Band läuft. `BeltSession` reicht die Knöpfe weiter, `BeltWalk` rechnet aus Uhr und Tempo des Bands (`2ACD`) Abschnitte (`WalkSegment`). Pausen und Lücken über einer Minute zählen nicht mit. Echte Einheiten haben `source == .belt` und keinen Puls.
+- Hintergrund: `App/Info.plist` enthält nur den Hintergrundmodus `bluetooth-central`, alles andere kommt aus `Tools/generate_project.rb`.
 - Sicherheit: Start nur nach Antippen und Bestätigung, nie automatisch. Anlauf mit dem niedrigsten Tempo. Stopp ist immer sichtbar und geht vor allen anderen Befehlen (`BeltControl` und `LJJControl`, getestet). Trennen bei laufendem Band fragt nach.
 - `BeltProtocol`, `BeltControl`, `LJJControl` und `BeltReport` kennen kein CoreBluetooth und sind getestet. Der Simulator hat kein Bluetooth, `belt-search` und `belt-connected` zeigen Beispieldaten mit „DEMO“.
 
@@ -26,7 +28,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
 - Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
-- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`; Watch: `live`, `control`, `done`).
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `walk`; Watch: `live`, `control`, `done`).
 - Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.

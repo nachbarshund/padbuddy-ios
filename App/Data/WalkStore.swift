@@ -22,8 +22,11 @@ final class WalkStore {
         records = load("records") ?? Self.examples(body: body, now: now)
     }
 
-    /// Newest first.
-    var latest: WalkRecord? { records.max { $0.start < $1.start } }
+    /// After the first real walk the made-up ones are no longer counted.
+    var hasRealWalks: Bool { records.contains(where: \.isReal) }
+    private var shown: [WalkRecord] { hasRealWalks ? records.filter(\.isReal) : records }
+
+    var latest: WalkRecord? { shown.max { $0.start < $1.start } }
 
     func record(_ id: UUID) -> WalkRecord? { records.first { $0.id == id } }
 
@@ -34,7 +37,7 @@ final class WalkStore {
         records[index] = records[index].corrected(speed: speed, body: body)
     }
 
-    func resetExamples(now: Date = .now) { records = Self.examples(body: body, now: now) }
+    func resetExamples(now: Date = .now) { records = records.filter(\.isReal) + Self.examples(body: body, now: now) }
 
     /// Steps per day of the week that contains `now`, Monday first.
     func week(of now: Date = .now, calendar: Calendar = .current) -> [Day] {
@@ -43,7 +46,7 @@ final class WalkStore {
         guard let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
         return ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].enumerated().compactMap { offset, name in
             guard let date = calendar.date(byAdding: .day, value: offset, to: monday) else { return nil }
-            let steps = records.filter { calendar.isDate($0.start, inSameDayAs: date) }.reduce(0) { $0 + $1.steps }
+            let steps = shown.filter { calendar.isDate($0.start, inSameDayAs: date) }.reduce(0) { $0 + $1.steps }
             return Day(name: name, steps: steps, isToday: calendar.isDate(date, inSameDayAs: now))
         }
     }

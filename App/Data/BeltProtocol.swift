@@ -78,6 +78,12 @@ struct TreadmillData: Equatable {
     var meters: Int?
     var seconds: Int?
 
+    init(speed: Double?, meters: Int? = nil, seconds: Int?) {
+        self.speed = speed
+        self.meters = meters
+        self.seconds = seconds
+    }
+
     init?(_ data: Data) {
         let bytes = [UInt8](data)
         guard bytes.count >= 2 else { return nil }

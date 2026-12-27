@@ -3,36 +3,97 @@ import SwiftUI
 @main
 struct PadBuddyApp: App {
     @State private var store = WalkStore()
+    @State private var belt = ["belt-search": false, "belt-connected": true, "walk": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(belt)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
     }
 }
 
-/// Either the running walk or the overview.
+/// Either the running walk, real or as a demo, or the overview.
 struct RootView: View {
     @Environment(WalkStore.self) private var store
+    @Environment(BeltScanner.self) private var belt
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("minutes") private var minutes = 45
+    @State private var session: BeltSession?
+    @State private var sheet: TodayView.Sheet?
+    /// The treadmill has just connected, so the walk opens on its own once.
+    @State private var opensWalk = false
     @State private var runner: WalkRunner?
     @State private var path: [UUID] = []
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if let runner {
+            if let session {
+                BeltWalkView(session: session) { finish(session) }
+            } else if let runner {
                 LiveView(runner: runner) { finish(runner) }
             } else {
                 NavigationStack(path: $path) {
-                    TodayView(start: start)
+                    TodayView(sheet: $sheet, start: start, openWalk: openSession)
                         .navigationDestination(for: UUID.self) { DetailView(id: $0) }
                 }
             }
         }
         .onAppear(perform: openStartScreen)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            switch phase {
+            case .active: belt.reconnect()
+            case .background: belt.pauseSearch()
+            default: break
+            }
+        }
+        .onChange(of: belt.isReady) { _, isReady in
+            opensWalk = isReady && session == nil
+            openSessionIfNeeded()
+        }
+        .onChange(of: belt.isMoving) { openSessionIfNeeded() }
+        .onChange(of: sheet) { _, sheet in
+            // Whoever had the test screen open does not need to be sent on.
+            if sheet == .belt, belt.isReady { opensWalk = false }
+            openSessionIfNeeded()
+        }
+        .onChange(of: belt.isEnded) { _, isEnded in
+            guard isEnded else { return }
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                if scenePhase != .background { belt.reconnect() }
+            }
+        }
+        .onChange(of: staysAwake, initial: true) { _, staysAwake in UIApplication.shared.isIdleTimerDisabled = staysAwake }
+    }
+
+    private var staysAwake: Bool { session != nil || runner != nil || sheet == .belt }
+
+    /// A running belt always gets the screen with the stop button.
+    private func openSessionIfNeeded() {
+        guard session == nil, runner == nil, sheet == nil, belt.isReady, !belt.isExample else { return }
+        if belt.isMoving || (opensWalk && path.isEmpty) { openSession() }
+    }
+
+    private func openSession() {
+        guard session == nil else { return }
+        opensWalk = false
+        path = []
+        session = BeltSession(belt: belt, goalMinutes: minutes, body: store.body)
+    }
+
+    private func finish(_ session: BeltSession) {
+        // The belt that stands still and a tap can both arrive.
+        guard self.session === session else { return }
+        session.close()
+        self.session = nil
+        guard let record = session.walk.record else { return }
+        store.add(record)
+        path = [record.id]
     }
 
     private func start(speed: Double, minutes: Int) {
@@ -60,6 +121,14 @@ struct RootView: View {
             let runner = WalkRunner(walk: walk, pace: 1)
             runner.start()
             self.runner = runner
+        case "walk":
+            let session = BeltSession(belt: belt, goalMinutes: 45, body: store.body)
+            for second in 0...1200 {
+                session.received(.init(speed: 3, seconds: second), now: .now.addingTimeInterval(Double(second - 1200)))
+            }
+            self.session = session
+        case "settings": sheet = .settings
+        case "belt", "belt-search", "belt-connected": sheet = .belt
         case "detail": path = store.latest.map { [$0.id] } ?? []
         default: break
         }

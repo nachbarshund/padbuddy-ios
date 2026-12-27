@@ -66,11 +66,15 @@ struct LJJControl: Equatable {
     private var lowestSpeed: Double?
     private var sawMovement = false
     private var stopAttempts = 0
+    /// The speed when the last stop was sent or checked.
+    private var stopSpeed = 0.0
     /// Stopped before it moved: a stop during the countdown might get lost, so it is sent again in any case.
     private var stopsCountdown = false
 
     var isMoving: Bool { speed > 0 || isStarted }
     var isWaiting: Bool { pending != nil }
+    /// Seconds until `timeout` has to be called, also if it returned no command.
+    var wait: Double? { pending?.wait }
 
     mutating func unlock() -> Command? {
         guard phase != .unlocking, !isMoving, pending == nil else { return nil }
@@ -105,6 +109,7 @@ struct LJJControl: Equatable {
         stopsCountdown = isStarted && !sawMovement
         isStarted = false
         stopAttempts = 1
+        stopSpeed = speed
         return send(.stop)
     }
 
@@ -178,6 +183,12 @@ struct LJJControl: Equatable {
             message = "Das Band hat keine Bewegung gemeldet. PadBuddy hat zur Sicherheit Stopp gesendet."
             return command
         case .stop:
+            // It slows down over several seconds, another stop would change nothing.
+            if speed > 0, speed < stopSpeed {
+                stopSpeed = speed
+                pending = .stop
+                return nil
+            }
             if stopAttempts < 3, speed > 0 || stopsCountdown {
                 stopAttempts += 1
                 return send(.stop)

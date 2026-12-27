@@ -1,0 +1,77 @@
+import Foundation
+import Observation
+
+/// The walk on the connected treadmill: passes taps on to the belt and collects what it reports.
+@MainActor
+@Observable
+final class BeltSession {
+    let belt: BeltScanner
+    private(set) var walk: BeltWalk
+    /// The belt slows down and the walk is over as soon as it stands.
+    private(set) var isEnding = false
+    /// Shown until the belt reports its new speed.
+    private var wantedSpeed: Double?
+    @ObservationIgnored private var sending: Task<Void, Never>?
+
+    init(belt: BeltScanner, goalMinutes: Int, body: BodyData) {
+        self.belt = belt
+        walk = BeltWalk(goalMinutes: goalMinutes, body: body)
+        belt.onData = { [weak self] data in
+            MainActor.assumeIsolated { self?.received(data) }
+        }
+    }
+
+    var speed: Double { wantedSpeed ?? belt.speed }
+    var isWalking: Bool { belt.isReady && belt.isMoving && walk.isCounting }
+
+    func setGoal(_ minutes: Int) { walk.goalMinutes = minutes }
+
+    func received(_ data: TreadmillData, now: Date = .now) {
+        guard let speed = data.speed else { return }
+        walk.received(seconds: data.seconds, speed: speed, now: now)
+    }
+
+    func start() {
+        isEnding = false
+        belt.startBelt()
+    }
+
+    func halt() {
+        sending?.cancel()
+        wantedSpeed = nil
+        belt.stopBelt()
+    }
+
+    /// Returns true if there is nothing to wait for.
+    func end() -> Bool {
+        guard belt.isReady, belt.isMoving else { return true }
+        isEnding = true
+        halt()
+        return false
+    }
+
+    func close() {
+        sending?.cancel()
+        belt.onData = nil
+    }
+
+    func changeSpeed(by steps: Int) {
+        setSpeed(WalkMath.changed(speed, by: steps))
+    }
+
+    /// Waits a moment, so that holding the button sends one command and not twenty.
+    func setSpeed(_ speed: Double) {
+        guard isWalking, !isEnding, let range = belt.speedRange else { return }
+        let speed = min(range.upperBound, max(range.lowerBound, speed))
+        wantedSpeed = speed
+        sending?.cancel()
+        sending = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            self?.belt.setSpeed(speed)
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled else { return }
+            self?.wantedSpeed = nil
+        }
+    }
+}

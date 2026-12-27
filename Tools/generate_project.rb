@@ -64,6 +64,8 @@ end
 settings(app,
   "PRODUCT_BUNDLE_IDENTIFIER" => BUNDLE_ID,
   "TARGETED_DEVICE_FAMILY" => "1",
+  # Only what has no build setting: Bluetooth in the background, so a walk goes on when the screen is locked.
+  "INFOPLIST_FILE" => "App/Info.plist",
   "ASSETCATALOG_COMPILER_APPICON_NAME" => "AppIcon",
   "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" => "AccentColor",
   "LD_RUNPATH_SEARCH_PATHS" => ["$(inherited)", "@executable_path/Frameworks"],

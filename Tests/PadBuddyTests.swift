@@ -87,6 +87,23 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertNil(reopened.record(record.id))
     }
 
+    func testRealWalksReplaceTheExamples() throws {
+        let name = "test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = WalkStore(defaults: defaults)
+        XCTAssertFalse(store.hasRealWalks)
+        let old = Date.now.addingTimeInterval(-30 * 86_400)
+        let real = WalkRecord(start: old, seconds: 60, goalMinutes: 45, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt,
+                              segments: [WalkSegment(start: old, end: old.addingTimeInterval(90), speed: 3, steps: 75, kilometers: 0.05, calories: 2)])
+        store.add(real)
+        XCTAssertEqual(store.latest, real, "Newer examples no longer count")
+        store.resetExamples()
+        let reopened = WalkStore(defaults: defaults)
+        XCTAssertEqual(reopened.record(real.id), real)
+        XCTAssertEqual(real.end, old.addingTimeInterval(90))
+    }
+
     func testWeekStartsOnMonday() throws {
         let name = "test-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -263,7 +280,7 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(control.stop(), .stop)
         XCTAssertNil(control.setSpeed(3), "No new speed while stopping")
         XCTAssertNil(control.received(speed: 1))
-        XCTAssertEqual(control.timeout(), .stop)
+        XCTAssertNil(control.timeout(), "It already slows down")
         XCTAssertNil(control.received(speed: 0))
         XCTAssertNil(control.timeout())
         XCTAssertFalse(control.isMoving)
@@ -279,6 +296,78 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(control.timeout(), .stop)
         XCTAssertNil(control.timeout())
         XCTAssertTrue(control.message?.contains("Fernbedienung") == true)
+    }
+
+    /// From the report of the real belt: it takes six seconds to stop from 3 km/h.
+    func testLJJStopWaitsWhileTheBeltSlowsDown() {
+        var control = unlocked()
+        _ = control.received(speed: 3)
+        XCTAssertEqual(control.stop(), .stop)
+        for speed in [2.1, 1.2, 0.2] {
+            _ = control.received(speed: speed)
+            XCTAssertNil(control.timeout(), "It already slows down")
+            XCTAssertEqual(control.wait, 2)
+        }
+        XCTAssertEqual(control.timeout(), .stop, "Slows down no more")
+        _ = control.received(speed: 0)
+        XCTAssertFalse(control.isWaiting)
+        XCTAssertNil(control.message)
+    }
+
+    func testBeltWalk() throws {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        var walk = BeltWalk(goalMinutes: 45, body: person)
+        walk.received(seconds: 0, speed: 0, now: after(0))
+        walk.received(seconds: 0, speed: 1, now: after(1))
+        XCTAssertFalse(walk.isCounting, "Countdown")
+        for second in 1...100 { walk.received(seconds: second, speed: second <= 20 ? 1 : 3, now: after(1 + Double(second))) }
+        XCTAssertTrue(walk.isCounting)
+        XCTAssertEqual(walk.seconds, 100)
+        XCTAssertEqual(walk.kilometers, (20.0 * 1 + 80 * 3) / 3600, accuracy: 0.0001)
+        XCTAssertEqual(walk.steps, WalkMath.steps(speed: 1, minutes: 20.0 / 60, body: person) + WalkMath.steps(speed: 3, minutes: 80.0 / 60, body: person), accuracy: 0.001)
+        XCTAssertEqual(walk.segments.map(\.speed), [1, 3, 3], "At most a minute each")
+
+        // A break, then the clock of the belt starts again.
+        walk.received(seconds: 0, speed: 0, now: after(102))
+        XCTAssertFalse(walk.isCounting)
+        walk.received(seconds: 0, speed: 1, now: after(200))
+        walk.received(seconds: 1, speed: 1, now: after(201))
+        XCTAssertEqual(walk.seconds, 101)
+        let segment = try XCTUnwrap(walk.segments.last)
+        XCTAssertEqual(segment.start, after(200))
+
+        // Twenty seconds without a message are covered by the belt, ten minutes are not.
+        walk.received(seconds: 21, speed: 1, now: after(221))
+        XCTAssertEqual(walk.seconds, 121)
+        walk.received(seconds: 621, speed: 1, now: after(821))
+        XCTAssertEqual(walk.seconds, 121)
+        walk.received(seconds: 622, speed: 1, now: after(822))
+        XCTAssertEqual(walk.seconds, 122)
+
+        let record = try XCTUnwrap(walk.record)
+        XCTAssertTrue(record.isReal)
+        XCTAssertNil(record.pulse)
+        XCTAssertEqual(record.start, after(1))
+        XCTAssertEqual(record.end, after(822))
+        XCTAssertEqual(record.segments?.reduce(0) { $0 + $1.kilometers } ?? 0, record.kilometers, accuracy: 0.0001)
+        for (one, next) in zip(walk.segments, walk.segments.dropFirst()) { XCTAssertLessThanOrEqual(one.end, next.start) }
+    }
+
+    /// Walks saved by older versions have a pulse and nothing else.
+    func testOldRecordsStayReadable() throws {
+        let old = #"{"id":"6E400001-B5A3-F393-E0A9-E50E24DCCA9E","start":0,"seconds":60,"goalMinutes":45,"speed":4,"steps":90,"kilometers":0.07,"calories":3,"pulse":99}"#
+        let record = try JSONDecoder().decode(WalkRecord.self, from: Data(old.utf8))
+        XCTAssertFalse(record.isReal)
+        XCTAssertEqual(record.pulse, 99)
+        XCTAssertEqual(record.end, record.start.addingTimeInterval(60))
+    }
+
+    func testBeltWalkIsNotKeptIfVeryShort() {
+        var walk = BeltWalk(goalMinutes: 45, body: person)
+        for second in 0...10 { walk.received(seconds: second, speed: 1, now: Date(timeIntervalSinceReferenceDate: Double(second))) }
+        XCTAssertEqual(walk.seconds, 10)
+        XCTAssertNil(walk.record)
     }
 
     func testLJJStopDuringTheCountdown() {

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(WalkStore.self) private var store
+    @Environment(BeltScanner.self) private var belt
+    var openBelt: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -17,12 +19,23 @@ struct SettingsView: View {
                     Text("Für die Schätzung von Schritten und Kalorien. Die Watch rechnet in der Demo mit 180 cm und 80 kg.")
                 }
                 Section {
+                    if let name = belt.savedName {
+                        LabeledContent("Gemerkt", value: name)
+                        Button("Band vergessen", role: .destructive) { belt.forget() }.disabled(belt.isMoving)
+                    }
+                    Button("Laufband suchen und testen", action: openBelt)
+                } header: {
+                    Text("Laufband")
+                } footer: {
+                    Text("Mit dem gemerkten Band verbindet sich PadBuddy von selbst. Es startet erst, wenn Du es antippst und bestätigst. Im Test findest Du auch den Bericht für die Fehlersuche.")
+                }
+                Section {
                     Toggle("Zeitraffer", isOn: $store.usesTimeLapse)
                     Button("Beispieldaten zurücksetzen", role: .destructive) { store.resetExamples() }
                 } header: {
                     Text("Demo")
                 } footer: {
-                    Text("Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten.")
+                    Text("Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben.")
                 }
                 Section("Was ist neu") {
                     ForEach(Release.all) { release in
