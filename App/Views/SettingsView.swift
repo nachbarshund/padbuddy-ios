@@ -18,7 +18,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Körperdaten")
                 } footer: {
-                    Text("Für die Schätzung von Schritten und Kalorien. Die Watch rechnet in der Demo mit 180 cm und 80 kg.")
+                    Text("Für die Schätzung von Schritten und Kalorien.")
                 }
                 Section {
                     if let name = belt.savedName {

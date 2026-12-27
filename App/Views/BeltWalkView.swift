@@ -3,8 +3,8 @@ import SwiftUI
 /// The real walk: everything here comes from the treadmill or is estimated from its speed.
 struct BeltWalkView: View {
     var session: BeltSession
-    /// Saves the walk, if there is one, and closes the screen.
-    var finish: () -> Void
+    /// Stops the belt, saves the walk, if there is one, and closes the screen.
+    var end: () -> Void
     @State private var asksToStart = false
 
     private var belt: BeltScanner { session.belt }
@@ -36,9 +36,6 @@ struct BeltWalkView: View {
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Das Band setzt sich in Bewegung und beginnt mit dem niedrigsten Tempo.")
-        }
-        .onChange(of: isMoving) { _, isMoving in
-            if session.isEnding, !isMoving { finish() }
         }
     }
 
@@ -97,9 +94,7 @@ struct BeltWalkView: View {
 
     @ViewBuilder
     private var buttons: some View {
-        Button {
-            if session.end() { finish() }
-        } label: {
+        Button(action: end) {
             Label(walk.seconds > 0 || isMoving ? "Beenden" : "Schließen", systemImage: "xmark")
         }
         .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))

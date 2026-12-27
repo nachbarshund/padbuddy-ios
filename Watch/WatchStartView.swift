@@ -1,26 +1,74 @@
 import SwiftUI
 
+/// Starts the treadmill, or says what is missing for that.
 struct WatchStartView: View {
-    var start: (Double) -> Void
-    @AppStorage("speed") private var speed = 4.0
+    var phone: PhoneLink
+    @State private var asksToStart = false
 
     var body: some View {
         WatchScreen { scale in
             HStack(spacing: 5 * scale) {
                 Logo(width: 20 * scale)
-                Text("PadBuddy").font(.system(size: 14 * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                if phone.snapshot?.isExample == true {
+                    DemoBadge(size: 10 * scale)
+                } else {
+                    Text("PadBuddy").font(.system(size: 14 * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                }
             }
         } content: { scale in
+            let shown = status
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                SpeedControl(speed: speed, numberSize: 50 * scale, buttonSize: 42 * scale, buttonColor: Theme.surface) {
-                    speed = WalkMath.changed(speed, by: $0)
-                }
-                .modifier(CrownSpeed(speed: speed) { speed = $0 })
+                Image(systemName: shown.symbol)
+                    .font(.system(size: 34 * scale, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
                 Spacer(minLength: 0)
-                Button { start(speed) } label: { Label("Demo starten", systemImage: "play") }
+                Text(shown.title).font(.system(size: 18 * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(phone.problem ?? phone.snapshot?.message ?? shown.text)
+                    .font(.system(size: 13 * scale))
+                    .foregroundStyle(Theme.label)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 3 * scale)
+                Spacer(minLength: 0)
+                if canStart || phone.waitingFor == .start {
+                    Button { asksToStart = true } label: {
+                        Label(phone.waitingFor == .start ? "Startet …" : "Starten", systemImage: "play.fill")
+                    }
                     .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.accent, height: 46 * scale, fontSize: 17 * scale))
+                    .disabled(phone.waitingFor != nil)
+                }
             }
+        }
+        .startConfirmation(isPresented: $asksToStart, phone: phone)
+    }
+
+    private var canStart: Bool { phone.isLive && phone.snapshot?.state == .ready && phone.snapshot?.canStart == true }
+
+    private var status: (symbol: String, title: String, text: String) {
+        guard phone.isLive, let snapshot = phone.snapshot else {
+            return ("iphone", "Suche iPhone …", "Klappt es nicht, öffne PadBuddy auf dem iPhone.")
+        }
+        return switch snapshot.state {
+        case .noBelt: ("iphone", "Kein Laufband", "Verbinde es einmal in PadBuddy auf dem iPhone.")
+        case .bluetoothOff: ("iphone", "Bluetooth fehlt", "Schalte es am iPhone ein und erlaube es PadBuddy.")
+        case .disconnected: ("iphone", "Nicht verbunden", "Schalte das Band ein und öffne PadBuddy auf dem iPhone.")
+        case .connecting: ("antenna.radiowaves.left.and.right", "Verbinde …", "Schalte das Laufband ein.")
+        case .ready, .starting, .walking, .ending, .paused: ("figure.walk", "Bereit", snapshot.beltName ?? "Laufband verbunden")
+        }
+    }
+}
+
+extension View {
+    /// The treadmill never starts without this question.
+    func startConfirmation(isPresented: Binding<Bool>, phone: PhoneLink) -> some View {
+        confirmationDialog("Laufband jetzt starten?", isPresented: isPresented, titleVisibility: .visible) {
+            Button("Band starten") { phone.start() }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Es läuft mit dem niedrigsten Tempo an.")
         }
     }
 }

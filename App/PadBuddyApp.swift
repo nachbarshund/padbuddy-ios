@@ -2,9 +2,21 @@ import SwiftUI
 
 @main
 struct PadBuddyApp: App {
-    @State private var store = WalkStore()
-    @State private var health = HealthExport()
-    @State private var belt = ["belt-search": false, "belt-connected": true, "walk": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
+    @State private var store: WalkStore
+    @State private var health: HealthExport
+    @State private var belt: BeltScanner
+    @State private var center: WalkCenter
+
+    /// The watch can wake the app in the background, then there is no screen that could set anything up.
+    init() {
+        let store = WalkStore()
+        let health = HealthExport()
+        let belt = ["belt-search": false, "belt-connected": true, "walk": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
+        _store = State(initialValue: store)
+        _health = State(initialValue: health)
+        _belt = State(initialValue: belt)
+        _center = State(initialValue: WalkCenter(store: store, belt: belt, health: health))
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +24,7 @@ struct PadBuddyApp: App {
                 .environment(store)
                 .environment(belt)
                 .environment(health)
+                .environment(center)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -23,19 +36,20 @@ struct RootView: View {
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
     @Environment(HealthExport.self) private var health
+    @Environment(WalkCenter.self) private var center
     @Environment(\.scenePhase) private var scenePhase
-    @State private var session: BeltSession?
     @State private var sheet: TodayView.Sheet?
     /// The treadmill has just connected, so the walk opens on its own once.
     @State private var opensWalk = false
     @State private var runner: WalkRunner?
     @State private var path: [UUID] = []
+    @State private var shownRecord: UUID?
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let session {
-                BeltWalkView(session: session) { finish(session) }
+                BeltWalkView(session: session, end: center.end)
             } else if let runner {
                 LiveView(runner: runner) { finish(runner) }
             } else {
@@ -45,10 +59,7 @@ struct RootView: View {
                 }
             }
         }
-        .onAppear {
-            LiveWalk.endLeftovers()
-            openStartScreen()
-        }
+        .onAppear(perform: openStartScreen)
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
@@ -64,9 +75,22 @@ struct RootView: View {
         }
         .onChange(of: belt.isMoving) { openSessionIfNeeded() }
         .onChange(of: sheet) { _, sheet in
+            center.isTesting = sheet == .belt
             // Whoever had the test screen open does not need to be sent on.
             if sheet == .belt, belt.isReady { opensWalk = false }
             openSessionIfNeeded()
+        }
+        .onChange(of: center.session == nil) { _, isOver in
+            if isOver {
+                if let record = center.finished, record.id != shownRecord { path = [record.id] }
+                shownRecord = center.finished?.id
+            } else {
+                // Started on the watch while something else was open here.
+                runner?.stop()
+                runner = nil
+                sheet = nil
+                path = []
+            }
         }
         .onChange(of: belt.isEnded) { _, isEnded in
             guard isEnded else { return }
@@ -78,6 +102,7 @@ struct RootView: View {
         .onChange(of: staysAwake, initial: true) { _, staysAwake in UIApplication.shared.isIdleTimerDisabled = staysAwake }
     }
 
+    private var session: BeltSession? { center.session }
     private var staysAwake: Bool { session != nil || runner != nil || sheet == .belt }
 
     /// A running belt always gets the screen with the stop button.
@@ -90,18 +115,7 @@ struct RootView: View {
         guard session == nil else { return }
         opensWalk = false
         path = []
-        session = BeltSession(belt: belt, body: store.body)
-    }
-
-    private func finish(_ session: BeltSession) {
-        // The belt that stands still and a tap can both arrive.
-        guard self.session === session else { return }
-        session.close()
-        self.session = nil
-        guard let record = session.walk.record else { return }
-        store.add(record)
-        Task { await health.finished(record, all: store.records) }
-        path = [record.id]
+        center.open()
     }
 
     private func start(speed: Double) {
@@ -130,11 +144,10 @@ struct RootView: View {
             runner.start()
             self.runner = runner
         case "walk":
-            let session = BeltSession(belt: belt, body: store.body)
+            let session = center.open()
             for second in 0...1200 {
                 session.received(.init(speed: 3, seconds: second), now: .now.addingTimeInterval(Double(second - 1200)))
             }
-            self.session = session
         case "settings": sheet = .settings
         case "belt", "belt-search", "belt-connected": sheet = .belt
         case "detail": path = store.latest.map { [$0.id] } ?? []

@@ -31,21 +31,6 @@ struct WatchScreen<Leading: View, Content: View>: View {
     }
 }
 
-/// Lets the Digital Crown change the speed.
-struct CrownSpeed: ViewModifier {
-    var speed: Double
-    var set: (Double) -> Void
-
-    func body(content: Content) -> some View {
-        content
-            .focusable()
-            .digitalCrownRotation(
-                Binding(get: { speed }, set: { set(($0 * 10).rounded() / 10) }),
-                from: WalkMath.speeds.lowerBound, through: WalkMath.speeds.upperBound, by: WalkMath.speedStep,
-                sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
-    }
-}
-
 struct WatchButtonStyle: ButtonStyle {
     var foreground: Color
     var background: Color

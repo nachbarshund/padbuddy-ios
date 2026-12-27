@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.10.0 · 27.12.2026
+### Deine Watch läuft mit
+Die Watch zeigt jetzt dasselbe Training wie das iPhone: Schritte, Zeit, Tempo, Strecke und Kalorien vom Laufband. Du kannst das Band dort nach einer Bestätigung starten, das Tempo ändern, stoppen und das Training beenden. Die Verbindung zum Band hält das iPhone, lass es deshalb in der Nähe. Gespeichert wird nur einmal, auf dem iPhone.
+
 ## 0.9.0 · 27.12.2026
 ### Training in der Dynamic Island
 Wischst Du PadBuddy beim Gehen weg oder sperrst das iPhone, siehst Du Schritte, Zeit und Tempo weiter in der Dynamic Island und auf dem Sperrbildschirm. Dort kannst Du das Band auch stoppen. Das gilt für Trainings auf dem Laufband, nicht für Demo-Trainings.

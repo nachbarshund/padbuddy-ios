@@ -467,6 +467,44 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertNil(HealthPlan(record))
     }
 
+    /// A message that was stuck on the way must not start the belt, a stop always counts.
+    func testLateWatchCommands() {
+        let sent = Date(timeIntervalSinceReferenceDate: 0)
+        func isTimely(_ kind: WatchCommand.Kind, after seconds: Double) -> Bool {
+            WatchCommand(kind: kind, sentAt: sent).isTimely(now: sent.addingTimeInterval(seconds))
+        }
+        for kind in [WatchCommand.Kind.start, .speed] {
+            XCTAssertTrue(isTimely(kind, after: 2))
+            XCTAssertFalse(isTimely(kind, after: 20))
+            XCTAssertEqual(WatchCommand(kind: kind).attempts, 1, "Never sent twice")
+        }
+        for kind in [WatchCommand.Kind.stop, .end] {
+            XCTAssertTrue(isTimely(kind, after: 600))
+            XCTAssertGreaterThan(WatchCommand(kind: kind).attempts, 1)
+        }
+    }
+
+    func testWatchMessages() throws {
+        var snapshot = WalkSnapshot(state: .walking, speed: 3, slowest: 1, fastest: 6, seconds: 60)
+        let received = try XCTUnwrap(WatchMessage.unpack(WalkSnapshot.self, from: WatchMessage.pack(snapshot)))
+        XCTAssertEqual(received, snapshot)
+        XCTAssertNil(WatchMessage.unpack(WalkSnapshot.self, from: [:]))
+        XCTAssertNil(WatchMessage.unpack(WatchCommand.self, from: WatchMessage.pack(snapshot)))
+
+        snapshot.sentAt += 1
+        XCTAssertTrue(snapshot.isSame(as: received), "Only the time is new")
+        snapshot.steps = 1
+        XCTAssertFalse(snapshot.isSame(as: received))
+        XCTAssertFalse(snapshot.isSame(as: nil))
+
+        XCTAssertEqual(snapshot.changed(3, by: 1), 3.1)
+        XCTAssertEqual(snapshot.changed(6, by: 1), 6)
+        XCTAssertEqual(snapshot.changed(1, by: -1), 1)
+        snapshot.state = .disconnected
+        XCTAssertTrue(snapshot.hasWalk, "The walk stays on the watch when the belt is lost")
+        XCTAssertFalse(snapshot.hasBelt)
+    }
+
     func testFormat() {
         XCTAssertEqual(Format.whole(4166.7), "4.167")
         XCTAssertEqual(Format.speed(4), "4,0")

@@ -2,53 +2,60 @@ import SwiftUI
 
 @main
 struct PadBuddyWatchApp: App {
+    @State private var phone = PhoneLink(example: StartScreen.name.flatMap(WalkSnapshot.example))
+
     var body: some Scene {
-        WindowGroup { WatchRootView().tint(Theme.accent) }
+        WindowGroup { WatchRootView(phone: phone).tint(Theme.accent) }
     }
 }
 
+/// Always shows what happens on the iPhone: a walk, its result, or whether one can be started.
 struct WatchRootView: View {
-    @State private var runner: WalkRunner?
-    @State private var finished: WalkRecord?
+    var phone: PhoneLink
+    @Environment(\.scenePhase) private var scenePhase
+    /// The result that was closed with "Fertig".
+    @AppStorage("closedWalk") private var closedWalk = ""
 
     var body: some View {
         ZStack {
-            if let runner {
-                WatchWalkView(runner: runner) { finish(runner) }
-            } else if let finished {
-                WatchDoneView(record: finished) { self.finished = nil }
+            if let snapshot = phone.snapshot, snapshot.hasWalk {
+                WatchWalkView(phone: phone, snapshot: snapshot)
+            } else if let snapshot = phone.snapshot, let walk = snapshot.finished, isNew(walk) {
+                WatchDoneView(walk: walk, isExample: snapshot.isExample) { closedWalk = walk.id.uuidString }
             } else {
-                WatchStartView(start: start)
+                WatchStartView(phone: phone)
             }
         }
-        .onAppear(perform: openStartScreen)
-    }
-
-    private func start(speed: Double) {
-        let runner = WalkRunner(walk: Walk(speed: speed, body: BodyData()))
-        runner.start()
-        self.runner = runner
-    }
-
-    private func finish(_ runner: WalkRunner) {
-        // The last tick and a tap on the end button can both arrive.
-        guard self.runner === runner else { return }
-        finished = runner.finish()
-        self.runner = nil
-    }
-
-    private func openStartScreen() {
-        var walk = Walk(speed: 4, body: BodyData())
-        switch StartScreen.name {
-        case "live", "control":
-            walk.advance(by: 1930)
-            let runner = WalkRunner(walk: walk, pace: 1)
-            runner.start()
-            self.runner = runner
-        case "done":
-            walk.advance(by: 2700)
-            finished = WalkRecord(walk, end: .now)
-        default: break
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // With the wrist down the app is inactive but may still be on the display.
+            if phase == .background { phone.pause() } else { phone.resume() }
         }
+    }
+
+    private func isNew(_ walk: WalkSnapshot.Finished) -> Bool {
+        walk.id.uuidString != closedWalk && abs(walk.end.timeIntervalSinceNow) < 600
+    }
+}
+
+extension WalkSnapshot {
+    /// Made-up states for pictures.
+    static func example(_ name: String) -> WalkSnapshot? {
+        var walk = Walk(speed: 3, body: BodyData())
+        walk.advance(by: 1930)
+        var snapshot = WalkSnapshot(state: .ready, beltName: "Beispiel-Laufband", slowest: 1, fastest: 6, canStart: true, isExample: true)
+        switch name {
+        case "ready": break
+        case "live", "control":
+            snapshot.state = .walking
+            snapshot.speed = walk.speed
+            snapshot.seconds = walk.seconds
+            snapshot.steps = walk.steps
+            snapshot.kilometers = walk.kilometers
+            snapshot.calories = walk.calories
+        case "done":
+            snapshot.finished = Finished(id: UUID(), end: .now, seconds: walk.seconds, steps: walk.steps, kilometers: walk.kilometers, calories: walk.calories)
+        default: return nil
+        }
+        return snapshot
     }
 }
