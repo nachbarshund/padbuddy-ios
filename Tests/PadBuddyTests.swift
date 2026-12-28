@@ -638,6 +638,8 @@ final class PadBuddyTests: XCTestCase {
         let watch = try XCTUnwrap(Bundle(url: Bundle.main.bundleURL.appending(path: "Watch/PadBuddyWatch.app")))
         XCTAssertEqual(watch.bundleIdentifier, "com.zotter.padbuddy.watchkitapp")
         XCTAssertEqual(watch.object(forInfoDictionaryKey: "WKCompanionAppBundleIdentifier") as? String, Bundle.main.bundleIdentifier)
+        // A tap on the Live Activity opens the watch app only if the name of the attributes is listed there.
+        XCTAssertEqual(watch.object(forInfoDictionaryKey: "WKSupportsLiveActivityLaunchAttributeTypes") as? [String], ["\(WalkActivity.self)"])
         for key in ["CFBundleShortVersionString", "CFBundleVersion"] {
             XCTAssertEqual(watch.object(forInfoDictionaryKey: key) as? String, Bundle.main.object(forInfoDictionaryKey: key) as? String)
         }

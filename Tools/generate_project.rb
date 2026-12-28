@@ -86,6 +86,8 @@ settings(app,
 settings(watch,
   "PRODUCT_BUNDLE_IDENTIFIER" => "#{BUNDLE_ID}.watchkitapp",
   "SDKROOT" => "watchos",
+  # Only what has no simple build setting: a tap on the Live Activity opens the watch app.
+  "INFOPLIST_FILE" => "Watch/Info.plist",
   "TARGETED_DEVICE_FAMILY" => "4",
   "ASSETCATALOG_COMPILER_APPICON_NAME" => "AppIcon",
   "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME" => "AccentColor",

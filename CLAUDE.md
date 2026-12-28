@@ -46,6 +46,8 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - `BeltSession` meldet jeden Stand an `LiveWalk`. Beginnen kann die Aktivität nur bei offener App, darum schon beim Start des Bands. Im Hintergrund wecken die Bluetooth-Meldungen die App.
 - `WalkStatusPacer` (getestet) lässt Phase und Tempo sofort durch, den Rest alle 5 Sekunden, weil iOS häufige Aktualisierungen bremsen kann. Die Uhr läuft im System von selbst.
 - Bleiben Meldungen 30 Sekunden aus, zeigt die Aktivität „Keine Verbindung“ und keinen Stopp-Knopf mehr, damit niemand sich darauf verlässt. Einen Start-Knopf gibt es dort nie, weil Start eine Bestätigung braucht.
+- Auf der Watch zeigt watchOS dieselbe Aktivität. Ab iOS 18 und watchOS 11 zeichnet `WatchCard` dort Zeit und Schritte (`supplementalActivityFamilies([.small])`), ohne Knopf, weil CarPlay dieselbe Ansicht nutzt. Bei gesenktem Handgelenk kommen neue Werte verspätet an: Die Zeit läuft im System weiter, alte Schritte tragen „zuletzt“.
+- Ein Tipp darauf öffnet die Watch-App, weil `Watch/Info.plist` den Typ `WalkActivity` nennt (ab watchOS 11.1). Wird der Typ umbenannt, dort mit ändern.
 
 ## Apple Health
 

@@ -12,7 +12,7 @@ struct PadBuddyWidgets: WidgetBundle {
 struct WalkActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WalkActivity.self) { context in
-            LockScreenWalk(status: context.state, isStale: context.isStale, isDemo: context.attributes.isDemo == true)
+            WalkBanner(status: context.state, isStale: context.isStale, isDemo: context.attributes.isDemo == true)
                 .activityBackgroundTint(.black)
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -71,6 +71,18 @@ struct WalkActivityWidget: Widget {
             }
             .keylineTint(Theme.accent)
         }
+        .withWatchLayout()
+    }
+}
+
+private extension WidgetConfiguration {
+    /// Without this the watch puts the two small parts of the Dynamic Island next to each other.
+    func withWatchLayout() -> some WidgetConfiguration {
+        if #available(iOS 18.0, *) {
+            return supplementalActivityFamilies([.small])
+        } else {
+            return self
+        }
     }
 }
 
@@ -80,6 +92,92 @@ private extension WalkStatus {
 
     /// The belt runs and the app can stop it.
     func isLive(isStale: Bool) -> Bool { !isStale && (phase == .walking || phase == .starting) }
+}
+
+/// The Lock Screen of the iPhone, or the card on the watch.
+private struct WalkBanner: View {
+    var status: WalkStatus
+    var isStale: Bool
+    var isDemo: Bool
+
+    var body: some View {
+        if #available(iOS 18.0, *) {
+            FamilyWalk(status: status, isStale: isStale, isDemo: isDemo)
+        } else {
+            LockScreenWalk(status: status, isStale: isStale, isDemo: isDemo)
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct FamilyWalk: View {
+    var status: WalkStatus
+    var isStale: Bool
+    var isDemo: Bool
+    @Environment(\.activityFamily) private var family
+
+    var body: some View {
+        if family == .small {
+            WatchCard(status: status, isStale: isStale, isDemo: isDemo)
+        } else {
+            LockScreenWalk(status: status, isStale: isStale, isDemo: isDemo)
+        }
+    }
+}
+
+/// Time and steps on the watch, from 152 x 69.5 points. CarPlay shows it too, so there is no button.
+private struct WatchCard: View {
+    var status: WalkStatus
+    var isStale: Bool
+    var isDemo: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                WalkIcon.duration.view(size: 16).frame(width: 18)
+                clock
+                    .numberStyle(24)
+                    .foregroundStyle(isCurrent ? .white : Theme.label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isDemo { DemoBadge(size: 10) }
+            }
+            HStack(spacing: 6) {
+                WalkIcon.steps.view(size: 16).frame(width: 18)
+                Text(Format.whole(Double(status.steps)))
+                    .numberStyle(24)
+                    .foregroundStyle(isCurrent ? .white : Theme.label)
+                    .contentTransition(.numericText(value: Double(status.steps)))
+                    .accessibilityLabel("\(status.steps) Schritte")
+                Text(note.text)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(note.color)
+                    .fixedSize()
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var isCurrent: Bool { status.isLive(isStale: isStale) }
+
+    /// The watch gets updates late while the wrist is down, so a real walk keeps its clock running and only the steps
+    /// are marked as old. A demo stands still in the background, and so does its clock.
+    private var clock: Text {
+        if let start = status.clockStart, !(isDemo && isStale) {
+            return Text(timerInterval: start...start.addingTimeInterval(12 * 3600), countsDown: false)
+        }
+        return Text(Format.clock(Double(status.seconds)))
+    }
+
+    private var note: (text: String, color: Color) {
+        switch status.phase {
+        case .disconnected: ("getrennt", Theme.end)
+        case .paused: ("Pause", Theme.label)
+        case .starting, .walking: isStale ? ("zuletzt", Theme.end) : ("Schritte", Theme.label)
+        }
+    }
 }
 
 private struct LockScreenWalk: View {

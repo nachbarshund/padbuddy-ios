@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.13.0 · 28.12.2026
+### Zeit und Schritte auf der Watch
+Die PadBuddy-Karte auf Deiner Watch zeigt während des Trainings jetzt Zeit und Schritte groß untereinander. Ein Tipp darauf öffnet PadBuddy auf der Watch. Bei gesenktem Handgelenk kann die Schrittzahl kurz nachhinken, dann steht „zuletzt“ daneben. Dafür brauchst Du mindestens iOS 18 und watchOS 11.1.
+
 ## 0.12.1 · 28.12.2026
 ### Klare Abfrage vor dem Start
 Die Frage „Laufband jetzt starten?“ erscheint jetzt in der Mitte des Bildschirms, mit „Band starten“ und „Abbrechen“. Vorher hing sie als Sprechblase über den Werten und Tasten. Die Abfrage beim Trennen eines laufenden Bands sieht genauso aus.
