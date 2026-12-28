@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// The walk on the connected treadmill: passes taps on to the belt and collects what it reports.
+/// The walk on the connected treadmill, or on the simulated one: passes taps on to the belt and collects what it reports.
 @MainActor
 @Observable
 final class BeltSession {
-    let belt: BeltScanner
+    let belt: any WalkBelt
     private(set) var walk: BeltWalk
     /// The belt slows down and the walk is over as soon as it stands.
     private(set) var isEnding = false
@@ -14,10 +14,11 @@ final class BeltSession {
     /// The belt has reported something or fell silent.
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private var sending: Task<Void, Never>?
-    @ObservationIgnored private let live = LiveWalk()
+    @ObservationIgnored private let live: LiveWalk
 
-    init(belt: BeltScanner, body: BodyData) {
+    init(belt: any WalkBelt, body: BodyData) {
         self.belt = belt
+        live = LiveWalk(isDemo: belt.isDemo)
         walk = BeltWalk(body: body)
         belt.onData = { [weak self] data in
             MainActor.assumeIsolated { self?.received(data) }
@@ -31,19 +32,21 @@ final class BeltSession {
         StopBeltIntent.stop = { [weak self] in self?.halt() }
     }
 
+    var isDemo: Bool { belt.isDemo }
+    /// Nil if it was too short to keep.
+    var record: WalkRecord? { isDemo ? walk.demoRecord(end: .now) : walk.record }
     var speed: Double { wantedSpeed ?? belt.speed }
     var isWalking: Bool { belt.isReady && belt.isMoving && walk.isCounting }
 
-    func received(_ data: TreadmillData, now: Date = .now) {
+    private func received(_ data: TreadmillData) {
         guard let speed = data.speed else { return }
-        walk.received(seconds: data.seconds, speed: speed, now: now)
-        updateActivity(now: now)
+        walk.received(seconds: data.seconds, speed: speed, now: belt.clock)
+        updateActivity()
         onChange?()
     }
 
-    /// Dynamic Island and Lock Screen. Never for made-up walks.
+    /// Dynamic Island and Lock Screen.
     private func updateActivity(now: Date = .now) {
-        guard !belt.isExample else { return }
         let phase: WalkStatus.Phase = !belt.isReady ? .disconnected : isWalking ? .walking : belt.isMoving ? .starting : .paused
         live.show(WalkStatus(phase: phase, steps: walk.steps, speed: belt.speed, kilometers: walk.kilometers,
                              calories: walk.calories, seconds: walk.seconds, now: now), now: now)

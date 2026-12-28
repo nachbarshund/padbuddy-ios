@@ -1,16 +1,21 @@
 import ActivityKit
 import UIKit
 
-/// Shows a real walk in the Dynamic Island and on the Lock Screen. In the background the messages from the belt
+/// Shows a walk in the Dynamic Island and on the Lock Screen. In the background the messages from the belt
 /// wake the app, and every message can bring an update.
 @MainActor
 final class LiveWalk {
+    private let isDemo: Bool
     private var activity: Activity<WalkActivity>?
     private var pacer = WalkStatusPacer()
     /// Swiped away or ended by iOS: it does not come back during this walk.
     private var isDismissed = false
     /// One after the other, so an old state never overwrites a new one.
     private var lastTask: Task<Void, Never>?
+
+    init(isDemo: Bool) {
+        self.isDemo = isDemo
+    }
 
     func show(_ status: WalkStatus, now: Date = .now) {
         guard !isDismissed else { return }
@@ -37,7 +42,7 @@ final class LiveWalk {
               UIApplication.shared.applicationState == .active, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         pacer = WalkStatusPacer()
         guard let first = pacer.next(status, now: now) else { return }
-        activity = try? Activity.request(attributes: WalkActivity(), content: ActivityContent(state: first, staleDate: first.staleDate(now: now)))
+        activity = try? Activity.request(attributes: WalkActivity(isDemo: isDemo), content: ActivityContent(state: first, staleDate: first.staleDate(now: now)))
     }
 
     private func enqueue(_ work: @escaping @MainActor () async -> Void) {

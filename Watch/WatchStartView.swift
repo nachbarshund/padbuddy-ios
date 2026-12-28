@@ -9,7 +9,7 @@ struct WatchStartView: View {
         WatchScreen { scale in
             HStack(spacing: 5 * scale) {
                 Logo(width: 20 * scale)
-                if phone.snapshot?.isExample == true {
+                if phone.snapshot?.isMadeUp == true {
                     DemoBadge(size: 10 * scale)
                 } else {
                     Text("PadBuddy").font(.system(size: 14 * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
@@ -64,11 +64,14 @@ struct WatchStartView: View {
 extension View {
     /// The treadmill never starts without this question.
     func startConfirmation(isPresented: Binding<Bool>, phone: PhoneLink) -> some View {
-        confirmationDialog("Laufband jetzt starten?", isPresented: isPresented, titleVisibility: .visible) {
+        let isDemo = phone.snapshot?.isMadeUp == true
+        return confirmationDialog(isDemo ? "Demo-Laufband jetzt starten?" : "Laufband jetzt starten?", isPresented: isPresented, titleVisibility: .visible) {
             Button("Band starten") { phone.start() }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text("Es läuft mit dem niedrigsten Tempo an.")
+            Text(isDemo ? "Alles ist simuliert, kein echtes Band bewegt sich." : "Es läuft mit dem niedrigsten Tempo an.")
         }
+        // A question about the demo must not start the real belt.
+        .onChange(of: isDemo) { isPresented.wrappedValue = false }
     }
 }

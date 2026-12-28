@@ -1,20 +1,21 @@
 import SwiftUI
 
-/// The real walk: everything here comes from the treadmill or is estimated from its speed.
+/// The walk: everything here comes from the treadmill or is estimated from its speed. The demo differs only in its treadmill
+/// and says so.
 struct BeltWalkView: View {
     var session: BeltSession
     /// Stops the belt, saves the walk, if there is one, and closes the screen.
     var end: () -> Void
     @State private var asksToStart = false
 
-    private var belt: BeltScanner { session.belt }
+    private var belt: any WalkBelt { session.belt }
     private var walk: BeltWalk { session.walk }
     private var isMoving: Bool { belt.isReady && belt.isMoving }
 
     var body: some View {
         WalkLayout(seconds: walk.seconds, steps: walk.steps, isMoving: session.isWalking, status: status, warning: warning) {
             HStack(spacing: 6) {
-                if belt.isExample { DemoBadge() }
+                if belt.isDemo { DemoBadge(size: 14) }
                 Circle().fill(belt.isReady ? Theme.accent : Theme.end).frame(width: 8, height: 8).accessibilityHidden(true)
                 Text(belt.isReady ? belt.savedName ?? "Laufband verbunden" : "Keine Verbindung")
                     .font(.system(size: 14)).foregroundStyle(Theme.label).lineLimit(1)
@@ -31,11 +32,12 @@ struct BeltWalkView: View {
         } buttons: {
             buttons
         }
-        .confirmationDialog("Laufband jetzt starten?", isPresented: $asksToStart, titleVisibility: .visible) {
+        .confirmationDialog(belt.isDemo ? "Demo-Laufband jetzt starten?" : "Laufband jetzt starten?", isPresented: $asksToStart, titleVisibility: .visible) {
             Button("Band starten") { session.start() }
             Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text("Das Band setzt sich in Bewegung und beginnt mit dem niedrigsten Tempo.")
+            Text(belt.isDemo ? "Alles ist simuliert, kein echtes Laufband bewegt sich. Es beginnt wie ein echtes mit dem niedrigsten Tempo."
+                : "Das Band setzt sich in Bewegung und beginnt mit dem niedrigsten Tempo.")
         }
     }
 

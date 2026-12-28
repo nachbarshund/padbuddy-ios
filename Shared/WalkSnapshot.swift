@@ -18,6 +18,8 @@ struct WalkSnapshot: Codable, Equatable {
         var steps: Double
         var kilometers: Double
         var calories: Double
+        /// Optional, so both sides still understand each other if only one has been updated. The same goes for the others.
+        var isDemo: Bool?
     }
 
     var state: State
@@ -36,8 +38,11 @@ struct WalkSnapshot: Codable, Equatable {
     var finished: Finished?
     /// Made up, for pictures.
     var isExample = false
+    /// The walk on the iPhone runs on a simulated treadmill, commands work as usual.
+    var isDemo: Bool?
     var sentAt = Date.now
 
+    var isMadeUp: Bool { isExample || isDemo == true }
     var isMoving: Bool { [.starting, .walking, .ending].contains(state) }
     /// Also true if the connection to the treadmill is gone in the middle of a walk.
     var hasWalk: Bool { isMoving || state == .paused || seconds > 0 }
@@ -67,6 +72,8 @@ struct WatchCommand: Codable, Equatable {
 
     var kind: Kind
     var speed: Double?
+    /// The watch showed a demo when this was tapped.
+    var isDemo: Bool?
     var sentAt = Date.now
 
     /// A stop is always obeyed. Whatever moves the treadmill or changes its speed must be fresh: a message that was
@@ -75,6 +82,14 @@ struct WatchCommand: Codable, Equatable {
         switch kind {
         case .refresh, .stop, .end: true
         case .start, .speed: abs(now.timeIntervalSince(sentAt)) <= 5
+        }
+    }
+
+    /// A tap in the demo must never move the real treadmill, not even if the demo has just ended. A stop always counts.
+    func isMeant(forDemo isDemo: Bool) -> Bool {
+        switch kind {
+        case .refresh, .stop, .end: true
+        case .start, .speed: (self.isDemo ?? false) == isDemo
         }
     }
 

@@ -36,12 +36,11 @@ struct Logo: View {
 }
 
 enum WalkIcon {
-    case speed, pulse, calories, steps, duration, distance, stepLength
+    case speed, calories, steps, duration, distance, stepLength
 
     private var symbol: String? {
         switch self {
         case .speed: "speedometer"
-        case .pulse: "heart"
         case .calories: "flame"
         case .steps: nil
         case .duration: "stopwatch"

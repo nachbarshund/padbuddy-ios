@@ -70,6 +70,16 @@ struct BeltWalk: Equatable {
     var record: WalkRecord? {
         guard seconds >= 30, let start = segments.first?.start else { return nil }
         return WalkRecord(start: start, seconds: seconds, speed: kilometers / (seconds / 3600), steps: steps,
-                          kilometers: kilometers, calories: calories, pulse: nil, source: .belt, segments: segments)
+                          kilometers: kilometers, calories: calories, source: .belt, segments: segments)
+    }
+
+    /// The same walk from the simulated belt. Without segments, and marked, so it can never reach Apple Health.
+    /// Its clock may have run faster, so the times are counted back from the real end.
+    func demoRecord(end: Date) -> WalkRecord? {
+        guard var record else { return nil }
+        record.source = .demo
+        record.segments = nil
+        record.start = end.addingTimeInterval(-record.seconds)
+        return record
     }
 }

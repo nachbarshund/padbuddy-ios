@@ -12,24 +12,28 @@ struct PadBuddyWidgets: WidgetBundle {
 struct WalkActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WalkActivity.self) { context in
-            LockScreenWalk(status: context.state, isStale: context.isStale)
+            LockScreenWalk(status: context.state, isStale: context.isStale, isDemo: context.attributes.isDemo == true)
                 .activityBackgroundTint(.black)
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let status = context.state
             let isStale = context.isStale
+            let isDemo = context.attributes.isDemo == true
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 4) {
                         StepCount(status: status, size: 40)
-                        StepsLabel(size: 15)
+                        HStack(spacing: 8) {
+                            StepsLabel(size: 15)
+                            if isDemo { DemoBadge(size: 11) }
+                        }
                     }
                     .padding(.leading, 6)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 4) {
                         WalkClock(status: status, isStale: isStale, size: 30, width: 116, alignment: .trailing)
-                        SpeedOrState(status: status, isStale: isStale)
+                        SpeedOrState(status: status, isStale: isStale, isDemo: isDemo)
                     }
                     .padding(.trailing, 6)
                 }
@@ -51,7 +55,7 @@ struct WalkActivityWidget: Widget {
                     .padding(.top, 6)
                 }
             } compactLeading: {
-                Logo(width: 26)
+                if isDemo { DemoBadge(size: 10) } else { Logo(width: 26) }
             } compactTrailing: {
                 if status.isOutdated(isStale: isStale) {
                     OutdatedSign()
@@ -62,7 +66,7 @@ struct WalkActivityWidget: Widget {
                 if status.isOutdated(isStale: isStale) {
                     OutdatedSign()
                 } else {
-                    LapRing(status: status)
+                    LapRing(status: status, isDemo: isDemo)
                 }
             }
             .keylineTint(Theme.accent)
@@ -81,6 +85,7 @@ private extension WalkStatus {
 private struct LockScreenWalk: View {
     var status: WalkStatus
     var isStale: Bool
+    var isDemo: Bool
 
     var body: some View {
         VStack(spacing: 12) {
@@ -88,9 +93,10 @@ private struct LockScreenWalk: View {
                 HStack(spacing: 8) {
                     Logo(width: 24)
                     Text("PadBuddy").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    if isDemo { DemoBadge(size: 11) }
                 }
                 Spacer(minLength: 8)
-                SpeedOrState(status: status, isStale: isStale)
+                SpeedOrState(status: status, isStale: isStale, isDemo: isDemo)
                 HStack(spacing: 5) {
                     WalkIcon.calories.view(size: 15)
                     Text("\(status.calories) kcal").font(.system(size: 15)).monospacedDigit().foregroundStyle(Theme.label)
@@ -181,10 +187,11 @@ private struct WalkClock: View {
 private struct SpeedOrState: View {
     var status: WalkStatus
     var isStale: Bool
+    var isDemo: Bool
 
     var body: some View {
         if status.isOutdated(isStale: isStale) {
-            Text("Keine Verbindung").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
+            Text(isDemo ? "Demo angehalten" : "Keine Verbindung").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.end)
         } else if status.phase == .walking {
             HStack(spacing: 5) {
                 WalkIcon.speed.view(size: 15)
@@ -226,6 +233,7 @@ private struct BeltLine: View {
 /// The ring of the app, small.
 private struct LapRing: View {
     var status: WalkStatus
+    var isDemo: Bool
 
     var body: some View {
         ZStack {
@@ -233,11 +241,13 @@ private struct LapRing: View {
             Circle().trim(from: 0, to: Lap.progress(Double(status.steps)))
                 .stroke(status.phase == .paused ? Theme.label : Theme.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+            // There is no room for the whole word.
+            if isDemo { Text("D").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.accent) }
         }
         .padding(2)
         .frame(width: 24, height: 24)
         .accessibilityElement()
-        .accessibilityLabel("\(status.steps) Schritte")
+        .accessibilityLabel(isDemo ? "Demo, \(status.steps) Schritte" : "\(status.steps) Schritte")
     }
 }
 

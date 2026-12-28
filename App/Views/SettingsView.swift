@@ -45,7 +45,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Demo")
                 } footer: {
-                    Text("Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben.")
+                    Text("Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben.")
                 }
                 Section("Was ist neu") {
                     ForEach(Release.all) { release in

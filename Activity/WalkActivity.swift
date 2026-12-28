@@ -4,6 +4,9 @@ import AppIntents
 /// The Live Activity, known to the app that fills it and to the extension that draws it.
 struct WalkActivity: ActivityAttributes {
     typealias ContentState = WalkStatus
+
+    /// Nothing is real. Missing in activities that an older version has left.
+    var isDemo: Bool?
 }
 
 /// The stop button on the Lock Screen and in the Dynamic Island. iOS runs it inside the app, which holds the connection.

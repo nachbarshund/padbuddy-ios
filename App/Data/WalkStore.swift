@@ -18,7 +18,7 @@ final class WalkStore {
         }
         let body = load("body") ?? BodyData()
         self.body = body
-        usesTimeLapse = defaults.object(forKey: "timeLapse") as? Bool ?? true
+        usesTimeLapse = defaults.object(forKey: "timeLapse") as? Bool ?? false
         records = load("records") ?? Self.examples(body: body, now: now)
     }
 
@@ -31,11 +31,6 @@ final class WalkStore {
     func record(_ id: UUID) -> WalkRecord? { records.first { $0.id == id } }
 
     func add(_ record: WalkRecord) { records.append(record) }
-
-    func correct(_ id: UUID, speed: Double) {
-        guard let index = records.firstIndex(where: { $0.id == id }) else { return }
-        records[index] = records[index].corrected(speed: speed, body: body)
-    }
 
     func resetExamples(now: Date = .now) { records = records.filter(\.isReal) + Self.examples(body: body, now: now) }
 

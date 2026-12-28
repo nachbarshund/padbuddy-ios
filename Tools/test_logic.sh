@@ -6,7 +6,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/Sources/PadBuddy" "$WORK/Tests/PadBuddyTests"
-cp "$ROOT"/App/Data/{BeltControl,BeltProtocol,BeltReport,BeltWalk,HealthPlan,HealthSteps,LJJControl,Release}.swift "$ROOT"/Activity/WalkStatus.swift "$ROOT"/Shared/{Format,Walk,WalkMath,WalkSnapshot}.swift "$WORK/Sources/PadBuddy/"
+cp "$ROOT"/App/Data/{BeltControl,BeltProtocol,BeltReport,BeltWalk,DemoBelt,HealthPlan,HealthSteps,LJJControl,Release,WalkBelt}.swift "$ROOT"/Activity/WalkStatus.swift "$ROOT"/Shared/{Format,Walk,WalkMath,WalkSnapshot}.swift "$WORK/Sources/PadBuddy/"
 cat > "$WORK/Package.swift" <<'SWIFT'
 // swift-tools-version:5.9
 import PackageDescription
@@ -16,7 +16,7 @@ python3 - "$ROOT/Tests/PadBuddyTests.swift" "$WORK/Tests/PadBuddyTests/PadBuddyT
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read().replace("@MainActor\n", "")
 # These need the app itself.
-for name in ["RunnerUsesTheClockAndPauses", "VeryShortWalkIsNotKept", "StoreKeepsCorrectsAndResets", "WeekStartsOnMonday", "RealWalksReplaceTheExamples", "ChangelogStartsWithThisVersion", "WatchAppIsEmbedded", "WidgetIsEmbedded"]:
+for name in ["StoreKeepsAndResets", "WeekStartsOnMonday", "RealWalksReplaceTheExamples", "ChangelogStartsWithThisVersion", "WatchAppIsEmbedded", "WidgetIsEmbedded"]:
     text, count = re.subn(r"    func test" + name + r"\(\).*?\n    }\n", "", text, flags=re.S)
     assert count == 1, name
 open(sys.argv[2], "w", encoding="utf-8").write(text)

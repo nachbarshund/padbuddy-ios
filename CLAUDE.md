@@ -13,12 +13,15 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 ## Training auf dem iPhone
 
 - Ein Training hat kein Ziel und keine Dauer, es läuft bis zum Beenden (Wunsch von Christopher). Der Ring zählt Runden zu 1.000 Schritten (`Lap`), nach dem Ende ist er voll.
-- `WalkLayout` ordnet Demo und echtes Training hoch und quer an. Quer muss Stopp ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
+- `WalkLayout` ordnet das Training hoch und quer an. Quer muss Stopp ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
 
 ## Demo-Modus
 
-- „Demo-Training“ ist simuliert: `WalkRunner` lässt die Zeit 60-mal schneller laufen, der Puls ist erfunden. Demo-Einheiten kommen nie in Apple Health.
-- Jeder iPhone-Bildschirm mit erfundenen Werten trägt das Zeichen „DEMO“, die Watch hat keine Demo und zeigt es nur bei Beispieldaten für Bilder. Nie „In Health gespeichert“ zeigen, solange das nicht stimmt.
+- Die Demo zeigt dasselbe wie das echte Training und läuft durch denselben Code (Wunsch von Christopher, damit er ohne Laufband entwickeln kann): `BeltWalkView`, `BeltSession`, `BeltWalk`, `LJJControl`, Live-Aktivität und Watch. Keine eigenen Demo-Bildschirme bauen. Nur das Band ist ein anderes: `WalkBelt` ist das Protokoll, `BeltScanner` das echte, `DemoBelt` das simulierte (getestet, ohne Bluetooth). Anlauf und Auslaufen in `BeltSimulator` sind am echten Band gemessen.
+- Standard ist Echtzeit, der Zeitraffer (60-mal) ist eine Einstellung. Im Hintergrund lässt iOS die Demo rund 30 Sekunden weiterlaufen, danach steht sie, bis die App wieder offen ist.
+- Demo-Einheiten kommen nie in Apple Health: `source == .demo`, ohne Abschnitte. Nie „In Health gespeichert“ zeigen, solange das nicht stimmt.
+- Jeder Bildschirm mit erfundenen Werten trägt das Zeichen „DEMO“, auch Watch, Sperrbildschirm und Dynamic Island (ganz klein nur „D“).
+- Sicherheit: Ein Antippen in der Demo darf nie das echte Band bewegen. Befehle der Watch tragen `isDemo` und gelten nur, wenn es zum Training auf dem iPhone passt, Stopp gilt immer. Läuft das echte Band an, verdrängt es die Demo.
 
 ## Laufband (Bluetooth)
 
@@ -32,14 +35,14 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 ## Watch
 
 - Das iPhone hält die Verbindung zum Band, rechnet und speichert, auch in Apple Health. Die Watch zeigt nur an und schickt Befehle, sie schreibt nie selbst in Health. So entsteht nichts doppelt.
-- `WalkCenter` besitzt das echte Training (`BeltSession`) und lebt so lange wie die App, nicht wie ein Bildschirm: Die Watch weckt die App im Hintergrund, dort laufen `onChange` und `onAppear` nicht zuverlässig.
+- `WalkCenter` besitzt das laufende Training (`BeltSession`, echt oder Demo) und lebt so lange wie die App, nicht wie ein Bildschirm: Die Watch weckt die App im Hintergrund, dort laufen `onChange` und `onAppear` nicht zuverlässig.
 - `WatchLink` (iPhone) und `PhoneLink` (Watch) tauschen `WalkSnapshot` und `WatchCommand` (getestet) über WatchConnectivity aus. Befehle nur mit `sendMessage`, nie über die Warteschlange (`transferUserInfo`).
 - Sicherheit: Start fragt auf der Watch nach, wird nie wiederholt und gilt nur 5 Sekunden, damit ein verspäteter Befehl das Band nicht startet. Stopp und Beenden gelten immer, werden bis zu viermal gesendet und melden, wenn sie nicht ankommen. Stopp ist auf beiden Seiten des Trainings sichtbar. Das Tempo hängt absichtlich nicht an der Krone.
 - Bekannte Grenze: Im Hintergrund sucht das iPhone das Band nicht. Ist es nicht verbunden, muss PadBuddy auf dem iPhone einmal geöffnet werden.
 
 ## Live-Aktivität
 
-- `BeltSession` meldet jeden Stand an `LiveWalk`, nur bei echten Trainings. Beginnen kann die Aktivität nur bei offener App, darum schon beim Start des Bands. Im Hintergrund wecken die Bluetooth-Meldungen die App.
+- `BeltSession` meldet jeden Stand an `LiveWalk`. Beginnen kann die Aktivität nur bei offener App, darum schon beim Start des Bands. Im Hintergrund wecken die Bluetooth-Meldungen die App.
 - `WalkStatusPacer` (getestet) lässt Phase und Tempo sofort durch, den Rest alle 5 Sekunden, weil iOS häufige Aktualisierungen bremsen kann. Die Uhr läuft im System von selbst.
 - Bleiben Meldungen 30 Sekunden aus, zeigt die Aktivität „Keine Verbindung“ und keinen Stopp-Knopf mehr, damit niemand sich darauf verlässt. Einen Start-Knopf gibt es dort nie, weil Start eine Bestätigung braucht.
 
@@ -55,7 +58,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
 - Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
-- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `walk`; Watch: `ready`, `live`, `control`, `done`).
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`; Watch: `ready`, `live`, `control`, `done`).
 - Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.

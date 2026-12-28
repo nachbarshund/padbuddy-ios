@@ -21,7 +21,7 @@ struct WatchRootView: View {
             if let snapshot = phone.snapshot, snapshot.hasWalk {
                 WatchWalkView(phone: phone, snapshot: snapshot)
             } else if let snapshot = phone.snapshot, let walk = snapshot.finished, isNew(walk) {
-                WatchDoneView(walk: walk, isExample: snapshot.isExample) { closedWalk = walk.id.uuidString }
+                WatchDoneView(walk: walk, isDemo: snapshot.isExample || walk.isDemo == true) { closedWalk = walk.id.uuidString }
             } else {
                 WatchStartView(phone: phone)
             }

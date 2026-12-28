@@ -3,7 +3,6 @@ import SwiftUI
 struct DetailView: View {
     var id: UUID
     @Environment(WalkStore.self) private var store
-    @State private var correctsSpeed = false
 
     var body: some View {
         ScrollView {
@@ -12,11 +11,6 @@ struct DetailView: View {
         .background(.black)
         .navigationTitle("Einheit")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $correctsSpeed) {
-            if let record = store.record(id) {
-                CorrectionView(speed: record.speed) { store.correct(id, speed: $0) }
-            }
-        }
     }
 
     private func content(_ record: WalkRecord) -> some View {
@@ -29,11 +23,7 @@ struct DetailView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .leading), count: 3), alignment: .leading, spacing: 20) {
                 value(.distance, "Strecke", Format.kilometers(record.kilometers), "km")
                 value(.calories, "Aktiv", Format.whole(record.calories), "kcal")
-                if let pulse = record.pulse {
-                    value(.pulse, "Puls Ø", Format.whole(pulse), "bpm")
-                } else {
-                    value(.duration, "Dauer", Format.clock(record.seconds), "min")
-                }
+                value(.duration, "Dauer", Format.clock(record.seconds), "min")
                 value(.speed, "Tempo", Format.speed(record.speed), "km/h")
                 value(.steps, "Kadenz", Format.whole(record.cadence), "/min")
                 value(.stepLength, "Schrittlänge", Format.whole(record.stepLengthCm), "cm")
@@ -46,24 +36,11 @@ struct DetailView: View {
                         DemoBadge()
                         Text("Nicht in Apple Health").font(.system(size: 18, weight: .bold))
                     }
-                    Text("Diese Einheit ist simuliert und bleibt nur in der App.").font(.system(size: 15)).foregroundStyle(Theme.label)
+                    Text("Diese Einheit ist simuliert und bleibt nur in der App. Ein echtes Training steht hier mit seinem Stand in Apple Health.").font(.system(size: 15)).foregroundStyle(Theme.label)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
-            }
-            if !record.isReal {
-                Text("Schritte und Kalorien sind Schätzungen. Stimmt das Tempo nicht, kannst Du die Einheit korrigieren.")
-                    .font(.system(size: 15)).foregroundStyle(Theme.label)
-                Button { correctsSpeed = true } label: {
-                    Text("Tempo korrigieren")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(maxWidth: .infinity, minHeight: 54)
-                        .overlay { Capsule().strokeBorder(Theme.accent, lineWidth: 2) }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
             }
         }
         .padding(20)
@@ -82,38 +59,5 @@ struct DetailView: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct CorrectionView: View {
-    @State var speed: Double
-    var save: (Double) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(spacing: 28) {
-            Text("Tempo korrigieren").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity)
-                // On its side the sheet can fill the screen, where it cannot be swiped away.
-                .overlay(alignment: .trailing) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.label)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Abbrechen")
-                }
-            SpeedControl(speed: speed, numberSize: 80, buttonSize: 56) { speed = WalkMath.changed(speed, by: $0) }
-            Button("Übernehmen") {
-                save(speed)
-                dismiss()
-            }
-            .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
-        }
-        .padding(24)
-        .presentationDetents([.height(340)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Theme.surface)
     }
 }

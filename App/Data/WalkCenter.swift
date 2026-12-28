@@ -1,7 +1,8 @@
 import Foundation
 import Observation
+import UIKit
 
-/// Owns the real walk. It lives as long as the app and not as long as a screen, because the watch can also start,
+/// Owns the running walk, real or as a demo. It lives as long as the app and not as long as a screen, because the watch can also start,
 /// stop and end a walk while the iPhone is locked.
 @MainActor
 @Observable
@@ -19,6 +20,7 @@ final class WalkCenter {
     @ObservationIgnored private var timer: Timer?
     /// Why the last command from the watch was refused, for a few seconds.
     @ObservationIgnored private var refusal: (text: String, until: Date)?
+    @ObservationIgnored private var backgroundTime = UIBackgroundTaskIdentifier.invalid
 
     init(store: WalkStore, belt: BeltScanner, health: HealthExport) {
         self.store = store
@@ -35,9 +37,27 @@ final class WalkCenter {
         self.timer = timer
     }
 
+    private var isDemo: Bool { session?.isDemo == true }
+
+    /// The walk on the real treadmill. A demo makes room for it.
     @discardableResult
     func open() -> BeltSession {
+        if let session, !session.isDemo { return session }
+        if let demo = close() { store.add(demo) }
+        return open(belt)
+    }
+
+    /// The same walk on a simulated treadmill. The real one is not involved.
+    @discardableResult
+    func openDemo() -> BeltSession {
         if let session { return session }
+        let demo = DemoBelt(pace: store.usesTimeLapse ? DemoBelt.timeLapse : 1)
+        let session = open(demo)
+        demo.connect()
+        return session
+    }
+
+    private func open(_ belt: any WalkBelt) -> BeltSession {
         let session = BeltSession(belt: belt, body: store.body)
         session.onChange = { [weak self] in self?.tick() }
         self.session = session
@@ -51,19 +71,43 @@ final class WalkCenter {
     }
 
     private func finish() {
-        guard let session else { return }
-        session.close()
-        self.session = nil
-        if let record = session.walk.record {
+        if let record = close() {
             store.add(record)
             finished = record
-            Task { await health.finished(record, all: store.records) }
+            if record.isReal { Task { await health.finished(record, all: store.records) } }
         }
         watch?.update()
     }
 
+    /// Returns what there is to save.
+    private func close() -> WalkRecord? {
+        guard let session else { return nil }
+        let record = session.record
+        session.close()
+        self.session = nil
+        endBackgroundTime()
+        return record
+    }
+
+    /// No Bluetooth message wakes the app for a demo. iOS grants about half a minute, enough to look at the
+    /// Lock Screen and the Dynamic Island. After that the demo stands still until the app is opened again.
+    func enteredBackground() {
+        guard isDemo, backgroundTime == .invalid else { return }
+        backgroundTime = UIApplication.shared.beginBackgroundTask(withName: "Demo") { [weak self] in
+            MainActor.assumeIsolated { self?.endBackgroundTime() }
+        }
+    }
+
+    func endBackgroundTime() {
+        guard backgroundTime != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTime)
+        backgroundTime = .invalid
+    }
+
     private func tick() {
-        if let session, session.isEnding, !(belt.isReady && belt.isMoving) { return finish() }
+        // A real belt that runs always gets the screen with its stop button.
+        if isDemo, !isTesting, belt.isReady, belt.isMoving { open() }
+        if let session, session.isEnding, !(session.belt.isReady && session.belt.isMoving) { return finish() }
         watch?.update()
     }
 
@@ -73,19 +117,26 @@ final class WalkCenter {
         refusal = nil
         if !command.isTimely() {
             refuse("Der Befehl kam zu spät an. Versuch es noch einmal.")
+        } else if !command.isMeant(forDemo: isDemo) {
+            refuse("Das Training auf dem iPhone hat gewechselt. Versuch es noch einmal.")
         } else {
             switch command.kind {
             case .refresh:
                 // The belt was started with the remote while the iPhone was locked.
-                if session == nil, !isTesting, belt.isReady, belt.isMoving { open() }
+                if session == nil || isDemo, !isTesting, belt.isReady, belt.isMoving { open() }
             case .start:
-                if belt.isReady, belt.canStart {
+                if isDemo {
+                    session?.start()
+                } else if belt.isReady, belt.canStart {
                     open().start()
                 } else if !belt.isMoving {
                     refuse("Das Band ist gerade nicht bereit.")
                 }
             case .stop:
-                if belt.phase != .connected {
+                if isDemo {
+                    session?.halt()
+                    if belt.phase == .connected, belt.isMoving { belt.stopBelt() }
+                } else if belt.phase != .connected {
                     refuse("Das iPhone ist nicht mit dem Band verbunden. Nimm die Fernbedienung.")
                 } else if let session {
                     session.halt()
@@ -95,7 +146,7 @@ final class WalkCenter {
             case .speed:
                 if let speed = command.speed { session?.setSpeed(speed) }
             case .end:
-                if session == nil, belt.phase == .connected, belt.isMoving { belt.stopBelt() }
+                if session == nil || isDemo, belt.phase == .connected, belt.isMoving { belt.stopBelt() }
                 end()
             }
         }
@@ -107,7 +158,9 @@ final class WalkCenter {
     }
 
     func snapshot() -> WalkSnapshot {
+        let belt = session?.belt ?? self.belt
         var snapshot = WalkSnapshot(state: state)
+        snapshot.isDemo = isDemo
         snapshot.beltName = belt.savedName
         snapshot.canStart = belt.isReady && belt.canStart
         snapshot.slowest = belt.speedRange?.lowerBound
@@ -122,14 +175,15 @@ final class WalkCenter {
         if let refusal, refusal.until > .now { snapshot.message = refusal.text } else { snapshot.message = belt.message }
         if session == nil, let finished {
             snapshot.finished = .init(id: finished.id, end: finished.end, seconds: finished.seconds, steps: finished.steps,
-                                      kilometers: finished.kilometers, calories: finished.calories)
+                                      kilometers: finished.kilometers, calories: finished.calories, isDemo: !finished.isReal)
         }
         return snapshot
     }
 
     private var state: WalkSnapshot.State {
-        if belt.isReady {
-            guard belt.isMoving else { return (session?.walk.seconds ?? 0) > 0 ? .paused : .ready }
+        let current = session?.belt ?? belt
+        if current.isReady {
+            guard current.isMoving else { return (session?.walk.seconds ?? 0) > 0 ? .paused : .ready }
             if session?.isEnding == true { return .ending }
             return session?.isWalking == true ? .walking : .starting
         }

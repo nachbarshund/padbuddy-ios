@@ -7,18 +7,19 @@ struct TodayView: View {
     }
 
     @Binding var sheet: Sheet?
-    var start: (Double) -> Void
+    var openDemo: () -> Void
     var openWalk: () -> Void
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
-    @AppStorage("speed") private var speed = 4.0
 
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
                 header
-                beltButton
-                startCard
+                VStack(spacing: 12) {
+                    beltButton
+                    demoButton
+                }
                 week
                 if let latest = store.latest { row(latest) }
             }
@@ -108,17 +109,31 @@ struct TodayView: View {
         }
     }
 
-    private var startCard: some View {
-        VStack(spacing: 18) {
-            SpeedControl(speed: speed, numberSize: 80, buttonSize: 56) { speed = WalkMath.changed(speed, by: $0) }
-            Button { start(speed) } label: {
-                Label("Demo-Training starten", systemImage: "play")
+    /// Opens the same training screen, only with a simulated treadmill.
+    private var demoButton: some View {
+        Button(action: openDemo) {
+            HStack(spacing: 14) {
+                Image(systemName: "figure.walk")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text("Demo-Laufband").font(.system(size: 17, weight: .bold))
+                        DemoBadge()
+                    }
+                    Text("Training ohne Laufband ausprobieren").font(.system(size: 15)).foregroundStyle(Theme.label)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)
             }
-            .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(minHeight: 72)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(20)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
     }
 
     private var week: some View {

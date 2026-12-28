@@ -9,20 +9,12 @@ struct Walk: Equatable {
     private(set) var steps = 0.0
     private(set) var kilometers = 0.0
     private(set) var calories = 0.0
-    private var heartbeats = 0.0
 
     init(speed: Double, body: BodyData) {
         self.speed = speed
         self.body = body
     }
 
-    /// Made up for the demo: rises from rest to a value that fits the speed within about three minutes.
-    var pulse: Double {
-        let target = min(185, 72 + speed * 9)
-        return target - (target - 72) * exp(-seconds / 60)
-    }
-
-    var averagePulse: Double { seconds > 0 ? heartbeats / (seconds / 60) : pulse }
     var averageSpeed: Double { seconds > 0 ? kilometers / (seconds / 3600) : speed }
 
     /// Adds time at the current speed.
@@ -33,7 +25,6 @@ struct Walk: Equatable {
         steps += WalkMath.steps(speed: speed, minutes: minutes, body: body)
         kilometers += WalkMath.kilometers(speed: speed, minutes: minutes)
         calories += WalkMath.activeCalories(speed: speed, minutes: minutes, body: body)
-        heartbeats += pulse * minutes
     }
 }
 
@@ -72,8 +63,6 @@ struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
     var steps: Double
     var kilometers: Double
     var calories: Double
-    /// Only made up for the demo, a treadmill does not measure it.
-    var pulse: Double?
     /// Missing in walks from before 0.6.0, all of them were demos.
     var source: Source?
     /// Only for walks on a real treadmill.
@@ -90,16 +79,6 @@ struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
 extension WalkRecord {
     init(_ walk: Walk, end: Date) {
         self.init(start: end.addingTimeInterval(-walk.seconds), seconds: walk.seconds, speed: walk.averageSpeed,
-                  steps: walk.steps, kilometers: walk.kilometers, calories: walk.calories, pulse: walk.averagePulse, source: .demo)
-    }
-
-    /// The same time at another speed, for when the belt ran at a different one.
-    func corrected(speed: Double, body: BodyData) -> WalkRecord {
-        var copy = self
-        copy.speed = speed
-        copy.steps = WalkMath.steps(speed: speed, minutes: minutes, body: body)
-        copy.kilometers = WalkMath.kilometers(speed: speed, minutes: minutes)
-        copy.calories = WalkMath.activeCalories(speed: speed, minutes: minutes, body: body)
-        return copy
+                  steps: walk.steps, kilometers: walk.kilometers, calories: walk.calories, source: .demo)
     }
 }

@@ -78,7 +78,7 @@ final class PhoneLink: NSObject {
         problem = nil
         waitingFor = kind
         sending?.cancel()
-        let command = WatchCommand(kind: kind)
+        let command = WatchCommand(kind: kind, isDemo: snapshot?.isDemo)
         sending = Task { [weak self] in
             for _ in 0..<command.attempts {
                 guard let self, !Task.isCancelled else { return }
@@ -115,10 +115,11 @@ final class PhoneLink: NSObject {
         let speed = snapshot.changed(speed, by: steps)
         wantedSpeed = speed
         sendingSpeed?.cancel()
+        let isDemo = snapshot.isDemo
         sendingSpeed = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
-            self?.deliver(WatchCommand(kind: .speed, speed: speed)) { _ in }
+            self?.deliver(WatchCommand(kind: .speed, speed: speed, isDemo: isDemo)) { _ in }
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             self?.wantedSpeed = nil

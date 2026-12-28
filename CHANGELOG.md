@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.12.0 · 28.12.2026
+### Demo wie ein echtes Training
+Die Demo zeigt jetzt genau das, was Du auch auf dem Laufband siehst: Starten, Anlaufen, Tempo ändern, Stoppen und die Übersicht danach, auch auf der Watch, in der Dynamic Island und auf dem Sperrbildschirm. Ein simuliertes Laufband liefert die Werte dafür in Echtzeit, den Zeitraffer kannst Du in den Einstellungen einschalten. Überall steht „DEMO“, und in Apple Health kommt davon nichts.
+
 ## 0.11.1 · 27.12.2026
 ### Aufgeräumte Übersicht
 Nach dem Training steht unten nur noch „In Apple Health gespeichert“. Tippe darauf, um die Schrittzahlen und die Knöpfe zum Vergleichen und Entfernen zu sehen. Klappt etwas nicht, zeigt PadBuddy das weiterhin direkt an.

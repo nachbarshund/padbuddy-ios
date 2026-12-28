@@ -22,7 +22,7 @@ struct WatchWalkView: View {
     private func clock(_ scale: CGFloat) -> some View {
         HStack(spacing: 5 * scale) {
             Text(Format.clock(snapshot.seconds)).numberStyle(22 * scale)
-            if snapshot.isExample { DemoBadge(size: 9 * scale) }
+            if snapshot.isMadeUp { DemoBadge(size: 9 * scale) }
         }
     }
 

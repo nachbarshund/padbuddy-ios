@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The training screen, for the demo and the real walk. Upright everything is stacked. On its side the ring fills the left
+/// How the training screen is arranged. Upright everything is stacked. On its side the ring fills the left
 /// half, to be read from the belt, and the controls stand beside it, so that stopping never needs scrolling.
 struct WalkLayout<Top: View, Metrics: View, Controls: View, Buttons: View>: View {
     var seconds: Double

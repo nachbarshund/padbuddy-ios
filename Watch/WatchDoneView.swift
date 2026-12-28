@@ -2,7 +2,7 @@ import SwiftUI
 
 struct WatchDoneView: View {
     var walk: WalkSnapshot.Finished
-    var isExample: Bool
+    var isDemo: Bool
     var close: () -> Void
 
     var body: some View {
@@ -26,7 +26,7 @@ struct WatchDoneView: View {
                 }
                 .padding(.horizontal, 4 * scale)
                 Spacer(minLength: 0)
-                if isExample {
+                if isDemo {
                     DemoBadge(size: 10 * scale)
                 } else {
                     Text("Auf dem iPhone gespeichert").font(.system(size: 12 * scale)).foregroundStyle(Theme.label)

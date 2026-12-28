@@ -501,6 +501,11 @@ private extension CBCharacteristicProperties {
     }
 }
 
+extension BeltScanner: WalkBelt {
+    var isDemo: Bool { isExample }
+    var clock: Date { .now }
+}
+
 extension BeltScanner {
     /// Made-up devices for pictures, because the simulator has no Bluetooth.
     static func example(connected: Bool) -> BeltScanner {

@@ -11,7 +11,7 @@ struct PadBuddyApp: App {
     init() {
         let store = WalkStore()
         let health = HealthExport()
-        let belt = ["belt-search": false, "belt-connected": true, "walk": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
+        let belt = ["belt-search": false, "belt-connected": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
         _store = State(initialValue: store)
         _health = State(initialValue: health)
         _belt = State(initialValue: belt)
@@ -41,7 +41,6 @@ struct RootView: View {
     @State private var sheet: TodayView.Sheet?
     /// The treadmill has just connected, so the walk opens on its own once.
     @State private var opensWalk = false
-    @State private var runner: WalkRunner?
     @State private var path: [UUID] = []
     @State private var shownRecord: UUID?
 
@@ -49,12 +48,11 @@ struct RootView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let session {
-                BeltWalkView(session: session, end: center.end)
-            } else if let runner {
-                LiveView(runner: runner) { finish(runner) }
+                // A question that is still open must not pass from the demo to the real belt.
+                BeltWalkView(session: session, end: center.end).id(ObjectIdentifier(session))
             } else {
                 NavigationStack(path: $path) {
-                    TodayView(sheet: $sheet, start: start, openWalk: openSession)
+                    TodayView(sheet: $sheet, openDemo: openDemo, openWalk: openSession)
                         .navigationDestination(for: UUID.self) { DetailView(id: $0) }
                 }
             }
@@ -63,9 +61,12 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                center.endBackgroundTime()
                 belt.reconnect()
                 Task { await health.update(store.records) }
-            case .background: belt.pauseSearch()
+            case .background:
+                belt.pauseSearch()
+                center.enteredBackground()
             default: break
             }
         }
@@ -86,8 +87,6 @@ struct RootView: View {
                 shownRecord = center.finished?.id
             } else {
                 // Started on the watch while something else was open here.
-                runner?.stop()
-                runner = nil
                 sheet = nil
                 path = []
             }
@@ -103,51 +102,34 @@ struct RootView: View {
     }
 
     private var session: BeltSession? { center.session }
-    private var staysAwake: Bool { session != nil || runner != nil || sheet == .belt }
+    private var staysAwake: Bool { session != nil || sheet == .belt }
 
     /// A running belt always gets the screen with the stop button.
     private func openSessionIfNeeded() {
-        guard session == nil, runner == nil, sheet == nil, belt.isReady, !belt.isExample else { return }
-        if belt.isMoving || (opensWalk && path.isEmpty) { openSession() }
+        guard session == nil || session?.isDemo == true, sheet == nil, belt.isReady, !belt.isExample else { return }
+        if belt.isMoving || (session == nil && opensWalk && path.isEmpty) { openSession() }
     }
 
     private func openSession() {
-        guard session == nil else { return }
+        guard session == nil || session?.isDemo == true else { return }
         opensWalk = false
         path = []
         center.open()
     }
 
-    private func start(speed: Double) {
-        let walk = Walk(speed: speed, body: store.body)
-        let runner = WalkRunner(walk: walk, pace: store.usesTimeLapse ? WalkRunner.timeLapse : 1)
-        runner.start()
+    private func openDemo() {
         path = []
-        self.runner = runner
-    }
-
-    private func finish(_ runner: WalkRunner) {
-        // The last tick and a tap on the end button can both arrive.
-        guard self.runner === runner else { return }
-        self.runner = nil
-        guard let record = runner.finish() else { return }
-        store.add(record)
-        path = [record.id]
+        center.openDemo()
     }
 
     private func openStartScreen() {
         switch StartScreen.name {
         case "live":
-            var walk = Walk(speed: 4, body: store.body)
-            walk.advance(by: 1930)
-            let runner = WalkRunner(walk: walk, pace: 1)
-            runner.start()
-            self.runner = runner
-        case "walk":
-            let session = center.open()
-            for second in 0...1200 {
-                session.received(.init(speed: 3, seconds: second), now: .now.addingTimeInterval(Double(second - 1200)))
-            }
+            guard let demo = center.openDemo().belt as? DemoBelt else { return }
+            demo.startBelt()
+            demo.skip(5)
+            demo.setSpeed(3)
+            demo.skip(1200)
         case "settings": sheet = .settings
         case "belt", "belt-search", "belt-connected": sheet = .belt
         case "detail": path = store.latest.map { [$0.id] } ?? []
