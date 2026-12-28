@@ -101,20 +101,29 @@ struct BeltWalkView: View {
 
     // MARK: Buttons
 
+    /// Both stop the belt at once: on the left the walk stays open, on the right it is saved. Without a walk the right one only closes.
     @ViewBuilder
     private var buttons: some View {
-        Button(action: end) {
-            Label(walk.seconds > 0 || isMoving ? "Beenden" : "Schließen", systemImage: "xmark")
-        }
-        .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
+        let hasWalk = walk.seconds > 0 || isMoving
         if isMoving {
-            Button { session.halt() } label: { Label("Stopp", systemImage: "stop.fill") }
-                .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
+            Button { session.halt() } label: { buttonLabel("Pausieren", symbol: "pause.fill") }
+                .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
+                .accessibilityHint("Hält das Band an, das Training bleibt offen")
         } else {
-            Button { asksToStart = true } label: { Label(walk.seconds > 0 ? "Weiter" : "Starten", systemImage: "play.fill") }
+            Button { asksToStart = true } label: { buttonLabel(walk.seconds > 0 ? "Weiter" : "Starten", symbol: "play.fill") }
                 .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
                 .disabled(!belt.isReady || !belt.canStart)
                 .opacity(belt.isReady && belt.canStart ? 1 : 0.4)
         }
+        Button(action: end) {
+            buttonLabel(hasWalk ? "Abschließen" : "Schließen", symbol: hasWalk ? "stop.fill" : "xmark")
+        }
+        .buttonStyle(BigButtonStyle(foreground: hasWalk ? .black : .white, background: hasWalk ? Theme.end : Theme.surface))
+        .accessibilityHint(isMoving ? "Hält das Band an und speichert das Training" : "")
+    }
+
+    /// "Abschließen" is a tight fit beside the ring of an iPhone on its side.
+    private func buttonLabel(_ title: String, symbol: String) -> some View {
+        Label(title, systemImage: symbol).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 10)
     }
 }

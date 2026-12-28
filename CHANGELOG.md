@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.19.0 · 28.12.2026
+### Pausieren und Abschließen
+Im Training auf dem iPhone steht links jetzt „Pausieren“ und rechts „Abschließen“. Beide halten das Band sofort an: Nach „Pausieren“ bleibt das Training offen und Du kannst mit „Weiter“ weitergehen, „Abschließen“ speichert es.
+
 ## 0.18.0 · 28.12.2026
 ### Neuerungen nach dem Update
 Nach einem Update zeigt PadBuddy Dir einmal, was neu ist. Hast Du Versionen übersprungen, sind auch deren Neuerungen dabei. Später findest Du alles in den Einstellungen unter „Was ist neu“.
