@@ -32,7 +32,7 @@ struct BeltWalkView: View {
         } buttons: {
             buttons
         }
-        .confirmationDialog(belt.isDemo ? "Demo-Laufband jetzt starten?" : "Laufband jetzt starten?", isPresented: $asksToStart, titleVisibility: .visible) {
+        .alert(belt.isDemo ? "Demo-Laufband jetzt starten?" : "Laufband jetzt starten?", isPresented: $asksToStart) {
             Button("Band starten") { session.start() }
             Button("Abbrechen", role: .cancel) {}
         } message: {

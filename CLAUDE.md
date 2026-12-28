@@ -14,6 +14,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - Ein Training hat kein Ziel und keine Dauer, es läuft bis zum Beenden (Wunsch von Christopher). Der Ring zählt Runden zu 1.000 Schritten (`Lap`), nach dem Ende ist er voll.
 - `WalkLayout` ordnet das Training hoch und quer an. Quer muss Stopp ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
+- Abfragen auf dem iPhone mit `.alert` bauen, nicht mit `.confirmationDialog`: Neuere iOS-Versionen zeigen den als Sprechblase ohne „Abbrechen“ (Wunsch von Christopher: Modal in der Mitte).
 
 ## Demo-Modus
 

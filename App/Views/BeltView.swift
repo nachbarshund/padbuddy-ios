@@ -44,13 +44,13 @@ struct BeltView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .confirmationDialog("Laufband jetzt starten?", isPresented: $asksToStart, titleVisibility: .visible) {
+        .alert("Laufband jetzt starten?", isPresented: $asksToStart) {
             Button("Band starten") { scanner.startBelt() }
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Das Band setzt sich in Bewegung. Stell Dich neben das Band oder auf die Seitenteile und halte die Fernbedienung bereit.")
         }
-        .confirmationDialog("Das Band läuft noch", isPresented: $asksToDisconnect, titleVisibility: .visible) {
+        .alert("Das Band läuft noch", isPresented: $asksToDisconnect) {
             Button("Band stoppen") { scanner.stopBelt() }
             Button("Trotzdem trennen", role: .destructive) { scanner.disconnect() }
             Button("Abbrechen", role: .cancel) {}
