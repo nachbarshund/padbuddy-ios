@@ -1,8 +1,12 @@
 # Changelog
 
-Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese Datei in den Einstellungen unter „Was ist neu“.
+Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese Datei in den Einstellungen unter „Was ist neu“ und nach einem Update einmal von selbst.
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
+
+## 0.18.0 · 28.12.2026
+### Neuerungen nach dem Update
+Nach einem Update zeigt PadBuddy Dir einmal, was neu ist. Hast Du Versionen übersprungen, sind auch deren Neuerungen dabei. Später findest Du alles in den Einstellungen unter „Was ist neu“.
 
 ## 0.16.1 · 28.12.2026
 ### Alle Schritte in Apple Health

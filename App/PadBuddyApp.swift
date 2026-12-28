@@ -7,9 +7,12 @@ struct PadBuddyApp: App {
     @State private var belt: BeltScanner
     @State private var center: WalkCenter
     @State private var daySteps = DayStepsReader()
+    private let news: [Release]
 
     /// The watch can wake the app in the background, then there is no screen that could set anything up.
     init() {
+        // First, before anything else writes to the defaults.
+        news = StartScreen.name == nil ? Release.news() : Array(Release.all.prefix(3))
         let store = WalkStore()
         let health = HealthExport()
         let belt = ["belt-search": false, "belt-connected": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
@@ -21,7 +24,7 @@ struct PadBuddyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(news: news)
                 .environment(store)
                 .environment(belt)
                 .environment(health)
@@ -35,6 +38,7 @@ struct PadBuddyApp: App {
 
 /// Either the running walk, real or as a demo, or the overview.
 struct RootView: View {
+    var news: [Release]
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
     @Environment(HealthExport.self) private var health
@@ -46,6 +50,7 @@ struct RootView: View {
     @State private var opensWalk = false
     @State private var path: [UUID] = []
     @State private var shownRecord: UUID?
+    @State private var hasShownNews = false
 
     var body: some View {
         ZStack {
@@ -55,7 +60,7 @@ struct RootView: View {
                 BeltWalkView(session: session, end: center.end).id(ObjectIdentifier(session))
             } else {
                 NavigationStack(path: $path) {
-                    TodayView(sheet: $sheet, openDemo: openDemo, openWalk: openSession)
+                    TodayView(sheet: $sheet, news: news, openDemo: openDemo, openWalk: openSession)
                         .navigationDestination(for: UUID.self) { DetailView(id: $0) }
                 }
             }
@@ -66,6 +71,7 @@ struct RootView: View {
             case .active:
                 center.endBackgroundTime()
                 belt.reconnect()
+                showNews()
                 Task { await health.update(store.records) }
             case .background:
                 belt.pauseSearch()
@@ -127,6 +133,8 @@ struct RootView: View {
 
     /// A running belt always gets the screen with the stop button.
     private func openSessionIfNeeded() {
+        // The news must not cover the stop button. Closing them comes back here.
+        if sheet == .news, belt.isMoving, !belt.isExample { sheet = nil }
         guard session == nil || session?.isDemo == true, sheet == nil, belt.isReady, !belt.isExample else { return }
         if belt.isMoving || (session == nil && opensWalk && path.isEmpty) { openSession() }
     }
@@ -136,6 +144,14 @@ struct RootView: View {
         opensWalk = false
         path = []
         center.open()
+    }
+
+    /// Once after an update, never during a walk.
+    private func showNews() {
+        guard !hasShownNews, !news.isEmpty, StartScreen.name == nil, session == nil, !belt.isMoving, sheet == nil, path.isEmpty else { return }
+        hasShownNews = true
+        sheet = .news
+        Release.markSeen()
     }
 
     private func openDemo() {
@@ -152,6 +168,7 @@ struct RootView: View {
             demo.setSpeed(3)
             demo.skip(1200)
         case "settings": sheet = .settings
+        case "news": sheet = .news
         case "belt", "belt-search", "belt-connected": sheet = .belt
         case "detail": path = store.latest.map { [$0.id] } ?? []
         default: break

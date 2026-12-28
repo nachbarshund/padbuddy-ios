@@ -55,13 +55,7 @@ struct SettingsView: View {
                     Text("Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben.")
                 }
                 Section("Was ist neu") {
-                    ForEach(Release.all) { release in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(release.version) · \(release.date)").font(.footnote).foregroundStyle(Theme.label)
-                            Text(release.title).font(.headline)
-                            Text(release.text).font(.subheadline).foregroundStyle(Theme.label)
-                        }
-                    }
+                    ForEach(Release.all) { ReleaseText(release: $0) }
                 }
             }
             .navigationTitle("Einstellungen")

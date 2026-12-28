@@ -720,6 +720,27 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(Format.clock(3725), "1:02:05")
     }
 
+    func testNewsAfterAnUpdate() throws {
+        let releases = ["0.18.0", "0.17.0", "0.16.1", "0.9.0"].map { Release(version: $0, date: "", title: "", text: "") }
+        let name = "PadBuddyNewsTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        func news(_ values: [String: String]) -> [String] {
+            defaults.removePersistentDomain(forName: name)
+            for (key, value) in values { defaults.set(value, forKey: key) }
+            return Release.news(in: releases, defaults: defaults).map(\.version)
+        }
+        XCTAssertEqual(news([:]), [], "Nothing on a new installation")
+        XCTAssertEqual(defaults.string(forKey: "lastVersion"), "0.18.0", "and the next update counts from here")
+        XCTAssertEqual(news(["belt": "x"]), ["0.18.0", "0.17.0"], "From a version that did not note itself")
+        XCTAssertEqual(news(["lastVersion": "0.9.0"]), ["0.18.0", "0.17.0", "0.16.1"], "Skipped versions are included, 0.16 is newer than 0.9")
+        XCTAssertEqual(news(["lastVersion": "0.18.0"]), [])
+        XCTAssertEqual(news(["lastVersion": "0.17.0"]), ["0.18.0"])
+        XCTAssertEqual(defaults.string(forKey: "lastVersion"), "0.17.0", "Still new until it was shown")
+        Release.markSeen(releases, defaults: defaults)
+        XCTAssertEqual(Release.news(in: releases, defaults: defaults), [])
+        defaults.removePersistentDomain(forName: name)
+    }
+
     func testChangelogStartsWithThisVersion() {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         XCTAssertEqual(Release.all.first?.version, version)

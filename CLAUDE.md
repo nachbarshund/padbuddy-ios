@@ -67,7 +67,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
 - Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
-- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`; Watch: `ready`, `live`, `control`, `done`).
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`; Watch: `ready`, `live`, `control`, `done`).
 - Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.
@@ -76,4 +76,5 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 1. Nummer in `VERSION` erhöhen (neues Feature: zweite Stelle, Fix: dritte Stelle, `1.0.0` erst, wenn Christopher es sagt), dann `ruby Tools/generate_project.rb`.
 2. Oben in `CHANGELOG.md` einen Eintrag ergänzen (Deutsch, aus Nutzersicht). Die App zeigt die Datei an, ein Test prüft, dass der oberste Eintrag zur Version passt.
-3. Beides gehört in denselben Commit wie die Änderung. `[ci skip]` nie bei einer neuen Version.
+3. Nach einem Update zeigt die App einmal „Das ist neu“ mit allen Einträgen seit der zuletzt genutzten Version (`Release.news`, getestet, `NewsView`), bei neuer Installation nichts. Neue Einträge deshalb kurz halten und nie die Nummer eines ausgelieferten Eintrags ändern.
+4. `VERSION`, `CHANGELOG.md` und Projekt gehören in denselben Commit wie die Änderung. `[ci skip]` nie bei einer neuen Version.
