@@ -85,8 +85,11 @@ settings(app,
   "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" => "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight")
 settings(watch,
   "PRODUCT_BUNDLE_IDENTIFIER" => "#{BUNDLE_ID}.watchkitapp",
+  "CODE_SIGN_ENTITLEMENTS" => "Watch/PadBuddyWatch.entitlements",
+  "INFOPLIST_KEY_NSHealthShareUsageDescription" => "PadBuddy zeigt während des Trainings Deinen aktuellen Puls.",
+  "INFOPLIST_KEY_NSHealthUpdateUsageDescription" => "Um den Puls laufend zu messen, startet PadBuddy auf der Watch ein Training. Gespeichert wird Dein Training nur auf dem iPhone.",
   "SDKROOT" => "watchos",
-  # Only what has no simple build setting: a tap on the Live Activity opens the watch app.
+  # Only what has no simple build setting: a tap on the Live Activity opens the watch app, and measuring the pulse goes on with the wrist down.
   "INFOPLIST_FILE" => "Watch/Info.plist",
   "TARGETED_DEVICE_FAMILY" => "4",
   "ASSETCATALOG_COMPILER_APPICON_NAME" => "AppIcon",

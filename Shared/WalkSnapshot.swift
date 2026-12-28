@@ -40,6 +40,8 @@ struct WalkSnapshot: Codable, Equatable {
     var isExample = false
     /// The walk on the iPhone runs on a simulated treadmill, commands work as usual.
     var isDemo: Bool?
+    /// The setting on the iPhone.
+    var measuresPulse: Bool?
     var sentAt = Date.now
 
     var isMadeUp: Bool { isExample || isDemo == true }

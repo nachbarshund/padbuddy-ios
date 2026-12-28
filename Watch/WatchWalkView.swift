@@ -4,6 +4,8 @@ import SwiftUI
 struct WatchWalkView: View {
     var phone: PhoneLink
     var snapshot: WalkSnapshot
+    /// Nil without a fresh value, always in the demo.
+    var beats: Double?
     @State private var page = StartScreen.name == "control" ? Page.control : .live
     @State private var asksToStart = false
 
@@ -65,10 +67,11 @@ struct WatchWalkView: View {
 
     private var live: some View {
         WatchScreen(leading: clock) { scale in
-            VStack(spacing: 10 * scale) {
+            VStack(spacing: 8 * scale) {
                 BeltRing(progress: Lap.progress(snapshot.steps), steps: snapshot.steps, isMoving: snapshot.state == .walking && phone.isLive,
-                         lineWidth: 9 * scale, numberSize: 40 * scale)
-                    .frame(maxHeight: 124 * scale)
+                         lineWidth: 9 * scale, numberSize: 36 * scale)
+                    .frame(maxHeight: 102 * scale)
+                pulse(scale)
                 if notice != nil {
                     noticeText(scale)
                 } else {
@@ -87,6 +90,16 @@ struct WatchWalkView: View {
             .onTapGesture { withAnimation { page = .control } }
             .accessibilityAction(named: "Zur Steuerung") { page = .control }
         }
+    }
+
+    private func pulse(_ scale: CGFloat) -> some View {
+        HStack(spacing: 5 * scale) {
+            Image(systemName: "heart.fill").font(.system(size: 14 * scale, weight: .semibold)).foregroundStyle(Theme.accent).accessibilityHidden(true)
+            Text(beats.map(Format.whole) ?? "–").numberStyle(20 * scale)
+            Text("Puls").font(.system(size: 12 * scale)).foregroundStyle(Theme.label)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(beats.map { "Puls \(Format.whole($0))" } ?? "Kein Puls")
     }
 
     private var control: some View {

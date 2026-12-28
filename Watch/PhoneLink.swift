@@ -17,7 +17,9 @@ final class PhoneLink: NSObject {
     /// Shown until the treadmill reports its new speed.
     private var wantedSpeed: Double?
 
-    @ObservationIgnored private var lastAnswer = Date.distantPast
+    @ObservationIgnored private(set) var lastAnswer = Date.distantPast
+    /// About every second while the app runs, and with every answer.
+    @ObservationIgnored var onUpdate: (() -> Void)?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var sendingSpeed: Task<Void, Never>?
     @ObservationIgnored private var sending: Task<Void, Never>?
@@ -57,6 +59,7 @@ final class PhoneLink: NSObject {
         let quiet = now.timeIntervalSince(lastAnswer)
         isLive = quiet < 7
         if quiet >= 2 { ask() }
+        onUpdate?()
     }
 
     private func ask() {
@@ -148,6 +151,7 @@ final class PhoneLink: NSObject {
         lastAnswer = .now
         isLive = true
         if new.isMoving == false, waitingFor == nil { problem = nil }
+        onUpdate?()
     }
 }
 

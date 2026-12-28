@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.15.0 · 28.12.2026
+### Dein Puls auf der Watch
+Die Watch zeigt während des Trainings Deinen aktuellen Puls. Startest Du das Laufband, geht PadBuddy auf der Watch von selbst auf, beim ersten Mal fragt es dort um Erlaubnis. In der Demo bleibt der Puls leer. Ausschalten kannst Du das Messen in den Einstellungen.
+
 ## 0.14.0 · 28.12.2026
 ### Pause und Stopp nach dem Wischen
 Auf der Watch zeigt das Training zuerst nur noch Deine Werte, der Ring ist dafür größer. Wische nach links oder tippe auf den Bildschirm, dann kommen Tempo, „Pause“ und „Stopp“. „Pause“ hält das Band an und lässt das Training offen, „Stopp“ hält das Band an und speichert das Training.

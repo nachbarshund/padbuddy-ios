@@ -1,4 +1,5 @@
 import Foundation
+import HealthKit
 import WatchConnectivity
 
 /// The iPhone side of the connection to the watch: passes on commands and sends the state of the walk.
@@ -8,6 +9,7 @@ final class WatchLink: NSObject {
     /// Carries out a command and returns the state after it.
     private let handle: (WatchCommand) -> WalkSnapshot
     private let current: () -> WalkSnapshot
+    private let health = HKHealthStore()
     private var lastSent: WalkSnapshot?
     private var lastContext: WalkSnapshot?
 
@@ -18,6 +20,19 @@ final class WatchLink: NSObject {
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
         WCSession.default.activate()
+    }
+
+    /// Brings the app up on the watch, where it starts to measure the pulse. Only for a real walk: the watch has to answer with a
+    /// workout session, and that leaves energy and exercise minutes in Health.
+    func openWatchApp() {
+        guard WCSession.isSupported(), HKHealthStore.isHealthDataAvailable() else { return }
+        let session = WCSession.default
+        guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
+        let configuration = HKWorkoutConfiguration()
+        configuration.activityType = .walking
+        configuration.locationType = .indoor
+        // If it fails, the app can still be opened by hand.
+        health.startWatchApp(with: configuration) { _, _ in }
     }
 
     /// Called about every second. Sends only what is new.

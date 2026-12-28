@@ -6,7 +6,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - `App/` iPhone-App, `Watch/` Watch-App, `Shared/` von beiden genutzt (Rechenlogik, Training, Farben, Bausteine), `Widget/` Erweiterung für die Live-Aktivität, `Activity/` von iPhone-App und Erweiterung genutzt, `Tests/`
 - `PadBuddy.xcodeproj` wird aus den Ordnern erzeugt und eingecheckt. Nach jeder neuen, verschobenen oder gelöschten Datei und nach jeder Änderung an `VERSION`: `ruby Tools/generate_project.rb`. Einstellungen im Skript ändern, nicht in Xcode, sonst gehen sie beim nächsten Erzeugen verloren.
-- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy`, `com.zotter.padbuddy.watchkitapp` und `com.zotter.padbuddy.widget`. Eine neue Bundle ID muss Christopher erst bei Apple registrieren, sonst scheitert der Export in Xcode Cloud. Die Watch-App steckt in der iPhone-App. Die iPhone-App hat die Capability HealthKit (`App/PadBuddy.entitlements`), die Watch-App noch keine.
+- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy`, `com.zotter.padbuddy.watchkitapp` und `com.zotter.padbuddy.widget`. Eine neue Bundle ID muss Christopher erst bei Apple registrieren, sonst scheitert der Export in Xcode Cloud. Die Watch-App steckt in der iPhone-App. iPhone- und Watch-App haben die Capability HealthKit (`App/PadBuddy.entitlements`, `Watch/PadBuddyWatch.entitlements`).
 - `Shared/WalkMath.swift` ist die Formel der Web-App `walking-pad-step-calculator`. Änderungen dort und hier gleich halten.
 - App-Icon: `python3 Tools/make_icon.py`
 
@@ -40,6 +40,9 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - `WatchLink` (iPhone) und `PhoneLink` (Watch) tauschen `WalkSnapshot` und `WatchCommand` (getestet) über WatchConnectivity aus. Befehle nur mit `sendMessage`, nie über die Warteschlange (`transferUserInfo`).
 - Sicherheit: Start fragt auf der Watch nach, wird nie wiederholt und gilt nur 5 Sekunden, damit ein verspäteter Befehl das Band nicht startet. Stopp und Beenden gelten immer, werden bis zu viermal gesendet und melden, wenn sie nicht ankommen. Pause und Stopp stehen nur auf der zweiten Seite des Trainings, nach dem Wischen nach links oder Antippen (Wunsch von Christopher), dort sind sie nie gesperrt. Das Tempo hängt absichtlich nicht an der Krone.
 - Das Band kennt keine Pause. „Pause“ auf der Watch ist `.stop` (Band hält an, Training bleibt offen, auf dem iPhone heißt das „Stopp“), „Stopp“ ist `.end` (Band hält an, Training wird gespeichert, auf dem iPhone „Beenden“). „Weiter“ startet das Band und fragt deshalb nach.
+- Puls: `PulseMeter` misst mit einer `HKWorkoutSession`, nur damit liefert die Uhr alle paar Sekunden einen Wert. Absichtlich ohne Workout-Builder, so entsteht auf der Uhr kein Training in Health, das bleibt Sache des iPhones. Während der Sitzung schreibt watchOS selbst Kalorien und Trainingsminuten, das lässt sich nicht abschalten. Darum läuft sie nach `PulseRule` (getestet) nur bei echten Trainings, nie in der Demo (dort steht „–“), und endet mit ihnen. Nie einen erfundenen Puls zeigen.
+- Läuft das echte Band an, öffnet das iPhone die Watch-App mit `startWatchApp`, `WatchDelegate` muss dann eine Sitzung starten. Deshalb öffnet sie sich in der Demo nicht von selbst.
+- watchOS erlaubt nur eine Trainings-Sitzung auf einmal, unsere beendet eine laufende einer anderen App, und ob eine läuft, ist nicht abfragbar. Dafür gibt es in den iPhone-Einstellungen den Schalter „Puls auf der Watch messen“. Startet eine andere App ihr Training, gibt PadBuddy für diese Einheit auf.
 - Bekannte Grenze: Im Hintergrund sucht das iPhone das Band nicht. Ist es nicht verbunden, muss PadBuddy auf dem iPhone einmal geöffnet werden.
 
 ## Live-Aktivität

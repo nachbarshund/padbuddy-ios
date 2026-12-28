@@ -7,6 +7,8 @@ import Observation
 final class WalkStore {
     private(set) var records: [WalkRecord] { didSet { save(records, "records") } }
     var body: BodyData { didSet { save(body, "body") } }
+    /// Needs a workout session on the watch, see `PulseRule`.
+    var measuresPulse: Bool { didSet { defaults.set(measuresPulse, forKey: "measuresPulse") } }
     var usesTimeLapse: Bool { didSet { defaults.set(usesTimeLapse, forKey: "timeLapse") } }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -18,6 +20,7 @@ final class WalkStore {
         }
         let body = load("body") ?? BodyData()
         self.body = body
+        measuresPulse = defaults.object(forKey: "measuresPulse") as? Bool ?? true
         usesTimeLapse = defaults.object(forKey: "timeLapse") as? Bool ?? false
         records = load("records") ?? Self.examples(body: body, now: now)
     }

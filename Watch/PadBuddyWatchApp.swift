@@ -2,16 +2,18 @@ import SwiftUI
 
 @main
 struct PadBuddyWatchApp: App {
-    @State private var phone = PhoneLink(example: StartScreen.name.flatMap(WalkSnapshot.example))
+    @WKApplicationDelegateAdaptor private var delegate: WatchDelegate
 
     var body: some Scene {
-        WindowGroup { WatchRootView(phone: phone).tint(Theme.accent) }
+        WindowGroup { WatchRootView(phone: delegate.phone, pulse: delegate.pulse) { delegate.moved(toBackground: $0) }.tint(Theme.accent) }
     }
 }
 
 /// Always shows what happens on the iPhone: a walk, its result, or whether one can be started.
 struct WatchRootView: View {
     var phone: PhoneLink
+    var pulse: PulseMeter
+    var moved: (_ toBackground: Bool) -> Void
     @Environment(\.scenePhase) private var scenePhase
     /// The result that was closed with "Fertig".
     @AppStorage("closedWalk") private var closedWalk = ""
@@ -19,7 +21,7 @@ struct WatchRootView: View {
     var body: some View {
         ZStack {
             if let snapshot = phone.snapshot, snapshot.hasWalk {
-                WatchWalkView(phone: phone, snapshot: snapshot)
+                WatchWalkView(phone: phone, snapshot: snapshot, beats: pulse.beats)
             } else if let snapshot = phone.snapshot, let walk = snapshot.finished, isNew(walk) {
                 WatchDoneView(walk: walk, isDemo: snapshot.isExample || walk.isDemo == true) { closedWalk = walk.id.uuidString }
             } else {
@@ -28,7 +30,7 @@ struct WatchRootView: View {
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             // With the wrist down the app is inactive but may still be on the display.
-            if phase == .background { phone.pause() } else { phone.resume() }
+            moved(phase == .background)
         }
     }
 

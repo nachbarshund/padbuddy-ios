@@ -20,6 +20,8 @@ final class WalkCenter {
     @ObservationIgnored private var timer: Timer?
     /// Why the last command from the watch was refused, for a few seconds.
     @ObservationIgnored private var refusal: (text: String, until: Date)?
+    /// The real belt was running a moment ago.
+    @ObservationIgnored private var wasMoving = false
     @ObservationIgnored private var backgroundTime = UIBackgroundTaskIdentifier.invalid
 
     init(store: WalkStore, belt: BeltScanner, health: HealthExport) {
@@ -108,6 +110,9 @@ final class WalkCenter {
         // A real belt that runs always gets the screen with its stop button.
         if isDemo, !isTesting, belt.isReady, belt.isMoving { open() }
         if let session, session.isEnding, !(session.belt.isReady && session.belt.isMoving) { return finish() }
+        let isMoving = session?.isDemo == false && belt.isReady && belt.isMoving
+        if isMoving, !wasMoving, store.measuresPulse { watch?.openWatchApp() }
+        wasMoving = isMoving
         watch?.update()
     }
 
@@ -161,6 +166,7 @@ final class WalkCenter {
         let belt = session?.belt ?? self.belt
         var snapshot = WalkSnapshot(state: state)
         snapshot.isDemo = isDemo
+        snapshot.measuresPulse = store.measuresPulse
         snapshot.beltName = belt.savedName
         snapshot.canStart = belt.isReady && belt.canStart
         snapshot.slowest = belt.speedRange?.lowerBound
