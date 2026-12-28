@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5B1C0B34B8FDD74E394669A8"
+               BlueprintIdentifier = "7A30F43A9BB256BA0B6000A6"
                BuildableName = "PadBuddy.app"
                BlueprintName = "PadBuddy"
                ReferencedContainer = "container:PadBuddy.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5B1C0B34B8FDD74E394669A8"
+            BlueprintIdentifier = "7A30F43A9BB256BA0B6000A6"
             BuildableName = "PadBuddy.app"
             BlueprintName = "PadBuddy"
             ReferencedContainer = "container:PadBuddy.xcodeproj">
@@ -41,7 +41,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5FC5420357511DB450772228"
+               BlueprintIdentifier = "8465C152FA1764B0BAF12D7C"
                BuildableName = "PadBuddyTests.xctest"
                BlueprintName = "PadBuddyTests"
                ReferencedContainer = "container:PadBuddy.xcodeproj">
@@ -63,7 +63,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5B1C0B34B8FDD74E394669A8"
+            BlueprintIdentifier = "7A30F43A9BB256BA0B6000A6"
             BuildableName = "PadBuddy.app"
             BlueprintName = "PadBuddy"
             ReferencedContainer = "container:PadBuddy.xcodeproj">
@@ -80,7 +80,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "5B1C0B34B8FDD74E394669A8"
+            BlueprintIdentifier = "7A30F43A9BB256BA0B6000A6"
             BuildableName = "PadBuddy.app"
             BlueprintName = "PadBuddy"
             ReferencedContainer = "container:PadBuddy.xcodeproj">

@@ -29,7 +29,10 @@ final class WalkStore {
     var hasRealWalks: Bool { records.contains(where: \.isReal) }
     private var shown: [WalkRecord] { hasRealWalks ? records.filter(\.isReal) : records }
 
-    var latest: WalkRecord? { shown.max { $0.start < $1.start } }
+    var latest: WalkRecord? { recent(1).first }
+
+    /// Newest first. Either only real walks or, before the first one, only demos.
+    func recent(_ count: Int = 5) -> [WalkRecord] { Array(shown.sorted { $0.start > $1.start }.prefix(count)) }
 
     func record(_ id: UUID) -> WalkRecord? { records.first { $0.id == id } }
 

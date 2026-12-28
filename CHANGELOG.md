@@ -8,6 +8,10 @@ Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel,
 ### Neuerungen nach dem Update
 Nach einem Update zeigt PadBuddy Dir einmal, was neu ist. Hast Du Versionen übersprungen, sind auch deren Neuerungen dabei. Später findest Du alles in den Einstellungen unter „Was ist neu“.
 
+## 0.17.0 · 28.12.2026
+### Deine letzten fünf Einheiten
+Auf dem Startbildschirm stehen unten jetzt Deine letzten fünf Einheiten mit Tag, Uhrzeit, Dauer, Tempo und Schritten. Tippe auf eine, um alle Werte zu sehen. Bis zu Deinem ersten echten Training siehst Du dort Demo-Einheiten, danach nur noch echte.
+
 ## 0.16.1 · 28.12.2026
 ### Alle Schritte in Apple Health
 Hat die Uhr beim Gehen nur wenige Schritte erkannt, hat PadBuddy bisher nicht alle fehlenden ergänzt. Jetzt soll Apple Health Dein ganzes Training zeigen, ohne etwas doppelt zu zählen. Fehlt trotzdem etwas, steht in der Einheit, wie viel, warum und was Du tun kannst.
