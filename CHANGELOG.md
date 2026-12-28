@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.19.1 · 28.12.2026
+### „Starten“ wieder rechts
+Bevor Du losgehst, steht „Starten“ jetzt wieder rechts und „Schließen“ links. Im Training bleibt es bei „Pausieren“ links und „Abschließen“ rechts.
+
 ## 0.19.0 · 28.12.2026
 ### Pausieren und Abschließen
 Im Training auf dem iPhone steht links jetzt „Pausieren“ und rechts „Abschließen“. Beide halten das Band sofort an: Nach „Pausieren“ bleibt das Training offen und Du kannst mit „Weiter“ weitergehen, „Abschließen“ speichert es.

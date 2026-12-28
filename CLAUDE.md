@@ -13,7 +13,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 ## Training auf dem iPhone
 
 - Ein Training hat kein Ziel und keine Dauer, es läuft bis zum Abschließen (Wunsch von Christopher). Der Ring zählt Runden zu 1.000 Schritten (`Lap`), nach dem Ende ist er voll.
-- Knöpfe (Wunsch von Christopher): links „Pausieren“ (`halt`, Band hält an, Training bleibt offen, danach „Weiter“ mit Bestätigung), rechts „Abschließen“ (`end`, Band hält an, Training wird gespeichert). Solange das Band läuft, halten beide es sofort und ohne Rückfrage an. Ohne Training stehen dort „Starten“ und „Schließen“.
+- Knöpfe (Wunsch von Christopher): links „Pausieren“ (`halt`, Band hält an, Training bleibt offen, danach „Weiter“ mit Bestätigung), rechts „Abschließen“ (`end`, Band hält an, Training wird gespeichert). Solange das Band läuft, halten beide es sofort und ohne Rückfrage an. Vor dem Start stehen links „Schließen“ und rechts „Starten“ (Wunsch von Christopher).
 - `WalkLayout` ordnet das Training hoch und quer an. Quer müssen beide ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
 - Abfragen auf dem iPhone mit `.alert` bauen, nicht mit `.confirmationDialog`: Neuere iOS-Versionen zeigen den als Sprechblase ohne „Abbrechen“ (Wunsch von Christopher: Modal in der Mitte).
 

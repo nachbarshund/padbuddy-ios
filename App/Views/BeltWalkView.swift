@@ -101,25 +101,36 @@ struct BeltWalkView: View {
 
     // MARK: Buttons
 
-    /// Both stop the belt at once: on the left the walk stays open, on the right it is saved. Without a walk the right one only closes.
+    /// While the belt runs both stop it at once: on the left the walk stays open, on the right it is saved.
+    /// Before the walk the start is on the right. A second tap there only meets the question, never "Abschließen".
     @ViewBuilder
     private var buttons: some View {
-        let hasWalk = walk.seconds > 0 || isMoving
         if isMoving {
             Button { session.halt() } label: { buttonLabel("Pausieren", symbol: "pause.fill") }
                 .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
                 .accessibilityHint("Hält das Band an, das Training bleibt offen")
+            finishButton
+        } else if walk.seconds > 0 {
+            startButton("Weiter")
+            finishButton
         } else {
-            Button { asksToStart = true } label: { buttonLabel(walk.seconds > 0 ? "Weiter" : "Starten", symbol: "play.fill") }
-                .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
-                .disabled(!belt.isReady || !belt.canStart)
-                .opacity(belt.isReady && belt.canStart ? 1 : 0.4)
+            Button(action: end) { buttonLabel("Schließen", symbol: "xmark") }
+                .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surface))
+            startButton("Starten")
         }
-        Button(action: end) {
-            buttonLabel(hasWalk ? "Abschließen" : "Schließen", symbol: hasWalk ? "stop.fill" : "xmark")
-        }
-        .buttonStyle(BigButtonStyle(foreground: hasWalk ? .black : .white, background: hasWalk ? Theme.end : Theme.surface))
-        .accessibilityHint(isMoving ? "Hält das Band an und speichert das Training" : "")
+    }
+
+    private func startButton(_ title: String) -> some View {
+        Button { asksToStart = true } label: { buttonLabel(title, symbol: "play.fill") }
+            .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
+            .disabled(!belt.isReady || !belt.canStart)
+            .opacity(belt.isReady && belt.canStart ? 1 : 0.4)
+    }
+
+    private var finishButton: some View {
+        Button(action: end) { buttonLabel("Abschließen", symbol: "stop.fill") }
+            .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
+            .accessibilityHint(isMoving ? "Hält das Band an und speichert das Training" : "Speichert das Training")
     }
 
     /// "Abschließen" is a tight fit beside the ring of an iPhone on its side.
