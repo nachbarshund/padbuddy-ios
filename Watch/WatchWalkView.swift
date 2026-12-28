@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The walk that runs on the iPhone. The first page only shows values. Speed, pause and stop are one swipe to the left or one tap away.
+/// The walk that runs on the iPhone. It opens on the page with the values. Speed, pause and stop are
+/// one swipe to the right or one tap away, on the left like in Apple's Workout app.
 struct WatchWalkView: View {
     var phone: PhoneLink
     var snapshot: WalkSnapshot
@@ -13,8 +14,8 @@ struct WatchWalkView: View {
 
     var body: some View {
         TabView(selection: $page) {
-            live.tag(Page.live)
             control.tag(Page.control)
+            live.tag(Page.live)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
         .overlay(alignment: .bottom) { pageDots.padding(.bottom, 5 * WatchScreen<EmptyView, EmptyView>.scale) }
@@ -22,10 +23,10 @@ struct WatchWalkView: View {
         .startConfirmation(isPresented: $asksToStart, phone: phone)
     }
 
-    /// Shows that there is a second page. The dots of the system would lie on top of the buttons.
+    /// Shows that there is another page. The dots of the system would lie on top of the buttons.
     private var pageDots: some View {
         HStack(spacing: 4) {
-            ForEach([Page.live, .control], id: \.self) { dot in
+            ForEach([Page.control, .live], id: \.self) { dot in
                 Circle().fill(dot == page ? Color.white : Theme.label.opacity(0.5)).frame(width: 4, height: 4)
             }
         }
