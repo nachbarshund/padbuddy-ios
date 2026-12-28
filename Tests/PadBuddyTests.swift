@@ -186,6 +186,10 @@ final class PadBuddyTests: XCTestCase {
                               segments: [WalkSegment(start: old, end: old.addingTimeInterval(90), speed: 3, steps: 75, kilometers: 0.05, calories: 2)])
         store.add(real)
         XCTAssertEqual(store.latest, real, "Newer examples no longer count")
+        XCTAssertEqual(store.recent(), [real])
+        let newer = (1...6).map { WalkRecord(start: old.addingTimeInterval(Double($0) * 3600), seconds: 60, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt) }
+        newer.forEach(store.add)
+        XCTAssertEqual(store.recent(), Array(newer.reversed().prefix(5)), "The last five, newest first")
         store.resetExamples()
         let reopened = WalkStore(defaults: defaults)
         XCTAssertEqual(reopened.record(real.id), real)

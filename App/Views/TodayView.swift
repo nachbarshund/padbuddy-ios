@@ -22,7 +22,7 @@ struct TodayView: View {
                     demoButton
                 }
                 week
-                if let latest = store.latest { row(latest) }
+                recent
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -171,23 +171,45 @@ struct TodayView: View {
         }
     }
 
+    @ViewBuilder
+    private var recent: some View {
+        let records = store.recent()
+        if !records.isEmpty {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 8) {
+                    Text("Letzte Einheiten").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
+                    // The list never mixes demos and real walks.
+                    if !store.hasRealWalks { DemoBadge() }
+                }
+                VStack(spacing: 0) {
+                    ForEach(records) { record in
+                        if record.id != records.first?.id { Divider().padding(.leading, 20) }
+                        row(record)
+                    }
+                }
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            }
+        }
+    }
+
     private func row(_ record: WalkRecord) -> some View {
         NavigationLink(value: record.id) {
-            HStack {
+            HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(Format.day(record.start)), \(Format.time(record.start))").font(.system(size: 17, weight: .bold))
+                    Text("\(Format.shortDay(record.start)), \(Format.time(record.start))").font(.system(size: 17, weight: .bold))
                     Text("\(Format.whole(record.minutes)) min bei \(Format.speed(record.speed)) km/h").font(.system(size: 15)).foregroundStyle(Theme.label)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 HStack(spacing: 8) {
-                    WalkIcon.steps.view(size: 20)
-                    Text(Format.whole(record.steps)).numberStyle(30)
+                    WalkIcon.steps.view(size: 18)
+                    Text(Format.whole(record.steps)).numberStyle(24)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(Format.whole(record.steps)) Schritte")
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(minHeight: 72)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            .padding(.vertical, 10)
+            .frame(minHeight: 60)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

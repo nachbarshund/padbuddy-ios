@@ -28,8 +28,16 @@ enum Format {
     }
 
     static func day(_ date: Date, calendar: Calendar = .current) -> String {
+        relativeDay(date, calendar) ?? date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
+    }
+
+    /// For lists: the long names would not fit next to the steps.
+    static func shortDay(_ date: Date, calendar: Calendar = .current) -> String {
+        relativeDay(date, calendar) ?? date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
+    }
+
+    private static func relativeDay(_ date: Date, _ calendar: Calendar) -> String? {
         if calendar.isDateInToday(date) { return "Heute" }
-        if calendar.isDateInYesterday(date) { return "Gestern" }
-        return date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
+        return calendar.isDateInYesterday(date) ? "Gestern" : nil
     }
 }
