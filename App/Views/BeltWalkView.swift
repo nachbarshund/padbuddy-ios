@@ -6,6 +6,8 @@ struct BeltWalkView: View {
     var session: BeltSession
     /// Stops the belt, saves the walk, if there is one, and closes the screen.
     var end: () -> Void
+    @Environment(WalkStore.self) private var store
+    @Environment(DayStepsReader.self) private var daySteps
     @State private var asksToStart = false
 
     private var belt: any WalkBelt { session.belt }
@@ -13,7 +15,7 @@ struct BeltWalkView: View {
     private var isMoving: Bool { belt.isReady && belt.isMoving }
 
     var body: some View {
-        WalkLayout(seconds: walk.seconds, steps: walk.steps, isMoving: session.isWalking, status: status, warning: warning) {
+        WalkLayout(seconds: walk.seconds, steps: walk.steps, isMoving: session.isWalking, status: status, warning: warning, day: day) {
             HStack(spacing: 6) {
                 if belt.isDemo { DemoBadge(size: 14) }
                 Circle().fill(belt.isReady ? Theme.accent : Theme.end).frame(width: 8, height: 8).accessibilityHidden(true)
@@ -53,6 +55,11 @@ struct BeltWalkView: View {
         }
         if belt.isMoving { return "Band läuft an …" }
         return walk.seconds > 0 ? "Pause" : "Bereit"
+    }
+
+    private var day: String? {
+        if belt.isDemo { return DaySteps.exampleText(walk.steps) }
+        return daySteps.total(store.records, live: session.realSegments).map(DaySteps.text)
     }
 
     private var warning: String? {

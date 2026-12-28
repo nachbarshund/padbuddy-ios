@@ -8,6 +8,8 @@ struct WalkLayout<Top: View, Metrics: View, Controls: View, Buttons: View>: View
     var isMoving: Bool
     var status: String
     var warning: String?
+    /// About how many steps it is today.
+    var day: String?
     @ViewBuilder var top: Top
     /// Gets the size of the numbers.
     @ViewBuilder var metrics: (CGFloat) -> Metrics
@@ -30,6 +32,7 @@ struct WalkLayout<Top: View, Metrics: View, Controls: View, Buttons: View>: View
                 top
                 Text(Format.clock(seconds)).numberStyle(52)
                 statusText(17)
+                dayText(14)
             }
             Spacer(minLength: 10)
             BeltRing(progress: Lap.progress(steps), steps: steps, isMoving: isMoving, lineWidth: 18, numberSize: 84)
@@ -53,6 +56,7 @@ struct WalkLayout<Top: View, Metrics: View, Controls: View, Buttons: View>: View
                 BeltRing(progress: Lap.progress(steps), steps: steps, isMoving: isMoving, lineWidth: 22, numberSize: 120)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 statusText(20)
+                dayText(16)
                 warningText
             }
             VStack(spacing: 0) {
@@ -73,6 +77,13 @@ struct WalkLayout<Top: View, Metrics: View, Controls: View, Buttons: View>: View
 
     private func statusText(_ size: CGFloat) -> some View {
         Text(status).font(.system(size: size)).monospacedDigit().foregroundStyle(Theme.label).lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    @ViewBuilder
+    private func dayText(_ size: CGFloat) -> some View {
+        if let day {
+            Text(day).font(.system(size: size)).monospacedDigit().foregroundStyle(Theme.label).lineLimit(1).minimumScaleFactor(0.7)
+        }
     }
 
     @ViewBuilder

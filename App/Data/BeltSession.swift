@@ -33,6 +33,8 @@ final class BeltSession {
     }
 
     var isDemo: Bool { belt.isDemo }
+    /// Empty in the demo, its steps are not real.
+    var realSegments: [WalkSegment] { isDemo ? [] : walk.segments }
     /// Nil if it was too short to keep.
     var record: WalkRecord? { isDemo ? walk.demoRecord(end: .now) : walk.record }
     var speed: Double { wantedSpeed ?? belt.speed }

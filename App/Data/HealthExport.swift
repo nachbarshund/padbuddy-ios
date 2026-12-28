@@ -196,7 +196,7 @@ final class HealthExport {
               UIApplication.shared.isProtectedDataAvailable, UIApplication.shared.applicationState != .background else { return }
         do {
             try await requestAuthorization()
-            guard store.authorizationStatus(for: Self.stepCount) == .sharingAuthorized, try await canReadSteps() else {
+            guard store.authorizationStatus(for: Self.stepCount) == .sharingAuthorized, try await Self.canReadSteps(in: store) else {
                 stepsProblem = "PadBuddy braucht für Schritte die Erlaubnis zum Lesen und zum Schreiben. Öffne die Health-App, tippe auf Dein Profil, dann auf „Apps“ und „PadBuddy“."
                 return
             }
@@ -227,21 +227,25 @@ final class HealthExport {
 
     /// Health does not tell if reading is allowed, it just finds nothing. An iPhone always counts some steps within a week,
     /// so without any PadBuddy must not take them for zero and add everything a second time.
-    private func canReadSteps() async throws -> Bool {
+    static func canReadSteps(in store: HKHealthStore) async throws -> Bool {
         let week = HKQuery.predicateForSamples(withStart: Date.now.addingTimeInterval(-7 * 86_400), end: nil, options: [])
-        let found = HKSampleQueryDescriptor(predicates: [.quantitySample(type: Self.stepCount, predicate: Self.withoutOwn(week))], sortDescriptors: [], limit: 1)
+        let found = HKSampleQueryDescriptor(predicates: [.quantitySample(type: stepCount, predicate: withoutOwn(week))], sortDescriptors: [], limit: 1)
         return try await !found.result(for: store).isEmpty
     }
 
-    /// The same sum as in the Health app. The interval of a collection splits samples that reach beyond the walk.
     private func countSteps(_ plan: HealthPlan, onlyOthers: Bool = false) async throws -> Int {
-        let predicate = onlyOthers ? Self.others(in: plan) : HKQuery.predicateForSamples(withStart: plan.start, end: plan.end, options: [])
-        let seconds = max(1, Int(plan.end.timeIntervalSince(plan.start).rounded(.up)))
-        let query = HKStatisticsCollectionQueryDescriptor(predicate: .quantitySample(type: Self.stepCount, predicate: predicate), options: .cumulativeSum,
-                                                          anchorDate: plan.start, intervalComponents: DateComponents(second: seconds))
+        Int(try await Self.countSteps(in: store, from: plan.start, to: plan.end, onlyOthers: onlyOthers).rounded())
+    }
+
+    /// The same sum as in the Health app. The interval of a collection splits samples that reach beyond the time.
+    static func countSteps(in store: HKHealthStore, from start: Date, to end: Date, onlyOthers: Bool = false) async throws -> Double {
+        let time = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
+        let seconds = max(1, Int(end.timeIntervalSince(start).rounded(.up)))
+        let query = HKStatisticsCollectionQueryDescriptor(predicate: .quantitySample(type: stepCount, predicate: onlyOthers ? withoutOwn(time) : time),
+                                                          options: .cumulativeSum, anchorDate: start, intervalComponents: DateComponents(second: seconds))
         do {
-            let sum = try await query.result(for: store).statistics(for: plan.start)?.sumQuantity()
-            return Int((sum?.doubleValue(for: .count()) ?? 0).rounded())
+            let sum = try await query.result(for: store).statistics(for: start)?.sumQuantity()
+            return sum?.doubleValue(for: .count()) ?? 0
         } catch let error as HKError where error.code == .errorNoData {
             return 0
         }

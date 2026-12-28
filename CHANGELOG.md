@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.14.0 · 28.12.2026
+### Deine Schritte heute
+Beim Gehen steht jetzt klein dabei, wie viele Schritte es heute insgesamt ungefähr sind: die aus Apple Health und die neuen vom Laufband. Haben Uhr oder iPhone schon mitgezählt, zählt PadBuddy nichts doppelt. Die Summe findest Du auch in der Übersicht unter der Woche.
+
 ## 0.13.0 · 28.12.2026
 ### Zeit und Schritte auf der Watch
 Die PadBuddy-Karte auf Deiner Watch zeigt während des Trainings jetzt Zeit und Schritte groß untereinander. Ein Tipp darauf öffnet PadBuddy auf der Watch. Bei gesenktem Handgelenk kann die Schrittzahl kurz nachhinken, dann steht „zuletzt“ daneben. Dafür brauchst Du mindestens iOS 18 und watchOS 11.1.

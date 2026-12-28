@@ -620,6 +620,40 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 280)]).added, 60)
     }
 
+    func testDaySteps() throws {
+        let midnight = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { midnight.addingTimeInterval(seconds) }
+        func minutes(_ from: Double, _ count: Int) -> [WalkSegment] {
+            (0..<count).map { WalkSegment(start: after(from + Double($0) * 60), end: after(from + Double($0) * 60 + 60), speed: 4, steps: 100, kilometers: 0.07, calories: 3) }
+        }
+        func record(_ segments: [WalkSegment], _ source: WalkRecord.Source = .belt) -> WalkRecord {
+            WalkRecord(start: segments[0].start, seconds: 300, speed: 4, steps: 500, kilometers: 0.35, calories: 15, source: source, segments: segments)
+        }
+        let walk = minutes(36_000, 5)
+        let start = after(36_000)
+
+        // Health was read before the walk, then the watch turns out to have counted some of it.
+        XCTAssertEqual(DaySteps(midnight: midnight, health: 3000, counted: [:]).total([], live: walk), 3500)
+        XCTAssertEqual(DaySteps(midnight: midnight, health: 3400, counted: [start: 400]).total([], live: walk), 3500)
+        // The same after the walk was saved, and again after PadBuddy added the rest to Health.
+        XCTAssertEqual(DaySteps(midnight: midnight, health: 3400, counted: [start: 400]).total([record(walk)], live: []), 3500)
+        XCTAssertEqual(DaySteps(midnight: midnight, health: 3500, counted: [start: 500]).total([record(walk)], live: []), 3500)
+        // The watch counted more.
+        XCTAssertEqual(DaySteps(midnight: midnight, health: 3600, counted: [start: 600]).total([record(walk)], live: []), 3600)
+        // An earlier walk and a running one.
+        XCTAssertEqual(DaySteps(midnight: midnight, health: 3500, counted: [start: 500]).total([record(walk)], live: minutes(50_000, 2)), 3700)
+
+        // Neither demos nor yesterday.
+        let none = DaySteps(midnight: midnight, health: 3000, counted: [:])
+        XCTAssertEqual(none.total([record(walk, .demo), record(minutes(-7200, 5))], live: []), 3000)
+        XCTAssertEqual(none.total([], live: minutes(-120, 5)), 3300, "Only what comes after midnight")
+
+        // Steps during a break are not from the belt.
+        let part = try XCTUnwrap(DaySteps.Part(walk + minutes(36_600, 1), since: midnight))
+        XCTAssertEqual(part.times, [DateInterval(start: start, end: after(36_300)), DateInterval(start: after(36_600), end: after(36_660))])
+        XCTAssertEqual(DaySteps.text(4166.7), "Heute insgesamt ca. 4.167")
+    }
+
     func testFormat() {
         XCTAssertEqual(Format.whole(4166.7), "4.167")
         XCTAssertEqual(Format.speed(4), "4,0")

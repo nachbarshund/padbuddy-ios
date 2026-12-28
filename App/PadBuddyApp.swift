@@ -6,6 +6,7 @@ struct PadBuddyApp: App {
     @State private var health: HealthExport
     @State private var belt: BeltScanner
     @State private var center: WalkCenter
+    @State private var daySteps = DayStepsReader()
 
     /// The watch can wake the app in the background, then there is no screen that could set anything up.
     init() {
@@ -25,6 +26,7 @@ struct PadBuddyApp: App {
                 .environment(belt)
                 .environment(health)
                 .environment(center)
+                .environment(daySteps)
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -37,6 +39,7 @@ struct RootView: View {
     @Environment(BeltScanner.self) private var belt
     @Environment(HealthExport.self) private var health
     @Environment(WalkCenter.self) private var center
+    @Environment(DayStepsReader.self) private var daySteps
     @Environment(\.scenePhase) private var scenePhase
     @State private var sheet: TodayView.Sheet?
     /// The treadmill has just connected, so the walk opens on its own once.
@@ -98,7 +101,25 @@ struct RootView: View {
                 if scenePhase != .background { belt.reconnect() }
             }
         }
+        .task(id: DayStepsMoment(isActive: scenePhase == .active, isOver: session == nil, isWriting: health.isWorking)) { await followDaySteps() }
         .onChange(of: staysAwake, initial: true) { _, staysAwake in UIApplication.shared.isIdleTimerDisabled = staysAwake }
+    }
+
+    /// Whenever one of these changes, today's steps are read again.
+    private struct DayStepsMoment: Equatable {
+        var isActive: Bool
+        var isOver: Bool
+        var isWriting: Bool
+    }
+
+    /// Once a minute is enough, in between the steps of the belt keep the sum going.
+    private func followDaySteps() async {
+        // While PadBuddy writes to Health, the sums would not fit together.
+        guard scenePhase == .active, !health.isWorking else { return }
+        while !Task.isCancelled {
+            await daySteps.update(store.records, live: center.session?.realSegments ?? [])
+            try? await Task.sleep(for: .seconds(60))
+        }
     }
 
     private var session: BeltSession? { center.session }

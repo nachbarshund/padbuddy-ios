@@ -11,6 +11,7 @@ struct TodayView: View {
     var openWalk: () -> Void
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
+    @Environment(DayStepsReader.self) private var daySteps
 
     var body: some View {
         ScrollView {
@@ -163,6 +164,10 @@ struct TodayView: View {
                 }
             }
             .frame(height: 128, alignment: .bottom)
+            if let total = daySteps.total(store.records) {
+                Text("\(DaySteps.text(total)) Schritte").font(.system(size: 14)).monospacedDigit().foregroundStyle(Theme.label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
