@@ -10,7 +10,7 @@ Die Watch zeigt während des Trainings Deinen aktuellen Puls. Startest Du das La
 
 ## 0.14.0 · 28.12.2026
 ### Pause und Stopp nach dem Wischen
-Auf der Watch zeigt das Training zuerst nur noch Deine Werte, der Ring ist dafür größer. Wische nach links oder tippe auf den Bildschirm, dann kommen Tempo, „Pause“ und „Stopp“. „Pause“ hält das Band an und lässt das Training offen, „Stopp“ hält das Band an und speichert das Training.
+Auf der Watch zeigt das Training zuerst nur noch Deine Werte, der Ring ist dafür größer. Wische nach rechts wie in Apples Trainings-App oder tippe auf den Bildschirm, dann kommen Tempo, „Pause“ und „Stopp“. „Pause“ hält das Band an und lässt das Training offen, „Stopp“ hält das Band an und speichert das Training.
 
 ## 0.13.0 · 28.12.2026
 ### Zeit und Schritte auf der Watch
