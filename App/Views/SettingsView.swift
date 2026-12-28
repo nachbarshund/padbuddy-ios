@@ -40,6 +40,13 @@ struct SettingsView: View {
                     Text("Trainings auf dem Laufband kommen mit Dauer, Strecke und Kalorien in Apple Health, Demo-Trainings nie. Hat zur selben Zeit schon Deine Uhr oder eine andere App ein Training aufgezeichnet, speichert PadBuddy keines. Von den Schritten ergänzt PadBuddy nur die, die iPhone und Uhr nicht gezählt haben.")
                 }
                 Section {
+                    Toggle("Puls auf der Watch messen", isOn: $store.measuresPulse)
+                } header: {
+                    Text("Apple Watch")
+                } footer: {
+                    Text("Startet das Laufband, geht PadBuddy auf der Watch auf und misst Deinen Puls. Die Watch zählt dabei wie bei jedem Training Trainingsminuten und Kalorien. Schalte es aus, wenn Du auf der Watch gleichzeitig ein eigenes Training aufzeichnest, denn sie kann nur eines auf einmal.")
+                }
+                Section {
                     Toggle("Zeitraffer", isOn: $store.usesTimeLapse)
                     Button("Beispieldaten zurücksetzen", role: .destructive) { store.resetExamples() }
                 } header: {

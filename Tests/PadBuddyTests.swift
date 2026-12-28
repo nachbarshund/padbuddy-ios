@@ -563,6 +563,47 @@ final class PadBuddyTests: XCTestCase {
         }
     }
 
+    func testPulseOnlyDuringARealWalk() {
+        let now = Date(timeIntervalSinceReferenceDate: 0)
+        func action(_ change: (inout WalkSnapshot) -> Void = { _ in }) -> PulseRule.Action {
+            var snapshot = WalkSnapshot(state: .walking, seconds: 60)
+            snapshot.measuresPulse = true
+            change(&snapshot)
+            var rule = PulseRule()
+            return rule.action(for: snapshot, answered: now, started: nil, now: now)
+        }
+        XCTAssertEqual(action(), .run)
+        XCTAssertEqual(action { $0.isDemo = true }, .end, "A session leaves energy in Health")
+        XCTAssertEqual(action { $0.isExample = true }, .end)
+        XCTAssertEqual(action { $0.measuresPulse = false }, .end)
+        XCTAssertEqual(action { $0.measuresPulse = nil }, .end)
+        XCTAssertEqual(action { $0.state = .ready; $0.seconds = 0 }, .end)
+    }
+
+    func testPulseEndsWithTheWalk() {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        var rule = PulseRule()
+        func action(_ state: WalkSnapshot.State?, after seconds: Double, answered: Double? = nil) -> PulseRule.Action {
+            var snapshot = state.map { WalkSnapshot(state: $0, seconds: $0 == .ready ? 0 : 60) }
+            snapshot?.measuresPulse = true
+            return rule.action(for: snapshot, answered: start.addingTimeInterval(answered ?? seconds), started: start, now: start.addingTimeInterval(seconds))
+        }
+        // Opened by the iPhone, its state is still on the way.
+        XCTAssertEqual(action(nil, after: 10, answered: -100), .run)
+        XCTAssertEqual(action(.ready, after: 10, answered: -100), .run, "This is from before")
+        XCTAssertEqual(action(nil, after: 60, answered: -100), .end)
+        XCTAssertEqual(action(.walking, after: 70), .run)
+        XCTAssertEqual(action(.paused, after: 80), .pause)
+        XCTAssertEqual(action(.disconnected, after: 90), .run, "The belt probably still runs")
+        XCTAssertEqual(action(.paused, after: 669), .pause)
+        XCTAssertEqual(action(.paused, after: 670), .end, "Left open")
+        XCTAssertEqual(action(.walking, after: 700), .run)
+        XCTAssertEqual(action(.walking, after: 999, answered: 700), .run)
+        XCTAssertEqual(action(.walking, after: 1000, answered: 700), .end, "The iPhone is gone")
+        XCTAssertEqual(action(.walking, after: 1001), .run)
+        XCTAssertEqual(action(.ready, after: 1002), .end)
+    }
+
     func testWatchMessages() throws {
         var snapshot = WalkSnapshot(state: .walking, speed: 3, slowest: 1, fastest: 6, seconds: 60)
         let received = try XCTUnwrap(WatchMessage.unpack(WalkSnapshot.self, from: WatchMessage.pack(snapshot)))
@@ -674,6 +715,11 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(watch.object(forInfoDictionaryKey: "WKCompanionAppBundleIdentifier") as? String, Bundle.main.bundleIdentifier)
         // A tap on the Live Activity opens the watch app only if the name of the attributes is listed there.
         XCTAssertEqual(watch.object(forInfoDictionaryKey: "WKSupportsLiveActivityLaunchAttributeTypes") as? [String], ["\(WalkActivity.self)"])
+        // Without these the watch cannot measure the pulse.
+        XCTAssertEqual(watch.object(forInfoDictionaryKey: "WKBackgroundModes") as? [String], ["workout-processing"])
+        for key in ["NSHealthShareUsageDescription", "NSHealthUpdateUsageDescription"] {
+            XCTAssertNotNil(watch.object(forInfoDictionaryKey: key))
+        }
         for key in ["CFBundleShortVersionString", "CFBundleVersion"] {
             XCTAssertEqual(watch.object(forInfoDictionaryKey: key) as? String, Bundle.main.object(forInfoDictionaryKey: key) as? String)
         }

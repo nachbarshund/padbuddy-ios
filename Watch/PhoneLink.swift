@@ -17,7 +17,9 @@ final class PhoneLink: NSObject {
     /// Shown until the treadmill reports its new speed.
     private var wantedSpeed: Double?
 
-    @ObservationIgnored private var lastAnswer = Date.distantPast
+    @ObservationIgnored private(set) var lastAnswer = Date.distantPast
+    /// About every second while the app runs, and with every answer.
+    @ObservationIgnored var onUpdate: (() -> Void)?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var sendingSpeed: Task<Void, Never>?
     @ObservationIgnored private var sending: Task<Void, Never>?
@@ -57,6 +59,7 @@ final class PhoneLink: NSObject {
         let quiet = now.timeIntervalSince(lastAnswer)
         isLive = quiet < 7
         if quiet >= 2 { ask() }
+        onUpdate?()
     }
 
     private func ask() {
@@ -68,7 +71,9 @@ final class PhoneLink: NSObject {
 
     /// Only after a confirmation.
     func start() { send(.start) }
-    func stop() { send(.stop) }
+    /// Stops the belt, the walk stays open.
+    func pauseWalk() { send(.stop) }
+    /// Stops the belt and saves the walk.
     func end() { send(.end) }
 
     private func send(_ kind: WatchCommand.Kind) {
@@ -92,7 +97,7 @@ final class PhoneLink: NSObject {
             guard let self, !Task.isCancelled else { return }
             self.waitingFor = nil
             self.problem = kind == .start ? "Das iPhone hat nicht geantwortet. Ist das Band trotzdem angelaufen, nimm die Fernbedienung."
-                : "Stopp kam nicht an. Nimm die Fernbedienung."
+                : "\(kind == .stop ? "Pause" : "Stopp") kam nicht an. Nimm die Fernbedienung."
             WKInterfaceDevice.current().play(.failure)
         }
     }
@@ -146,6 +151,7 @@ final class PhoneLink: NSObject {
         lastAnswer = .now
         isLive = true
         if new.isMoving == false, waitingFor == nil { problem = nil }
+        onUpdate?()
     }
 }
 
