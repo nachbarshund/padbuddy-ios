@@ -1,9 +1,11 @@
 import Foundation
 
-/// Which steps PadBuddy adds to Apple Health: only what iPhone and watch missed. Knows nothing about HealthKit.
+/// Which steps PadBuddy writes to Apple Health, so that it shows the walk once and in full. Knows nothing about HealthKit.
 ///
-/// Where samples of several sources overlap, Health counts only the source with the higher priority. Added steps would be
-/// lost there, or push out the ones of the watch. So they only go into the time in which nobody else has counted.
+/// Where samples of several sources overlap, Health counts only the source with the higher priority. So there are two ways:
+/// `gaps` puts only the missing steps into the time in which nobody else has counted. But a watch at rest on the handle may
+/// count a little all the time, then there is no room. `whole` writes all steps of the walk: with PadBuddy on top Health takes
+/// these instead of the others, otherwise it takes the others, but never both. The order cannot be read, only the sum afterwards.
 struct HealthSteps: Equatable {
     struct Sample: Equatable {
         var start: Date
@@ -16,17 +18,38 @@ struct HealthSteps: Equatable {
         var calculated: Int
         /// By iPhone, watch and other apps, without PadBuddy.
         var counted: Int
+        /// Written by PadBuddy. Health may not count all of it, see `gained`.
         var added: Int
         /// What Health shows for the time of the walk after that, with everything merged.
         var total: Int
         /// The user took the added steps out again, so they stay out.
         var isRemoved = false
+        /// Both ways were tried and the better one was kept. Nil in reports from before 0.16.1.
+        var isSettled: Bool?
 
-        var missing: Int { max(0, calculated - counted) }
-        /// Could not be added, because others counted all the time.
-        var left: Int { max(0, missing - added) }
-        /// Health shows clearly something else than it should. Others may have counted more.
-        var isOff: Bool { abs(total - max(calculated, counted)) > max(5, calculated / 50) }
+        private var goal: Int { max(calculated, counted) }
+        private var tolerance: Int { max(5, calculated / 50) }
+        /// What Health shows more because of PadBuddy.
+        var gained: Int { max(0, total - counted) }
+        /// What Health shows less than was walked.
+        var short: Int { max(0, goal - total) }
+        var isShort: Bool { short > tolerance }
+        var isOver: Bool { total - goal > tolerance }
+
+        /// Too many steps are worse than too few.
+        func isBetter(than other: Report) -> Bool {
+            if isOver != other.isOver { return !isOver }
+            return abs(total - goal) < abs(other.total - other.goal)
+        }
+    }
+
+    static func gaps(plan: HealthPlan, calculated: Int, counted: Int, others: [DateInterval]) -> HealthSteps {
+        HealthSteps(plan: plan, missing: calculated - counted, others: others)
+    }
+
+    /// Nothing if the others have counted enough already.
+    static func whole(plan: HealthPlan, calculated: Int, counted: Int) -> HealthSteps {
+        HealthSteps(plan: plan, missing: counted < calculated ? calculated : 0, others: [])
     }
 
     /// Nobody walks faster on a treadmill.

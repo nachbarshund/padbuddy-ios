@@ -33,11 +33,11 @@ struct SettingsView: View {
                 }
                 Section {
                     Toggle("Trainings speichern", isOn: $health.isOn)
-                    Toggle("Fehlende Schritte ergänzen", isOn: $health.addsSteps).disabled(!health.isOn)
+                    Toggle("Schritte speichern", isOn: $health.addsSteps).disabled(!health.isOn)
                 } header: {
                     Text("Apple Health")
                 } footer: {
-                    Text("Trainings auf dem Laufband kommen mit Dauer, Strecke und Kalorien in Apple Health, Demo-Trainings nie. Hat zur selben Zeit schon Deine Uhr oder eine andere App ein Training aufgezeichnet, speichert PadBuddy keines. Von den Schritten ergänzt PadBuddy nur die, die iPhone und Uhr nicht gezählt haben.")
+                    Text("Trainings auf dem Laufband kommen mit Dauer, Strecke und Kalorien in Apple Health, Demo-Trainings nie. Hat zur selben Zeit schon Deine Uhr oder eine andere App ein Training aufgezeichnet, speichert PadBuddy keines. Bei den Schritten berücksichtigt PadBuddy, was iPhone und Uhr schon gezählt haben, damit nichts doppelt zählt.")
                 }
                 Section {
                     Toggle("Puls auf der Watch messen", isOn: $store.measuresPulse)

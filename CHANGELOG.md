@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.16.1 · 28.12.2026
+### Alle Schritte in Apple Health
+Hat die Uhr beim Gehen nur wenige Schritte erkannt, hat PadBuddy bisher nicht alle fehlenden ergänzt. Jetzt soll Apple Health Dein ganzes Training zeigen, ohne etwas doppelt zu zählen. Fehlt trotzdem etwas, steht in der Einheit, wie viel, warum und was Du tun kannst.
+
 ## 0.16.0 · 28.12.2026
 ### Deine Schritte heute
 Beim Gehen steht jetzt klein dabei, wie viele Schritte es heute insgesamt ungefähr sind: die aus Apple Health und die neuen vom Laufband. Haben Uhr oder iPhone schon mitgezählt, zählt PadBuddy nichts doppelt. Die Summe findest Du auch in der Übersicht unter der Woche.

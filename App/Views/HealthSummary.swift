@@ -37,7 +37,7 @@ struct HealthSummary: View {
             Image(systemName: "heart.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.accent).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("In Apple Health gespeichert").font(.system(size: 18, weight: .bold))
-                if let warning { Text(warning).font(.system(size: 15)).foregroundStyle(Theme.end) }
+                if let warning { Text(warning).font(.system(size: 15)).foregroundStyle(isHint ? Theme.label : Theme.end) }
             }
             Spacer(minLength: 0)
             Image(systemName: "info.circle").font(.system(size: 20)).foregroundStyle(Theme.label).accessibilityHidden(true)
@@ -55,9 +55,11 @@ struct HealthSummary: View {
         guard health.addsSteps else { return nil }
         guard let report = health.steps[record.id] else { return health.stepsProblem == nil ? nil : "Die Schritte fehlen noch." }
         if report.isRemoved { return nil }
-        if report.left > 0 { return "Ein Teil der Schritte fehlt." }
-        return report.isOff ? "Die Schritte weichen ab." : nil
+        return StepsCard.difference(report)
     }
+
+    /// Too few steps are no failure: the walk is saved, and behind the line stands what to do.
+    private var isHint: Bool { !health.isIncomplete && health.steps[record.id]?.isShort == true }
 }
 
 private struct HealthDetails: View {

@@ -651,11 +651,29 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(HealthSteps(plan: plan, missing: -20, others: []).samples, [])
         XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 300)]).samples, [])
         let fine = HealthSteps.Report(calculated: 500, counted: 167, added: 333, total: 500)
-        XCTAssertEqual(fine.left, 0)
-        XCTAssertFalse(fine.isOff)
-        XCTAssertFalse(HealthSteps.Report(calculated: 500, counted: 620, added: 0, total: 620).isOff, "The watch counted more")
-        XCTAssertTrue(HealthSteps.Report(calculated: 500, counted: 167, added: 333, total: 167).isOff, "Health ignores the added ones")
-        XCTAssertEqual(HealthSteps.Report(calculated: 500, counted: 100, added: 60, total: 160).left, 340)
+        XCTAssertFalse(fine.isShort || fine.isOver)
+        XCTAssertEqual(fine.gained, 333)
+        let more = HealthSteps.Report(calculated: 500, counted: 620, added: 0, total: 620)
+        XCTAssertFalse(more.isShort || more.isOver, "The watch counted more")
+        let ignored = HealthSteps.Report(calculated: 500, counted: 167, added: 333, total: 167)
+        XCTAssertTrue(ignored.isShort, "Health ignores the added ones")
+        XCTAssertEqual(ignored.short, 333)
+        XCTAssertEqual(ignored.gained, 0)
+        let twice = HealthSteps.Report(calculated: 500, counted: 167, added: 500, total: 667)
+        XCTAssertTrue(twice.isOver)
+        XCTAssertTrue(fine.isBetter(than: ignored))
+        XCTAssertTrue(ignored.isBetter(than: twice), "Too few are better than too many")
+        XCTAssertFalse(twice.isBetter(than: ignored))
+        // Saved by 0.16.0 and older.
+        let old = try JSONDecoder().decode(HealthSteps.Report.self, from: Data(#"{"calculated":4086,"counted":345,"added":2137,"total":2151,"isRemoved":false}"#.utf8))
+        XCTAssertNil(old.isSettled)
+        XCTAssertEqual(old.short, 1935)
+
+        // The watch counts a little all the time: no room in the gaps, so all steps are written. Never if the others have enough.
+        let busy = [time(0, 300)]
+        XCTAssertEqual(HealthSteps.gaps(plan: plan, calculated: 500, counted: 40, others: busy).added, 0)
+        XCTAssertEqual(HealthSteps.whole(plan: plan, calculated: 500, counted: 40).added, 500)
+        XCTAssertEqual(HealthSteps.whole(plan: plan, calculated: 500, counted: 500).added, 0)
 
         // Only 20 seconds are free, nobody makes 300 steps in them.
         XCTAssertEqual(HealthSteps(plan: plan, missing: 300, others: [time(0, 280)]).added, 60)

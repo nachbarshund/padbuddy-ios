@@ -3,7 +3,7 @@ import Observation
 import UIKit
 
 /// Writes real walks to Apple Health as indoor walking workouts. Demo walks never get here, see `HealthPlan`.
-/// Of the steps only those are added that iPhone and watch missed, see `HealthSteps`.
+/// Steps are written so that Health shows the walk once and in full, whatever iPhone and watch have counted, see `HealthSteps`.
 @MainActor
 @Observable
 final class HealthExport {
@@ -174,7 +174,7 @@ final class HealthExport {
 
     /// The user asks for it, so an earlier removal no longer counts.
     func compareSteps(_ record: WalkRecord) async {
-        await exclusively { await self.addSteps(record) }
+        await exclusively { await self.addSteps(record, again: true) }
     }
 
     func removeSteps(_ record: WalkRecord) async {
@@ -191,7 +191,8 @@ final class HealthExport {
         }
     }
 
-    private func addSteps(_ record: WalkRecord) async {
+    /// With `again` both ways are tried anew, because the order of the sources in Health may have changed.
+    private func addSteps(_ record: WalkRecord, again: Bool = false) async {
         guard let plan = HealthPlan(record), HKHealthStore.isHealthDataAvailable(),
               UIApplication.shared.isProtectedDataAvailable, UIApplication.shared.applicationState != .background else { return }
         do {
@@ -204,25 +205,40 @@ final class HealthExport {
             let counted = try await countSteps(plan, onlyOthers: true)
             let others = try await HKSampleQueryDescriptor(predicates: [.quantitySample(type: Self.stepCount, predicate: Self.others(in: plan))], sortDescriptors: [])
                 .result(for: store).map { DateInterval(start: $0.startDate, end: $0.endDate) }
-            let new = HealthSteps(plan: plan, missing: calculated - counted, others: others)
-            var report = HealthSteps.Report(calculated: calculated, counted: counted, added: new.added, total: 0)
             let old = steps[record.id]
-            if old == nil || old?.isRemoved == true || old?.counted != counted || old?.added != new.added {
+            let isKnown = old.map { !$0.isRemoved && $0.calculated == calculated && $0.counted == counted && ($0.isSettled == true || !$0.isShort) } ?? false
+            if let old, isKnown, !again {
+                var report = old
+                report.total = try await countSteps(plan)
+                if report != old { steps[record.id] = report }
+            } else {
                 // Without a report nobody would know about steps that were written before a failure.
-                try await delete(record.id, types: [Self.stepCount])
                 steps[record.id] = nil
-                let samples = new.samples.map {
-                    HKQuantitySample(type: Self.stepCount, quantity: HKQuantity(unit: .count(), doubleValue: Double($0.steps)), start: $0.start, end: $0.end,
-                                     metadata: [Self.walkKey: record.id.uuidString])
+                func write(_ new: HealthSteps) async throws -> HealthSteps.Report {
+                    try await replaceSteps(of: record.id, with: new)
+                    return HealthSteps.Report(calculated: calculated, counted: counted, added: new.added, total: try await countSteps(plan), isSettled: true)
                 }
-                if !samples.isEmpty { try await store.save(samples) }
+                let gaps = HealthSteps.gaps(plan: plan, calculated: calculated, counted: counted, others: others)
+                var report = try await write(gaps)
+                if report.isShort || report.isOver {
+                    let whole = try await write(.whole(plan: plan, calculated: calculated, counted: counted))
+                    report = whole.isBetter(than: report) ? whole : try await write(gaps)
+                }
+                steps[record.id] = report
             }
-            report.total = try await countSteps(plan)
-            if steps[record.id] != report { steps[record.id] = report }
             stepsProblem = nil
         } catch {
             stepsProblem = error.localizedDescription
         }
+    }
+
+    private func replaceSteps(of id: UUID, with new: HealthSteps) async throws {
+        try await delete(id, types: [Self.stepCount])
+        let samples = new.samples.map {
+            HKQuantitySample(type: Self.stepCount, quantity: HKQuantity(unit: .count(), doubleValue: Double($0.steps)), start: $0.start, end: $0.end,
+                             metadata: [Self.walkKey: id.uuidString])
+        }
+        if !samples.isEmpty { try await store.save(samples) }
     }
 
     /// Health does not tell if reading is allowed, it just finds nothing. An iPhone always counts some steps within a week,
