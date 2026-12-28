@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The walk that runs on the iPhone. The stop button is on both pages, speed and end are one swipe or tap away.
+/// The walk that runs on the iPhone. The first page only shows values. Speed, pause and stop are one swipe to the left or one tap away.
 struct WatchWalkView: View {
     var phone: PhoneLink
     var snapshot: WalkSnapshot
@@ -15,8 +15,19 @@ struct WatchWalkView: View {
             control.tag(Page.control)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
+        .overlay(alignment: .bottom) { pageDots.padding(.bottom, 5 * WatchScreen<EmptyView, EmptyView>.scale) }
         .ignoresSafeArea()
         .startConfirmation(isPresented: $asksToStart, phone: phone)
+    }
+
+    /// Shows that there is a second page. The dots of the system would lie on top of the buttons.
+    private var pageDots: some View {
+        HStack(spacing: 4) {
+            ForEach([Page.live, .control], id: \.self) { dot in
+                Circle().fill(dot == page ? Color.white : Theme.label.opacity(0.5)).frame(width: 4, height: 4)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func clock(_ scale: CGFloat) -> some View {
@@ -54,30 +65,27 @@ struct WatchWalkView: View {
 
     private var live: some View {
         WatchScreen(leading: clock) { scale in
-            VStack(spacing: 4 * scale) {
-                VStack(spacing: 4 * scale) {
-                    BeltRing(progress: Lap.progress(snapshot.steps), steps: snapshot.steps, isMoving: snapshot.state == .walking && phone.isLive,
-                             lineWidth: 9 * scale, numberSize: 34 * scale)
-                        .frame(maxHeight: 94 * scale)
-                    if notice != nil {
-                        noticeText(scale)
-                    } else {
-                        HStack {
-                            Metric(icon: .speed, value: Format.speed(phone.speed), unit: "km/h", size: 17 * scale)
-                            Spacer(minLength: 2)
-                            Metric(icon: .distance, value: Format.kilometers(snapshot.kilometers), unit: "km", size: 17 * scale)
-                            Spacer(minLength: 2)
-                            Metric(icon: .calories, value: Format.whole(snapshot.calories), unit: "kcal", size: 17 * scale)
-                        }
-                        .padding(.horizontal, 4 * scale)
+            VStack(spacing: 10 * scale) {
+                BeltRing(progress: Lap.progress(snapshot.steps), steps: snapshot.steps, isMoving: snapshot.state == .walking && phone.isLive,
+                         lineWidth: 9 * scale, numberSize: 40 * scale)
+                    .frame(maxHeight: 124 * scale)
+                if notice != nil {
+                    noticeText(scale)
+                } else {
+                    HStack {
+                        Metric(icon: .speed, value: Format.speed(phone.speed), unit: "km/h", size: 17 * scale)
+                        Spacer(minLength: 2)
+                        Metric(icon: .distance, value: Format.kilometers(snapshot.kilometers), unit: "km", size: 17 * scale)
+                        Spacer(minLength: 2)
+                        Metric(icon: .calories, value: Format.whole(snapshot.calories), unit: "kcal", size: 17 * scale)
                     }
+                    .padding(.horizontal, 4 * scale)
                 }
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture { withAnimation { page = .control } }
-                .accessibilityAction(named: "Zur Steuerung") { page = .control }
-                mainButton(height: 42 * scale, fontSize: 16 * scale)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation { page = .control } }
+            .accessibilityAction(named: "Zur Steuerung") { page = .control }
         }
     }
 
@@ -94,9 +102,8 @@ struct WatchWalkView: View {
                 noticeText(scale)
                 Spacer(minLength: 0)
                 HStack(spacing: 7 * scale) {
-                    Button("Beenden") { phone.end() }
-                        .buttonStyle(WatchButtonStyle(foreground: Theme.end, background: Theme.surface, height: 60 * scale, fontSize: 15 * scale))
-                    mainButton(height: 60 * scale, fontSize: 15 * scale)
+                    pauseButton(scale)
+                    stopButton(scale)
                 }
             }
         }
@@ -104,17 +111,36 @@ struct WatchWalkView: View {
 
     private var canChangeSpeed: Bool { snapshot.state == .walking && phone.isLive }
 
-    /// Stop always works while the belt might run, also without an answer from the iPhone.
+    /// Stops the belt and keeps the walk open, afterwards it goes on from here.
     @ViewBuilder
-    private func mainButton(height: CGFloat, fontSize: CGFloat) -> some View {
+    private func pauseButton(_ scale: CGFloat) -> some View {
         if snapshot.state == .paused || snapshot.state == .ready {
-            Button { asksToStart = true } label: { Text(phone.waitingFor == .start ? "Startet …" : "Weiter") }
-                .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.accent, height: height, fontSize: fontSize))
-                .disabled(!canGoOn)
-                .opacity(canGoOn ? 1 : 0.4)
+            Button { asksToStart = true } label: {
+                actionLabel(phone.waitingFor == .start ? "Startet …" : "Weiter", symbol: "play.fill", scale: scale)
+            }
+            .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.accent, height: 60 * scale, fontSize: 15 * scale))
+            .disabled(!canGoOn)
+            .opacity(canGoOn ? 1 : 0.4)
         } else {
-            Button { phone.stop() } label: { Text(phone.waitingFor == .stop ? "Stoppt …" : "Stopp") }
-                .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.end, height: height, fontSize: fontSize))
+            Button { phone.pauseWalk() } label: {
+                actionLabel(phone.waitingFor == .stop ? "Pausiert …" : "Pause", symbol: "pause.fill", scale: scale)
+            }
+            .buttonStyle(WatchButtonStyle(foreground: .white, background: Theme.surface, height: 60 * scale, fontSize: 15 * scale))
+        }
+    }
+
+    /// Stops the belt and saves the walk. Never disabled, also without an answer from the iPhone.
+    private func stopButton(_ scale: CGFloat) -> some View {
+        // Without the belt the iPhone can only close the walk, "Stopp" would promise too much.
+        let title = phone.waitingFor == .end || snapshot.state == .ending ? "Stoppt …" : snapshot.hasBelt ? "Stopp" : "Beenden"
+        return Button { phone.end() } label: { actionLabel(title, symbol: snapshot.hasBelt ? "stop.fill" : "xmark", scale: scale) }
+            .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.end, height: 60 * scale, fontSize: 15 * scale))
+    }
+
+    private func actionLabel(_ title: String, symbol: String, scale: CGFloat) -> some View {
+        VStack(spacing: 3 * scale) {
+            Image(systemName: symbol).font(.system(size: 18 * scale, weight: .bold)).accessibilityHidden(true)
+            Text(title).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 

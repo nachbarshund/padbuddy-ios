@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.14.0 · 28.12.2026
+### Pause und Stopp nach dem Wischen
+Auf der Watch zeigt das Training zuerst nur noch Deine Werte, der Ring ist dafür größer. Wische nach links oder tippe auf den Bildschirm, dann kommen Tempo, „Pause“ und „Stopp“. „Pause“ hält das Band an und lässt das Training offen, „Stopp“ hält das Band an und speichert das Training.
+
 ## 0.13.0 · 28.12.2026
 ### Zeit und Schritte auf der Watch
 Die PadBuddy-Karte auf Deiner Watch zeigt während des Trainings jetzt Zeit und Schritte groß untereinander. Ein Tipp darauf öffnet PadBuddy auf der Watch. Bei gesenktem Handgelenk kann die Schrittzahl kurz nachhinken, dann steht „zuletzt“ daneben. Dafür brauchst Du mindestens iOS 18 und watchOS 11.1.

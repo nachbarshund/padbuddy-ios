@@ -68,7 +68,9 @@ final class PhoneLink: NSObject {
 
     /// Only after a confirmation.
     func start() { send(.start) }
-    func stop() { send(.stop) }
+    /// Stops the belt, the walk stays open.
+    func pauseWalk() { send(.stop) }
+    /// Stops the belt and saves the walk.
     func end() { send(.end) }
 
     private func send(_ kind: WatchCommand.Kind) {
@@ -92,7 +94,7 @@ final class PhoneLink: NSObject {
             guard let self, !Task.isCancelled else { return }
             self.waitingFor = nil
             self.problem = kind == .start ? "Das iPhone hat nicht geantwortet. Ist das Band trotzdem angelaufen, nimm die Fernbedienung."
-                : "Stopp kam nicht an. Nimm die Fernbedienung."
+                : "\(kind == .stop ? "Pause" : "Stopp") kam nicht an. Nimm die Fernbedienung."
             WKInterfaceDevice.current().play(.failure)
         }
     }
