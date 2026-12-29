@@ -46,6 +46,9 @@ struct DaySteps: Equatable {
 
     static func text(_ steps: Double) -> String { "Heute insgesamt ca. \(Format.whole(steps))" }
 
-    /// For the demo, which must not look like the real day.
-    static func exampleText(_ steps: Double) -> String { "Beispiel: heute insgesamt ca. \(Format.whole(4200 + steps))" }
+    /// Inside the ring of a walk.
+    static func ringText(_ steps: Double) -> String { "Heute ca. \(Format.whole(steps)) Schritte" }
+
+    /// Made up for the demo. The screen carries "DEMO".
+    static func example(_ steps: Double) -> Double { 4200 + steps }
 }

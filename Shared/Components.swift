@@ -64,8 +64,11 @@ enum WalkIcon {
 
 /// A belt seen from above, drawn clockwise from the middle of the top.
 struct BeltShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let radius = min(rect.width, rect.height) / 2
+    func path(in space: CGRect) -> Path {
+        // Never higher than wide: in a tall space it becomes a circle in the middle.
+        let height = min(space.width, space.height)
+        let rect = CGRect(x: space.minX, y: space.midY - height / 2, width: space.width, height: height)
+        let radius = height / 2
         var path = Path()
         path.move(to: CGPoint(x: rect.midX, y: rect.minY))
         path.addLine(to: CGPoint(x: rect.maxX - radius, y: rect.minY))
@@ -84,6 +87,9 @@ struct BeltRing: View {
     var isMoving: Bool
     var lineWidth: CGFloat
     var numberSize: CGFloat
+    /// The steps of the whole day, small below the number.
+    var day: String?
+    var daySize: CGFloat = 14
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -98,16 +104,48 @@ struct BeltRing: View {
         .padding(lineWidth / 2)
         .accessibilityHidden(true)
         .overlay {
-            VStack(spacing: numberSize * 0.1) {
-                Text(Format.whole(steps)).numberStyle(numberSize)
-                HStack(spacing: numberSize * 0.1) {
-                    WalkIcon.steps.view(size: numberSize * 0.28)
-                    Text("Schritte").font(.system(size: max(11, numberSize * 0.24))).foregroundStyle(Theme.label)
-                }
+            if let day {
+                GeometryReader { space in numbers(day: day, in: space.size) }
+            } else {
+                VStack(spacing: numberSize * 0.1) { count(numberSize) }
+                    .padding(.horizontal, lineWidth * 2)
+                    .accessibilityElement(children: .combine)
             }
-            .padding(.horizontal, lineWidth * 2)
-            .accessibilityElement(children: .combine)
         }
+    }
+
+    @ViewBuilder
+    private func count(_ size: CGFloat) -> some View {
+        Text(Format.whole(steps)).numberStyle(size)
+        HStack(spacing: size * 0.1) {
+            WalkIcon.steps.view(size: size * 0.28)
+            Text("Schritte").font(.system(size: max(11, size * 0.24))).foregroundStyle(Theme.label)
+        }
+    }
+
+    /// With the day below, everything moves up a little: the ring gets narrower towards the bottom.
+    private func numbers(day: String, in space: CGSize) -> some View {
+        let height = min(space.width, space.height)
+        let size = min(numberSize, height * 0.36)
+        // About the free width where the line of the day stands.
+        let dayWidth = max(0, space.width - height + 1.4 * (height / 2 - lineWidth))
+        return VStack(spacing: 0) {
+            count(size)
+            HStack(spacing: daySize * 0.4) {
+                Image(systemName: "calendar")
+                    .font(.system(size: daySize, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                Text(day).font(.system(size: daySize)).monospacedDigit().foregroundStyle(Theme.label)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: dayWidth)
+            .padding(.top, size * 0.1)
+        }
+        .padding(.horizontal, lineWidth * 2.5)
+        .accessibilityElement(children: .combine)
+        .offset(y: -size * 0.1)
+        .frame(width: space.width, height: space.height)
     }
 }
 

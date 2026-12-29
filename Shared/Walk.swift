@@ -33,13 +33,6 @@ enum Lap {
     static let steps = 1000.0
 
     static func progress(_ steps: Double) -> Double { steps.truncatingRemainder(dividingBy: Self.steps) / Self.steps }
-
-    /// Fits to the rounded step count inside the ring.
-    static func text(_ steps: Double) -> String {
-        let walked = steps.rounded()
-        let next = ((walked / Self.steps).rounded(.down) + 1) * Self.steps
-        return "noch \(Format.whole(next - walked)) bis \(Format.whole(next)) Schritte"
-    }
 }
 
 /// A part of a real walk with real times: one speed, at most about a minute. Between two parts the belt stood.

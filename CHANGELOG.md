@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.22.0 · 29.12.2026
+### Mehr Ruhe im Schrittkreis
+Im Training auf dem iPhone stehen Deine Schritte von heute jetzt mit Symbol im Kreis, direkt unter den Schritten der Einheit. Die Zeile „noch … bis … Schritte“ ist weg.
+
 ## 0.21.1 · 29.12.2026
 ### „Was ist neu“ auf einen Blick
 „Was ist neu“ zeigt jetzt nur noch die drei neuesten Versionen, ältere holst Du mit „Mehr laden“. Bei jedem Eintrag steht zuerst das Datum, dahinter klein die Version. Das gilt in den Einstellungen und nach einem Update.

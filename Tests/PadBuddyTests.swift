@@ -42,9 +42,6 @@ final class PadBuddyTests: XCTestCase {
     func testOneLapIsAThousandSteps() {
         XCTAssertEqual(Lap.progress(0), 0)
         XCTAssertEqual(Lap.progress(4250), 0.25, accuracy: 0.001)
-        XCTAssertEqual(Lap.text(0), "noch 1.000 bis 1.000 Schritte")
-        XCTAssertEqual(Lap.text(4166.7), "noch 833 bis 5.000 Schritte")
-        XCTAssertEqual(Lap.text(999.6), "noch 1.000 bis 2.000 Schritte")
     }
 
     /// Three seconds of countdown, slowly up and down, and the clock starts at zero again: like the real belt.
@@ -736,6 +733,7 @@ final class PadBuddyTests: XCTestCase {
         let part = try XCTUnwrap(DaySteps.Part(walk + minutes(36_600, 1), since: midnight))
         XCTAssertEqual(part.times, [DateInterval(start: start, end: after(36_300)), DateInterval(start: after(36_600), end: after(36_660))])
         XCTAssertEqual(DaySteps.text(4166.7), "Heute insgesamt ca. 4.167")
+        XCTAssertEqual(DaySteps.ringText(4166.7), "Heute ca. 4.167 Schritte")
     }
 
     func testFormat() {
