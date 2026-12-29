@@ -12,15 +12,17 @@ concurrency:
   cancel-in-progress: true
 jobs:
   pictures:
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         # Apple asks for the medium display, the large one is shown on bigger iPhones.
         include:
-          - { name: large, phone: iPhone 17 Pro Max }
-          - { name: medium, phone: iPhone 17 Pro }
+          - { name: large-intel, phone: iPhone 17 Pro Max, mac: macos-26-intel }
+          - { name: medium-intel, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { name: large, phone: iPhone 17 Pro Max, mac: macos-26 }
+          - { name: medium, phone: iPhone 17 Pro, mac: macos-26 }
     steps:
       - uses: actions/checkout@v7
       - run: gem install xcodeproj --no-document
