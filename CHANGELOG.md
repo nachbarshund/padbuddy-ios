@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.25.0 · 29.12.2026
+### Trainieren mit jedem Laufband
+Passt Dein Laufband nicht, tippe auf „Ohne Verbindung trainieren“ und stell das Tempo selbst ein. Gespeichert wird wie gewohnt, auch in Apple Health. Neu sind auch die Frage nach Größe und Gewicht beim ersten Öffnen, das Löschen einer Einheit und Hilfe, Kontakt und Datenschutz in den Einstellungen.
+
 ## 0.24.0 · 29.12.2026
 ### Laufband fährt herunter
 Nach „Abschließen“ verschwinden auf dem iPhone die beiden Knöpfe, und Du siehst „Laufband fährt herunter …“, bis das Band steht. Wird das Band nicht langsamer, erscheint „Nochmal stoppen“.
