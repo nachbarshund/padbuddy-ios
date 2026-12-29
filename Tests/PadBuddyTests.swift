@@ -733,7 +733,7 @@ final class PadBuddyTests: XCTestCase {
         let part = try XCTUnwrap(DaySteps.Part(walk + minutes(36_600, 1), since: midnight))
         XCTAssertEqual(part.times, [DateInterval(start: start, end: after(36_300)), DateInterval(start: after(36_600), end: after(36_660))])
         XCTAssertEqual(DaySteps.text(4166.7), "Heute insgesamt ca. 4.167")
-        XCTAssertEqual(DaySteps.ringText(4166.7), "Heute ca. 4.167 Schritte")
+        XCTAssertEqual(DaySteps.ringText(4166.7), "ca. 4.167 Schritte")
     }
 
     func testStepsNoteForTheWidget() throws {

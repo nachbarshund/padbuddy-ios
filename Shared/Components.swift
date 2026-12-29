@@ -140,6 +140,7 @@ struct BeltRing: View {
                     .accessibilityHidden(true)
                 Text(day).font(.system(size: daySize)).monospacedDigit().foregroundStyle(Theme.label)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                    .accessibilityLabel("Heute \(day)")
             }
             .frame(maxWidth: dayWidth)
             .padding(.top, size * 0.1)

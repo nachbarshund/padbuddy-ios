@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.23.1 · 29.12.2026
+### Kürzer im Schrittkreis
+Bei Deinen Schritten von heute steht im Kreis jetzt nur noch das Kalendersymbol mit der Zahl, ohne „Heute“.
+
 ## 0.23.0 · 29.12.2026
 ### Schritte-Widget für Standby
 Steht Dein iPhone quer am Ladegerät, zeigt ein neues Widget Deine Schritte von heute und von wann die Zahl ist. Im Training zählt es etwa alle fünf Minuten weiter. Ist das iPhone länger gesperrt, bleibt sonst die letzte Zahl stehen, bis Du es entsperrst.

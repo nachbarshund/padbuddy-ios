@@ -53,7 +53,8 @@ struct DaySteps: Codable, Equatable {
     static func text(_ steps: Double) -> String { "Heute insgesamt ca. \(Format.whole(steps))" }
 
     /// Inside the ring of a walk.
-    static func ringText(_ steps: Double) -> String { "Heute ca. \(Format.whole(steps)) Schritte" }
+    /// The calendar beside it stands for today.
+    static func ringText(_ steps: Double) -> String { "ca. \(Format.whole(steps)) Schritte" }
 
     /// Made up for the demo. The screen carries "DEMO".
     static func example(_ steps: Double) -> Double { 4200 + steps }
