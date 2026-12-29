@@ -20,6 +20,6 @@ if "open" in sys.argv:
     now = time.time(); begin = now - 26 * 60
     values["manualWalk"] = {"belt": {"speed": 3.2, "begin": ref(begin), "clock": ref(now)},
                             "walk": {"body": BODY, "segments": segments(begin, 26, 3.2), "seconds": 26 * 60, "isCounting": True, "beltSeconds": 26 * 60, "lastData": ref(now)}}
-args = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-lastVersion", "99.0.0", "-addsStepsToHealth", "NO", "-showsDemo", "NO"]
+args = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-lastVersion", "99.0.0"]
 for key, value in values.items(): args += ["-" + key, "<" + json.dumps(value).encode().hex() + ">"]
 print("\n".join(args) if "lines" in sys.argv else json.dumps(args))

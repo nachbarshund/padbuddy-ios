@@ -34,12 +34,12 @@ final class PhonePictures: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         sleep(4)
         app.buttons["Abschließen"].tap()
-        sleep(12)
+        sleep(20)
         shot("x-health")
         // The sheet of Health belongs to another process, asking for its buttons takes too long. So: "all on", then "allow".
         let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 78, dy: 446)).tap()
-        sleep(3)
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.505)).tap()
+        sleep(6)
         shot("x-health-on")
         screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1)).withOffset(CGVector(dx: 0, dy: -127)).tap()
         sleep(8)

@@ -42,6 +42,9 @@ fi
 # Without tests, in case they do not get going: the overview and the running walk.
 if [ "$KIND" = phone ]; then
   xcrun simctl install "$PHONE" build/PhonePictures/Build/Products/Debug-iphonesimulator/PadBuddy.app
+  # Like the switches in the settings. A launch argument is always text, the app wants a real yes or no.
+  PREFS="$(xcrun simctl get_app_container "$PHONE" com.zotter.padbuddy data)/Library/Preferences"; mkdir -p "$PREFS"
+  python3 -c 'import plistlib,sys; plistlib.dump({"showsDemo": False, "addsStepsToHealth": False}, open(sys.argv[1], "wb"))' "$PREFS/com.zotter.padbuddy.plist"
   for STATE in "" open; do
     ARGS=(); while IFS= read -r line; do ARGS+=("$line"); done < <(python3 Tools/pictures/seed.py $STATE lines)
     xcrun simctl launch --terminate-running-process "$PHONE" com.zotter.padbuddy "${ARGS[@]}"

@@ -20,7 +20,7 @@ jobs:
         # The Intel Macs are slow but free, the others are often short.
         include:
           - { name: medium-intel, kind: phone, phone: iPhone 17 Pro, mac: macos-26-intel }
-          - { name: watch-intel, kind: watch, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { name: large-intel, kind: phone, phone: iPhone 17 Pro Max, mac: macos-26-intel }
     steps:
       - uses: actions/checkout@v7
       - run: gem install xcodeproj --no-document
