@@ -109,13 +109,13 @@ struct TodayView: View {
             }
             Spacer(minLength: 0)
             Button { sheet = .settings } label: {
-                Image(systemName: "person")
+                Image(systemName: "gearshape")
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
                     .background(Theme.surface, in: Circle())
             }
-            .accessibilityLabel("Körperdaten und Einstellungen")
+            .accessibilityLabel("Einstellungen")
         }
     }
 
