@@ -41,16 +41,20 @@ fi
 
 # Without tests, in case they do not get going: the overview and the running walk.
 if [ "$KIND" = phone ]; then
+  fresh() { # The app without anything from before, a walk left open would cover the overview.
+  xcrun simctl uninstall "$PHONE" com.zotter.padbuddy 2>/dev/null
   xcrun simctl install "$PHONE" build/PhonePictures/Build/Products/Debug-iphonesimulator/PadBuddy.app
   # Like the switches in the settings. A launch argument is always text, the app wants a real yes or no.
   PREFS="$(xcrun simctl get_app_container "$PHONE" com.zotter.padbuddy data)/Library/Preferences"; mkdir -p "$PREFS"
   python3 -c 'import plistlib,sys; plistlib.dump({"showsDemo": False, "addsStepsToHealth": False}, open(sys.argv[1], "wb"))' "$PREFS/com.zotter.padbuddy.plist"
+  }
+  fresh
   for STATE in "" open; do
     ARGS=(); while IFS= read -r line; do ARGS+=("$line"); done < <(python3 Tools/pictures/seed.py $STATE lines)
     xcrun simctl launch --terminate-running-process "$PHONE" com.zotter.padbuddy "${ARGS[@]}"
     sleep 30; xcrun simctl io "$PHONE" screenshot "$OUT/direct-${STATE:-start}.png"
   done
-  xcrun simctl terminate "$PHONE" com.zotter.padbuddy
+  fresh
 fi
 # Right after the start a simulator is too busy for tests.
 sleep 90
@@ -58,6 +62,7 @@ step test
 DEVICE=$PHONE; [ "$KIND" = watch ] && DEVICE=$WATCH
 for TRY in 1 2 3 4; do
   rm -rf "$OUT/test.xcresult"
+  [ "$KIND" = phone ] && [ $TRY -gt 1 ] && fresh
   python3 Tools/pictures/seed.py > "$OUT/seeds/closed.json"; python3 Tools/pictures/seed.py open > "$OUT/seeds/open.json"
   TEST_RUNNER_SEEDS="$OUT/seeds" xcodebuild test-without-building -project PadBuddy.xcodeproj -scheme $SCHEME -destination "id=$DEVICE" -destination-timeout 180 -derivedDataPath "build/$SCHEME" -resultBundlePath "$OUT/test.xcresult" > "$OUT/test-$TRY.log" 2>&1
   grep -qE "Unable to find a device|failed to initialize|Timed out|Failed to launch|failed to launch" "$OUT/test-$TRY.log" || break
