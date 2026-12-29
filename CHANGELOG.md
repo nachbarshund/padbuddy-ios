@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.24.0 · 29.12.2026
+### Laufband fährt herunter
+Nach „Abschließen“ verschwinden auf dem iPhone die beiden Knöpfe, und Du siehst „Laufband fährt herunter …“, bis das Band steht. Wird das Band nicht langsamer, erscheint „Nochmal stoppen“.
+
 ## 0.23.1 · 29.12.2026
 ### Kürzer im Schrittkreis
 Bei Deinen Schritten von heute steht im Kreis jetzt nur noch das Kalendersymbol mit der Zahl, ohne „Heute“.

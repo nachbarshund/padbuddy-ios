@@ -9,11 +9,14 @@ final class BeltSession {
     private(set) var walk: BeltWalk
     /// The belt slows down and the walk is over as soon as it stands.
     private(set) var isEnding = false
+    /// The belt got the last stop and really becomes slower, so there is nothing left to tap.
+    private(set) var isSlowingDown = false
     /// Shown until the belt reports its new speed.
     private var wantedSpeed: Double?
     /// The belt has reported something or fell silent.
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored private var sending: Task<Void, Never>?
+    @ObservationIgnored private var watching: Task<Void, Never>?
     @ObservationIgnored private let live: LiveWalk
 
     init(belt: any WalkBelt, body: BodyData) {
@@ -57,6 +60,7 @@ final class BeltSession {
     func start() {
         // The end waits for a belt that stands, a new start calls it off.
         isEnding = false
+        stopWatching()
         belt.startBelt()
         // Already now, because it cannot begin once the app is swiped away.
         updateActivity()
@@ -73,11 +77,34 @@ final class BeltSession {
         guard belt.isReady, belt.isMoving else { return true }
         isEnding = true
         halt()
+        watchSlowDown()
         return false
+    }
+
+    /// Has its own clock, because a belt that falls silent must not keep the stop button away.
+    private func watchSlowDown() {
+        stopWatching()
+        let begin = SlowDown(speed: belt.speed, now: .now)
+        isSlowingDown = true
+        watching = Task { [weak self] in
+            var slowDown = begin
+            while true {
+                try? await Task.sleep(for: .milliseconds(500))
+                guard !Task.isCancelled, let self else { return }
+                let isWorking = slowDown.isWorking(speed: belt.speed, now: .now) && belt.message == nil
+                if isSlowingDown != isWorking { isSlowingDown = isWorking }
+            }
+        }
+    }
+
+    private func stopWatching() {
+        watching?.cancel()
+        isSlowingDown = false
     }
 
     func close() {
         sending?.cancel()
+        stopWatching()
         belt.onData = nil
         belt.onSilence = nil
         StopBeltIntent.stop = nil

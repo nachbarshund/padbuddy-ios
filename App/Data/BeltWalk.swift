@@ -1,5 +1,29 @@
 import Foundation
 
+/// Watches a belt that got a stop at the end of a walk. As long as it really gets slower, nobody needs a button.
+/// As soon as it does not, the stop has to come back on the screen.
+struct SlowDown: Equatable {
+    /// The stop is sent again after 2 and 4 seconds, this leaves the first repetition time to work.
+    static let patience = 5.0
+
+    private var lowest: Double
+    private var lastProgress: Date
+
+    init(speed: Double, now: Date) {
+        lowest = speed
+        lastProgress = now
+    }
+
+    /// Returns false if the belt has not become slower for too long.
+    mutating func isWorking(speed: Double, now: Date) -> Bool {
+        if speed < lowest {
+            lowest = speed
+            lastProgress = now
+        }
+        return now.timeIntervalSince(lastProgress) < Self.patience
+    }
+}
+
 /// A real walk, measured by the treadmill. Its own clock decides how long it ran, so nothing is lost
 /// if messages arrive late or the connection was gone for a moment. The belt only knows whole seconds and steps of
 /// 10 meters, so the distance comes from speed and time. Steps and calories are estimates.

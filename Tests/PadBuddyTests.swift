@@ -109,6 +109,35 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(record.steps, walk.steps)
     }
 
+    /// While the belt slows down there is no button, so a stop that does not work has to be noticed soon.
+    func testSlowDownNoticesABeltThatKeepsRunning() {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        var ignored = SlowDown(speed: 3, now: begin)
+        XCTAssertTrue(ignored.isWorking(speed: 3, now: after(4.5)), "The stop may need a second try")
+        XCTAssertFalse(ignored.isWorking(speed: 3, now: after(5)))
+        XCTAssertTrue(ignored.isWorking(speed: 2.5, now: after(6)), "Slows down after all")
+        XCTAssertFalse(ignored.isWorking(speed: 2.5, now: after(11)), "Stuck halfway")
+        XCTAssertFalse(ignored.isWorking(speed: 4, now: after(12)), "Faster is no progress")
+
+        // From the fastest speed, second by second like the real one.
+        let belt = DemoBelt()
+        belt.startBelt()
+        belt.skip(3)
+        belt.setSpeed(6)
+        belt.skip(20)
+        XCTAssertEqual(belt.speed, 6)
+        belt.stopBelt()
+        var slowDown = SlowDown(speed: belt.speed, now: begin)
+        var second = 0.0
+        while belt.isMoving, second < 60 {
+            second += 1
+            belt.skip(1)
+            XCTAssertTrue(slowDown.isWorking(speed: belt.speed, now: after(second)), "\(second)")
+        }
+        XCTAssertEqual(second, 12)
+    }
+
     func testDemoStopDuringTheCountdown() {
         let belt = DemoBelt()
         belt.startBelt()

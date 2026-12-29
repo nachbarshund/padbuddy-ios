@@ -50,9 +50,9 @@ struct BeltWalkView: View {
     /// Nothing while walking, the ring says it all.
     private var status: String? {
         if !belt.isReady { return "Verbinde neu …" }
-        if session.isWalking {
-            return session.isEnding ? "Band hält an …" : nil
-        }
+        // The place of the buttons already says it.
+        if session.isEnding, isMoving { return session.isSlowingDown ? nil : "Band hält an …" }
+        if session.isWalking { return nil }
         if belt.isMoving { return "Band läuft an …" }
         return walk.seconds > 0 ? "Pause" : "Bereit"
     }
@@ -77,9 +77,11 @@ struct BeltWalkView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, isTight ? 8 : 14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
-        .disabled(walk.seconds > 0 && !session.isWalking)
-        .opacity(walk.seconds > 0 && !session.isWalking ? 0.4 : 1)
+        .disabled(isSpeedFixed)
+        .opacity(isSpeedFixed ? 0.4 : 1)
     }
+
+    private var isSpeedFixed: Bool { session.isEnding || (walk.seconds > 0 && !session.isWalking) }
 
     private var speedChips: some View {
         HStack(spacing: 8) {
@@ -103,9 +105,18 @@ struct BeltWalkView: View {
 
     /// While the belt runs both stop it at once: on the left the walk stays open, on the right it is saved.
     /// Before the walk the start is on the right. A second tap there only meets the question, never "Abschließen".
+    /// After "Abschließen" there is nothing left to tap while the belt slows down. If it does not, the stop comes back.
     @ViewBuilder
     private var buttons: some View {
-        if isMoving {
+        if isMoving, session.isEnding {
+            if session.isSlowingDown {
+                slowingDown
+            } else {
+                Button(action: end) { buttonLabel("Nochmal stoppen", symbol: "stop.fill") }
+                    .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
+                    .accessibilityHint("Hält das Band an und speichert das Training")
+            }
+        } else if isMoving {
             Button { session.halt() } label: { buttonLabel("Pausieren", symbol: "pause.fill") }
                 .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
                 .accessibilityHint("Hält das Band an, das Training bleibt offen")
@@ -118,6 +129,20 @@ struct BeltWalkView: View {
                 .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surface))
             startButton("Starten")
         }
+    }
+
+    /// As high as the buttons, so that nothing moves.
+    private var slowingDown: some View {
+        HStack(spacing: 12) {
+            ProgressView().tint(Theme.accent)
+            Text("Laufband fährt herunter …")
+                .font(.system(size: 19, weight: .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, minHeight: 58)
+        .background(Theme.surface, in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Laufband fährt herunter")
     }
 
     private func startButton(_ title: String) -> some View {
