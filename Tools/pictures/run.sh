@@ -39,11 +39,21 @@ if [ "$KIND" = watch ]; then
   sleep 20; xcrun simctl io "$PHONE" screenshot "$OUT/phone.png"
 fi
 
+# Without tests, in case they do not get going: the overview and the running walk.
+if [ "$KIND" = phone ]; then
+  xcrun simctl install "$PHONE" build/PhonePictures/Build/Products/Debug-iphonesimulator/PadBuddy.app
+  for STATE in "" open; do
+    ARGS=(); while IFS= read -r line; do ARGS+=("$line"); done < <(python3 Tools/pictures/seed.py $STATE lines)
+    xcrun simctl launch --terminate-running-process "$PHONE" com.zotter.padbuddy "${ARGS[@]}"
+    sleep 30; xcrun simctl io "$PHONE" screenshot "$OUT/direct-${STATE:-start}.png"
+  done
+  xcrun simctl terminate "$PHONE" com.zotter.padbuddy
+fi
 # Right after the start a simulator is too busy for tests.
 sleep 90
 step test
 DEVICE=$PHONE; [ "$KIND" = watch ] && DEVICE=$WATCH
-for TRY in 1 2 3; do
+for TRY in 1 2 3 4; do
   rm -rf "$OUT/test.xcresult"
   python3 Tools/pictures/seed.py > "$OUT/seeds/closed.json"; python3 Tools/pictures/seed.py open > "$OUT/seeds/open.json"
   TEST_RUNNER_SEEDS="$OUT/seeds" xcodebuild test-without-building -project PadBuddy.xcodeproj -scheme $SCHEME -destination "id=$DEVICE" -destination-timeout 180 -derivedDataPath "build/$SCHEME" -resultBundlePath "$OUT/test.xcresult" > "$OUT/test-$TRY.log" 2>&1

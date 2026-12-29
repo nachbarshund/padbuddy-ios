@@ -13,13 +13,14 @@ concurrency:
 jobs:
   pictures:
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         # The Intel Macs are slow but free, the others are often short.
         include:
-          - { name: large-intel, kind: phone, phone: iPhone 17 Pro Max, mac: macos-26-intel }
+          - { name: medium-intel, kind: phone, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { name: watch-intel, kind: watch, phone: iPhone 17 Pro, mac: macos-26-intel }
     steps:
       - uses: actions/checkout@v7
       - run: gem install xcodeproj --no-document
