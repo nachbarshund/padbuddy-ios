@@ -44,9 +44,11 @@ final class BeltSession {
     /// Empty in the demo, its steps are not real.
     var realSegments: [WalkSegment] { isDemo ? [] : walk.segments }
     /// Nil if it was too short to keep.
-    var record: WalkRecord? {
-        if isDemo { return walk.demoRecord(end: .now) }
-        var record = walk.record
+    var record: WalkRecord? { walk.record == nil ? nil : summary }
+    /// Also of a walk that is too short to keep.
+    var summary: WalkRecord? {
+        if isDemo { return walk.demoSummary(end: .now) }
+        var record = walk.summary
         if isManual { record?.source = .manual }
         return record
     }

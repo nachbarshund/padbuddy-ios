@@ -7,231 +7,231 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		01991C678D8C35933F0BF82D /* WatchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32C9A2CEC6D0441D52A5B606 /* WatchScreen.swift */; };
-		057C46FD84475041847129EA /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77F90E17F5631EC6015C12E9 /* Format.swift */; };
-		069D878C64664AC6EC3DE37F /* BeltProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A261BCA583A56A48B9C13F /* BeltProtocol.swift */; };
-		0726A57D150F37DC7D99B94E /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A0F0487505337B7FAF79B93 /* PhoneLink.swift */; };
-		0AACC62748C90DC8235C6246 /* LJJControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310AAF0A43EE00C0F49CF04D /* LJJControl.swift */; };
-		0E60D5A48EFF626F98DB0F99 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A6EA81D67FE30AB5080E66 /* TodayView.swift */; };
-		10092D9D42233AA3260100DC /* ManualBelt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92C19881A77AFB1E2E2D4E34 /* ManualBelt.swift */; };
-		1196EA69538BDE22445C67F1 /* WatchDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B56A29553090C24D0B96A02 /* WatchDelegate.swift */; };
-		124874BFB4DAD747692F4C04 /* WalkActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA34062BD9DF810DEDC3DB10 /* WalkActivity.swift */; };
-		188FB0DFA24D6069072C91AC /* PadBuddyWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B752B463A92429BEC00BBA6C /* PadBuddyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		1B21E84904C98F6F77F70000 /* HealthCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A8A9D416798FEDA3F724F5 /* HealthCard.swift */; };
-		1BFB21FC96D3B9FB4C6808A3 /* WalkMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EAAD2FBC696DC49BEED6F92 /* WalkMath.swift */; };
-		1E38A7EE65694686C69A50F4 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77F90E17F5631EC6015C12E9 /* Format.swift */; };
-		222A8620E1511C328C4D981F /* BeltReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BEBA10542C69EE432E644F /* BeltReport.swift */; };
-		25F2817CB04A8D9EE54A24E9 /* BeltWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = D32FE715F814AFB80B6A9D5D /* BeltWalk.swift */; };
-		264AB28D7DD95891B31761AE /* StepsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05386AB5386B5B3E6FD6A5DD /* StepsCard.swift */; };
-		274F49DA775B02667D128E32 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC8C2CA0D3BA55CD281A63D /* DetailView.swift */; };
-		287F63F5395124BEF2AEF34C /* WatchDoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74111B2BACE981279A4AD38D /* WatchDoneView.swift */; };
-		28A081A1E5E4D469EDB8B6BA /* HealthExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F33C457CC00C0704454D556 /* HealthExport.swift */; };
-		292E48EAF1EA65DA3185D5C3 /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F019E592EC7EB84D9CC0F55 /* Walk.swift */; };
-		293094E79720A8AE149279F0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1EEF424C36086F23DDF29DD3 /* PrivacyInfo.xcprivacy */; };
-		2AC08E54E722407E29C26775 /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F019E592EC7EB84D9CC0F55 /* Walk.swift */; };
-		315D1AD029C73106224898FA /* WatchWalkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC464353F8FA7FB07D18FEDE /* WatchWalkView.swift */; };
-		32301BC80D9575D8709EC867 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14115D43D9801908EB917D52 /* Support.swift */; };
-		328316DE47C2902BC01385C2 /* DayStepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32239486A5BD543DEAA4F275 /* DayStepsWidget.swift */; };
-		334601D0C841C9A9EB3FCE03 /* BeltControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = E63FB1AC7DACF8236BBE5E6A /* BeltControl.swift */; };
-		36FAE3020DCB7F97D73FD42F /* WalkCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B5F3863112A88818B10E48 /* WalkCenter.swift */; };
-		3C19FA3D9EE641AB644C8A80 /* WalkBelt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F65C4C026228DF5B0A4263 /* WalkBelt.swift */; };
-		3D60105F68F6C2706F13D015 /* WalkSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A712C515E5B0F7E498DF712E /* WalkSnapshot.swift */; };
-		3EC7385B9B413EE311891FF8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1EEF424C36086F23DDF29DD3 /* PrivacyInfo.xcprivacy */; };
-		41DE8A50AF3DD42EC4C2FF08 /* PadBuddyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F65C6895B448207D2A37A23D /* PadBuddyApp.swift */; };
-		45329D4167A015C0B78DDF03 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6CB372BDB233CEC0656122 /* Theme.swift */; };
-		4A540F60DD068EC6CD8B8A92 /* PadBuddyWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90965A9FBB5AEE5176118513 /* PadBuddyWatchApp.swift */; };
-		4AC88D712C79645B784A75E7 /* StepsBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F130E4DBDC0FDF62E93579E9 /* StepsBoard.swift */; };
-		50233ED68F4FE47A009F4761 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0369F378D30B1EB4419CE6D7 /* Components.swift */; };
-		519C2347846B7271E2D7CB06 /* WalkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A649602197206185A522C33 /* WalkStore.swift */; };
-		51D2C16D4F9FEFD29898156B /* PadBuddyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA40416DFC3CF89AE8A9B443 /* PadBuddyTests.swift */; };
-		557585AD652F3E2D9F2AD8EF /* PulseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81160443CC82EAFE0A7A93B6 /* PulseRule.swift */; };
-		591A133C1D654E360A376593 /* DayStepsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39DA3478FF7492A96A4854F0 /* DayStepsReader.swift */; };
-		59732062C447C03671EAC4B4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79198801B18CFB91C03B31F7 /* SettingsView.swift */; };
-		5D2BE1B638C546406A8FDDF5 /* DaySteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78DFDC69F81F80BA97E64FE0 /* DaySteps.swift */; };
-		5D88FD175B3A8E61D6610C85 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6CB372BDB233CEC0656122 /* Theme.swift */; };
-		625E6F6C011AA986BCD6719F /* StepsBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F130E4DBDC0FDF62E93579E9 /* StepsBoard.swift */; };
-		6905F87EB3A70D914D4F0B78 /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26F658624ECD57267DD2DF8F /* SetupView.swift */; };
-		6BBC664868BB83E8806FACFC /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = CFCDDD412AE6CDE270E9F2ED /* CHANGELOG.md */; };
-		73E393DF2F0630B16F99F69D /* DemoBelt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965A00D34D7B5406F0877B95 /* DemoBelt.swift */; };
-		7788D3A62B1C407078F3E763 /* HealthSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17AAE636E1DE4A4F20B32629 /* HealthSummary.swift */; };
-		7C14E3B97829669603EE03FB /* WalkStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2FD0A21D28E7E8319019655 /* WalkStatus.swift */; };
-		7D03DB7A4E30A85D0A97C5D0 /* PadBuddyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4B1CD4E3DD39B76F21DF5889 /* PadBuddyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		8386F72A313412F16128E29B /* WalkMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EAAD2FBC696DC49BEED6F92 /* WalkMath.swift */; };
-		890AE3E412EE7715BD479211 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77F90E17F5631EC6015C12E9 /* Format.swift */; };
-		8B7D9E6CB3D60C9833A001AF /* BeltScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7207E532E202087FFC6D4720 /* BeltScanner.swift */; };
-		8D301E8392B4E74DF5334144 /* WalkSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A712C515E5B0F7E498DF712E /* WalkSnapshot.swift */; };
-		8DEC91A1F438511D6462DB39 /* BeltView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE498705BB864B4FA138BEE3 /* BeltView.swift */; };
-		905F365A756231D0CE7AC754 /* HealthSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4632BA0E970CFFEF517BAC /* HealthSteps.swift */; };
-		90963775537F3B3D4B74536A /* DaySteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78DFDC69F81F80BA97E64FE0 /* DaySteps.swift */; };
-		90DCC40E5DF959B146FF1F30 /* PulseMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 471055F378E6B97A51311298 /* PulseMeter.swift */; };
-		93C11AC25FFD5777C694E151 /* WalkStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2FD0A21D28E7E8319019655 /* WalkStatus.swift */; };
-		96FFA5CF0B9DFBBEF3D1414A /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0369F378D30B1EB4419CE6D7 /* Components.swift */; };
-		9DEE1882DDD8096BA9C21C44 /* Release.swift in Sources */ = {isa = PBXBuildFile; fileRef = 304CE0D7F66BBEFA8767C5B5 /* Release.swift */; };
-		9F39D4CE992B5EA05D8E3F0C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 40D9398600DD83C8568919DC /* Assets.xcassets */; };
-		A3006DF714F9F809056CFD5A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF6CB372BDB233CEC0656122 /* Theme.swift */; };
-		B0EA6C5EF116556AF4C73CDA /* NewsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76CF7A584E32EEE62A8F64E /* NewsView.swift */; };
-		B4409A9EFED2BA27D8A28676 /* WalkActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA34062BD9DF810DEDC3DB10 /* WalkActivity.swift */; };
-		B7E8C1FFC15FB1A7DE58D045 /* WalkLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AE8D3FFFA1B9180FF40ED1A /* WalkLayout.swift */; };
-		BB01A1ED70EB32547B478300 /* PulseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81160443CC82EAFE0A7A93B6 /* PulseRule.swift */; };
-		BDFB03806D0F89292C50ECD2 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674B4763E76DCB05A7B27E09 /* WatchLink.swift */; };
-		C2BE79B14D0F6BA212717F45 /* LiveWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 680612D28749630986581E20 /* LiveWalk.swift */; };
-		C7FEE34E46D9A1141A5FA912 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3BC3D123847CFD7364E3039 /* Assets.xcassets */; };
-		D0C80FF08E49C22E94D3B3CC /* PulseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81160443CC82EAFE0A7A93B6 /* PulseRule.swift */; };
-		D55577C86A77863365CE6DF8 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0369F378D30B1EB4419CE6D7 /* Components.swift */; };
-		E12095F357AB6E6E9DCBEDAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1EEF424C36086F23DDF29DD3 /* PrivacyInfo.xcprivacy */; };
-		E7024AFB1929C5759F202094 /* WatchStartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6FE82504081A38182052504 /* WatchStartView.swift */; };
-		EF2A152AF79D191B577E8F1C /* HealthPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B74EC3F0C716EBCBE9063A /* HealthPlan.swift */; };
-		F07755C996D6F9D5084C61A1 /* WalkActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0049E32BF67FF336A029BAEA /* WalkActivityWidget.swift */; };
-		F14D8CA3FA60F2E7336865CD /* BeltSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EFD6950B8C2F7369E4F15B9 /* BeltSession.swift */; };
-		F323CC12824DFAA141BCAEA0 /* BeltWalkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF0E85DE590C10B48AF82E9 /* BeltWalkView.swift */; };
-		F5DEBC1D4F634205DA34CDB0 /* WalkMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EAAD2FBC696DC49BEED6F92 /* WalkMath.swift */; };
-		F84469065E4EED8BE463B3E8 /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F019E592EC7EB84D9CC0F55 /* Walk.swift */; };
-		FF24191DF9D233B8D857807E /* WalkSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A712C515E5B0F7E498DF712E /* WalkSnapshot.swift */; };
+		030939C4DF9A87A7CB15B65A /* WalkStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FCDDB241AD5ED9A31D3780E /* WalkStore.swift */; };
+		04123D5610C8E9A7DD356042 /* WalkCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC53FB7255F55C71844F5B8 /* WalkCenter.swift */; };
+		04B35B47F40B1FB27181BC80 /* WalkMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3810AB9EBEF904AFDD677E39 /* WalkMath.swift */; };
+		120CE208F11F90E644675762 /* Support.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67534B1F332CAB076151CBC7 /* Support.swift */; };
+		19F3DC42D6B697F28C8F977A /* WatchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838ABC3F87E67DA460EFC6E5 /* WatchScreen.swift */; };
+		1D861031DB5B0BEA5B6E207D /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C96EDBDBCE37C20363C193D /* TodayView.swift */; };
+		1FF663C0AF6239CB28C4CA57 /* DayStepsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADACF7F4BA1E47F24E0AAF89 /* DayStepsWidget.swift */; };
+		24AB15DE4B6BCF30C2EF247D /* StepsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F4B50BDA557B0D02EDBC3D0 /* StepsCard.swift */; };
+		252C7DCA7F6B8B99D5F3787E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F62B868FFCD0F73B621C9D94 /* Theme.swift */; };
+		2A097433ED4D27C2F37ED20B /* StepsBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC49F5BFD36D238709A7B1 /* StepsBoard.swift */; };
+		2AB17D499252E2C52962DA8F /* NewsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DD006F9B40B32BF962F6D9F /* NewsView.swift */; };
+		2D9BAAF1BE57749596AD3897 /* DemoBelt.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C668D01AE0A58F5626F70E /* DemoBelt.swift */; };
+		316E6FD4E1C3A8B334C5375C /* WalkActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E55D3862ADD90C2B516E8F3 /* WalkActivityWidget.swift */; };
+		3304F381E2EC381FF3C6E78F /* HealthCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01696FAC980C2F2F0B51207A /* HealthCard.swift */; };
+		38C4837A04C25FA68BF61F44 /* PadBuddyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1A6FC0B2AEAF3852DDBDC00 /* PadBuddyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		3C7D3B22E3CDA2C3C4837968 /* PulseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73AEF882EB0E4445A138A02 /* PulseRule.swift */; };
+		3FB300900DE11CF1F809E312 /* WatchDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C690B4B64FC99485F05AD258 /* WatchDelegate.swift */; };
+		3FE4E3688E08403FE770268A /* DaySteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B0F321F2F79FEF94998237 /* DaySteps.swift */; };
+		406EE368650E682FFC0CBDF7 /* ManualBelt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50F4739DDB9EA59880380054 /* ManualBelt.swift */; };
+		43AAEABABB798AE071CF5B0F /* PulseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73AEF882EB0E4445A138A02 /* PulseRule.swift */; };
+		443872ECA6F31D92D1BBA422 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7614E09D1C78596A8B13D6C /* SettingsView.swift */; };
+		45E3412016C0D2716AFF1F02 /* WalkActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77A53FCCEAA180630D6B315 /* WalkActivity.swift */; };
+		4918A04D2F177DD5E7AD9AD9 /* WalkBelt.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96A5B92E6C3E29F61A1B92C /* WalkBelt.swift */; };
+		499C1937F651F738C22685DF /* PadBuddyWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89A642029792A688294A9D9E /* PadBuddyWatchApp.swift */; };
+		506BF41FECCA7C8461B6A96D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F62B868FFCD0F73B621C9D94 /* Theme.swift */; };
+		57217D5C29817A7082A37B4C /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA0B156DA84CDDB711DE303 /* DetailView.swift */; };
+		57DB3C6105342CB14C7AD6F3 /* CHANGELOG.md in Resources */ = {isa = PBXBuildFile; fileRef = D39EAC6F38FFF6F63AF99912 /* CHANGELOG.md */; };
+		60AB88F197B22A8C740EE371 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F359A4B4419C86DFAC99761 /* Components.swift */; };
+		62290C1EC56F158A7DB90FB1 /* StepsBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45DC49F5BFD36D238709A7B1 /* StepsBoard.swift */; };
+		6310AB43B8A492A008CE7D28 /* WalkSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4042227831765DE6CA1A1CAA /* WalkSnapshot.swift */; };
+		693B308BAB8549D0FE760FD8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C4525831A538BE77DE3F8F3E /* PrivacyInfo.xcprivacy */; };
+		6AC140BAA10884998BB2C2EB /* WatchStartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5EB3F011E12F7559A559BA /* WatchStartView.swift */; };
+		6AE76C32E601621A32951BC4 /* WalkSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4042227831765DE6CA1A1CAA /* WalkSnapshot.swift */; };
+		71A63AF794324D34EFE2225A /* BeltWalkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97B8BFD2FFB3AC1677D07C8 /* BeltWalkView.swift */; };
+		73914F94CC7A22D1F251E34B /* SetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11ED8DFD0D20B5F08E0686BD /* SetupView.swift */; };
+		7531857F0121259B439EA729 /* WalkMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3810AB9EBEF904AFDD677E39 /* WalkMath.swift */; };
+		7CA7C8796F7CE9B20A4B481F /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83357F8BCFEF55A988D45304 /* Walk.swift */; };
+		82B183150ABAF334B99936E3 /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD76E091E71B6BBFEF7914CF /* Format.swift */; };
+		84CCA50D4671E8A9BB2EA735 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B06264A8DDFC758CB1B2D8C /* WatchLink.swift */; };
+		86579E5EC37488137DE6D492 /* BeltWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F6F124E719F123D2DC4208E /* BeltWalk.swift */; };
+		8CEC9C0320A422BBF8CB16AB /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD76E091E71B6BBFEF7914CF /* Format.swift */; };
+		8E24FB1C3653E71B3B7D5C6F /* DayStepsReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57588E83C9AFA5FF9CFFEE88 /* DayStepsReader.swift */; };
+		8E6EE95EB50F9C0F4ACEB60F /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83357F8BCFEF55A988D45304 /* Walk.swift */; };
+		9441B68AB3DE51A9CDB8646D /* LiveWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BCC399F8A53C4630DAB39A /* LiveWalk.swift */; };
+		972FDD2B5366BE4BF4E42216 /* BeltControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADC533116700B8C489879EDB /* BeltControl.swift */; };
+		9782BEC8BC34983C61EB5E1C /* PulseRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73AEF882EB0E4445A138A02 /* PulseRule.swift */; };
+		9BAFE7C32ABC5B5E6480AE66 /* WalkLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE3C24D0A7B89A1B4DB4A596 /* WalkLayout.swift */; };
+		9BD745BCD4869C9D726E9098 /* PulseMeter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 772069D58E59F7D665B56090 /* PulseMeter.swift */; };
+		9DFB834CA94DD98705244C99 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C4525831A538BE77DE3F8F3E /* PrivacyInfo.xcprivacy */; };
+		AF4EA912FFAC8550445D01D3 /* HealthSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE32B403848C6DD13552B36 /* HealthSummary.swift */; };
+		B20301A41057020D3A0882C4 /* BeltReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = F16143050E2FAEA967205D95 /* BeltReport.swift */; };
+		B50DE739F542A7100AC1DED3 /* Walk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83357F8BCFEF55A988D45304 /* Walk.swift */; };
+		BB5E5BF6A6AAEFA1DDA1E9A4 /* WalkStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B7FC464B39E98F7B25CE6F2 /* WalkStatus.swift */; };
+		BCC8CB93872778683E58044D /* Format.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD76E091E71B6BBFEF7914CF /* Format.swift */; };
+		BEB7B2EDDBBA12B8B8316DE2 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F359A4B4419C86DFAC99761 /* Components.swift */; };
+		C0A75DE0C24CAAF7263296AB /* BeltSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AF1FB255131FEF5075C462 /* BeltSession.swift */; };
+		C4539E2C5EDAA9757E3056BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 70F9B33EDD59E7F28D66AA89 /* Assets.xcassets */; };
+		C4C45598FDDC5B691C9F58D9 /* LJJControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C575A2D6610336EBD967896 /* LJJControl.swift */; };
+		C5A92B9B831E3EB656D4C2B7 /* PadBuddyWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = F065CCCD4F82D8FCC5A0A14D /* PadBuddyWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C7B69C2D8C4A4D9DE0C8D3FA /* WalkSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4042227831765DE6CA1A1CAA /* WalkSnapshot.swift */; };
+		C97E74254CF7F0F4D755ABCA /* BeltProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3E4FF496322DB9BF6CF7565 /* BeltProtocol.swift */; };
+		CA5F28FD49BF62B87001CC51 /* BeltView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A49C02CC18E3DEE411F49E /* BeltView.swift */; };
+		CF138037CD88AFC22BAF1E4C /* WatchWalkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF5FC258A903786E10B1E2B0 /* WatchWalkView.swift */; };
+		D0EC280B801C32F8FE945B8A /* Release.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05D743BE6BF80AB0CCA5060 /* Release.swift */; };
+		D12DEF0A64CBA5ABE7F98619 /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78338BB5D404D032AED78065 /* PhoneLink.swift */; };
+		D266C73B503BF90AD08A1BA6 /* HealthExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 040625792BDCE8559E07FC38 /* HealthExport.swift */; };
+		D62285A9D03EDE0FBC45BE80 /* HealthSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 801515459A7091F479B7257F /* HealthSteps.swift */; };
+		DCBA76F9401EFF296B4BAF05 /* PadBuddyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A733D3573DA23E7995FF937 /* PadBuddyApp.swift */; };
+		DD9A01EA60722C6E7DC6C3C9 /* WalkMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3810AB9EBEF904AFDD677E39 /* WalkMath.swift */; };
+		E0AB4564D0E3338DDCEC86FB /* WalkStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B7FC464B39E98F7B25CE6F2 /* WalkStatus.swift */; };
+		E8137B5DA893CE01EA85D582 /* WatchDoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8158AF23365DE94EAD418BEC /* WatchDoneView.swift */; };
+		E99F75D90B58849B8930C7F7 /* BeltScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B155C2D3D7C34DB456A4B084 /* BeltScanner.swift */; };
+		F0E8A7D85D48ABD67F5B811B /* PadBuddyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5339E9BBAC78BB1D240A9F9 /* PadBuddyTests.swift */; };
+		F1BE5E16CEC4B17562030FCC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 866C14267FE78F6504638C2A /* Assets.xcassets */; };
+		F2D120ADA795E6688288BD4C /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F62B868FFCD0F73B621C9D94 /* Theme.swift */; };
+		F41A34C206CC5A0FF54A1E12 /* DaySteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B0F321F2F79FEF94998237 /* DaySteps.swift */; };
+		F472F461D250C609BDFFEDE1 /* HealthPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01CD8CC57447BDB9BC7CFB1F /* HealthPlan.swift */; };
+		F47A8AFB34D9E15B41AD01D8 /* WalkActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77A53FCCEAA180630D6B315 /* WalkActivity.swift */; };
+		F992126F2783A7D2A4BF7882 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C4525831A538BE77DE3F8F3E /* PrivacyInfo.xcprivacy */; };
+		FBE3B436517BDB55C7D64D54 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F359A4B4419C86DFAC99761 /* Components.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		60196644A6D3892FAFDE50A8 /* PBXContainerItemProxy */ = {
+		4005092CE833A876610DA636 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 6DEF87B8FC736295DF91ACC9 /* Project object */;
+			containerPortal = FB10927FBD6E722F38CB457A /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 73481360DC2CC48425771FBA;
+			remoteGlobalIDString = 1E941025A1BD4FAEE1F6FA38;
 			remoteInfo = PadBuddyWatch;
 		};
-		BFC3BFBFAC412C72B9782257 /* PBXContainerItemProxy */ = {
+		7B20B3EC2867791E8B7588CD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = 6DEF87B8FC736295DF91ACC9 /* Project object */;
+			containerPortal = FB10927FBD6E722F38CB457A /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = B67ECA5AF2F05E8BDFBF68AE;
-			remoteInfo = PadBuddyWidget;
-		};
-		F6BB634569BD11482C093A6D /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 6DEF87B8FC736295DF91ACC9 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A41C1B7E89C8A10E19BB546A;
+			remoteGlobalIDString = 4B1BFCD6E7F59AFD6164BF80;
 			remoteInfo = PadBuddy;
+		};
+		B47AB9F1AC0334FB649F40AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FB10927FBD6E722F38CB457A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7CEFB27605494F96C555BFA0;
+			remoteInfo = PadBuddyWidget;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		43DAF73B36C0EC2B512AFC91 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				7D03DB7A4E30A85D0A97C5D0 /* PadBuddyWidget.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		54EBBFB8D3183DC77EF0730D /* Embed Watch Content */ = {
+		36A8B9EBA496F4CA176F8CE1 /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				188FB0DFA24D6069072C91AC /* PadBuddyWatch.app in Embed Watch Content */,
+				C5A92B9B831E3EB656D4C2B7 /* PadBuddyWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A3FE49D9004B9AAC31D33D1D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				38C4837A04C25FA68BF61F44 /* PadBuddyWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0049E32BF67FF336A029BAEA /* WalkActivityWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkActivityWidget.swift; sourceTree = "<group>"; };
-		0369F378D30B1EB4419CE6D7 /* Components.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		05386AB5386B5B3E6FD6A5DD /* StepsCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepsCard.swift; sourceTree = "<group>"; };
-		0A649602197206185A522C33 /* WalkStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkStore.swift; sourceTree = "<group>"; };
-		10D48ABB04BCE5D93160EF31 /* PadBuddy.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PadBuddy.entitlements; sourceTree = "<group>"; };
-		13A8A9D416798FEDA3F724F5 /* HealthCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthCard.swift; sourceTree = "<group>"; };
-		14115D43D9801908EB917D52 /* Support.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
-		17AAE636E1DE4A4F20B32629 /* HealthSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthSummary.swift; sourceTree = "<group>"; };
-		1EEF424C36086F23DDF29DD3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		21A261BCA583A56A48B9C13F /* BeltProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltProtocol.swift; sourceTree = "<group>"; };
-		24F65C4C026228DF5B0A4263 /* WalkBelt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkBelt.swift; sourceTree = "<group>"; };
-		26F658624ECD57267DD2DF8F /* SetupView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
-		2F33C457CC00C0704454D556 /* HealthExport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthExport.swift; sourceTree = "<group>"; };
-		304CE0D7F66BBEFA8767C5B5 /* Release.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Release.swift; sourceTree = "<group>"; };
-		310AAF0A43EE00C0F49CF04D /* LJJControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LJJControl.swift; sourceTree = "<group>"; };
-		31B74EC3F0C716EBCBE9063A /* HealthPlan.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthPlan.swift; sourceTree = "<group>"; };
-		32239486A5BD543DEAA4F275 /* DayStepsWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DayStepsWidget.swift; sourceTree = "<group>"; };
-		32C9A2CEC6D0441D52A5B606 /* WatchScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchScreen.swift; sourceTree = "<group>"; };
-		39DA3478FF7492A96A4854F0 /* DayStepsReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DayStepsReader.swift; sourceTree = "<group>"; };
-		3F019E592EC7EB84D9CC0F55 /* Walk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Walk.swift; sourceTree = "<group>"; };
-		40D9398600DD83C8568919DC /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		42F0F47CEF466B60B1A66105 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		471055F378E6B97A51311298 /* PulseMeter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PulseMeter.swift; sourceTree = "<group>"; };
-		4B1CD4E3DD39B76F21DF5889 /* PadBuddyWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PadBuddyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		5B56A29553090C24D0B96A02 /* WatchDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchDelegate.swift; sourceTree = "<group>"; };
-		62117E6A38A9817A643B8F4C /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		674B4763E76DCB05A7B27E09 /* WatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
-		680612D28749630986581E20 /* LiveWalk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveWalk.swift; sourceTree = "<group>"; };
-		6BF0E85DE590C10B48AF82E9 /* BeltWalkView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltWalkView.swift; sourceTree = "<group>"; };
-		6EAAD2FBC696DC49BEED6F92 /* WalkMath.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkMath.swift; sourceTree = "<group>"; };
-		6EFD6950B8C2F7369E4F15B9 /* BeltSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltSession.swift; sourceTree = "<group>"; };
-		7207E532E202087FFC6D4720 /* BeltScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltScanner.swift; sourceTree = "<group>"; };
-		74111B2BACE981279A4AD38D /* WatchDoneView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchDoneView.swift; sourceTree = "<group>"; };
-		77F90E17F5631EC6015C12E9 /* Format.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
-		78DFDC69F81F80BA97E64FE0 /* DaySteps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DaySteps.swift; sourceTree = "<group>"; };
-		79198801B18CFB91C03B31F7 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		7A0F0487505337B7FAF79B93 /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
-		7EC8C2CA0D3BA55CD281A63D /* DetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
-		81160443CC82EAFE0A7A93B6 /* PulseRule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PulseRule.swift; sourceTree = "<group>"; };
-		8AE8D3FFFA1B9180FF40ED1A /* WalkLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkLayout.swift; sourceTree = "<group>"; };
-		90965A9FBB5AEE5176118513 /* PadBuddyWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PadBuddyWatchApp.swift; sourceTree = "<group>"; };
-		92C19881A77AFB1E2E2D4E34 /* ManualBelt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ManualBelt.swift; sourceTree = "<group>"; };
-		965A00D34D7B5406F0877B95 /* DemoBelt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoBelt.swift; sourceTree = "<group>"; };
-		9EB945602B60B886F9C35175 /* PadBuddyWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PadBuddyWatch.entitlements; sourceTree = "<group>"; };
-		A712C515E5B0F7E498DF712E /* WalkSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkSnapshot.swift; sourceTree = "<group>"; };
-		A7B5F3863112A88818B10E48 /* WalkCenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkCenter.swift; sourceTree = "<group>"; };
-		B2FD0A21D28E7E8319019655 /* WalkStatus.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkStatus.swift; sourceTree = "<group>"; };
-		B752B463A92429BEC00BBA6C /* PadBuddyWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PadBuddyWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		BE498705BB864B4FA138BEE3 /* BeltView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltView.swift; sourceTree = "<group>"; };
-		BF6CB372BDB233CEC0656122 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		C3BC3D123847CFD7364E3039 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		CD4632BA0E970CFFEF517BAC /* HealthSteps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthSteps.swift; sourceTree = "<group>"; };
-		CFCDDD412AE6CDE270E9F2ED /* CHANGELOG.md */ = {isa = PBXFileReference; includeInIndex = 1; path = CHANGELOG.md; sourceTree = "<group>"; };
-		D32FE715F814AFB80B6A9D5D /* BeltWalk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltWalk.swift; sourceTree = "<group>"; };
-		D5706FFDAA7660808ADD0843 /* PadBuddyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PadBuddyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		D6FE82504081A38182052504 /* WatchStartView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchStartView.swift; sourceTree = "<group>"; };
-		D76CF7A584E32EEE62A8F64E /* NewsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewsView.swift; sourceTree = "<group>"; };
-		E47B76CEEC5772CA5A51EA6D /* PadBuddy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PadBuddy.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		E63FB1AC7DACF8236BBE5E6A /* BeltControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltControl.swift; sourceTree = "<group>"; };
-		E7BEBA10542C69EE432E644F /* BeltReport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltReport.swift; sourceTree = "<group>"; };
-		EA34062BD9DF810DEDC3DB10 /* WalkActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkActivity.swift; sourceTree = "<group>"; };
-		EA40416DFC3CF89AE8A9B443 /* PadBuddyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PadBuddyTests.swift; sourceTree = "<group>"; };
-		EC464353F8FA7FB07D18FEDE /* WatchWalkView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchWalkView.swift; sourceTree = "<group>"; };
-		F0A6EA81D67FE30AB5080E66 /* TodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
-		F130E4DBDC0FDF62E93579E9 /* StepsBoard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepsBoard.swift; sourceTree = "<group>"; };
-		F277F880CB899B02FC5A3D4E /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		F65C6895B448207D2A37A23D /* PadBuddyApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PadBuddyApp.swift; sourceTree = "<group>"; };
-		FE79BD6BD68380B0378F366C /* PadBuddyWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PadBuddyWidget.entitlements; sourceTree = "<group>"; };
+		01696FAC980C2F2F0B51207A /* HealthCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthCard.swift; sourceTree = "<group>"; };
+		01CD8CC57447BDB9BC7CFB1F /* HealthPlan.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthPlan.swift; sourceTree = "<group>"; };
+		040625792BDCE8559E07FC38 /* HealthExport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthExport.swift; sourceTree = "<group>"; };
+		06BCC399F8A53C4630DAB39A /* LiveWalk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveWalk.swift; sourceTree = "<group>"; };
+		0F4B50BDA557B0D02EDBC3D0 /* StepsCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepsCard.swift; sourceTree = "<group>"; };
+		11ED8DFD0D20B5F08E0686BD /* SetupView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetupView.swift; sourceTree = "<group>"; };
+		1C96EDBDBCE37C20363C193D /* TodayView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		1DD006F9B40B32BF962F6D9F /* NewsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NewsView.swift; sourceTree = "<group>"; };
+		2E5613EABB67ECDF40AD9357 /* PadBuddyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PadBuddyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		2F6F124E719F123D2DC4208E /* BeltWalk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltWalk.swift; sourceTree = "<group>"; };
+		3810AB9EBEF904AFDD677E39 /* WalkMath.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkMath.swift; sourceTree = "<group>"; };
+		4042227831765DE6CA1A1CAA /* WalkSnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkSnapshot.swift; sourceTree = "<group>"; };
+		42E839C17D64E9CB663902DD /* PadBuddyWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PadBuddyWatch.entitlements; sourceTree = "<group>"; };
+		45DC49F5BFD36D238709A7B1 /* StepsBoard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StepsBoard.swift; sourceTree = "<group>"; };
+		4B06264A8DDFC758CB1B2D8C /* WatchLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		4D9FA0E6B90B07D65CA5D78A /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4FCDDB241AD5ED9A31D3780E /* WalkStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkStore.swift; sourceTree = "<group>"; };
+		50F4739DDB9EA59880380054 /* ManualBelt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ManualBelt.swift; sourceTree = "<group>"; };
+		5593F9A72A70F314CF55E3D2 /* PadBuddy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PadBuddy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		57588E83C9AFA5FF9CFFEE88 /* DayStepsReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DayStepsReader.swift; sourceTree = "<group>"; };
+		5A733D3573DA23E7995FF937 /* PadBuddyApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PadBuddyApp.swift; sourceTree = "<group>"; };
+		5DE32B403848C6DD13552B36 /* HealthSummary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthSummary.swift; sourceTree = "<group>"; };
+		5F359A4B4419C86DFAC99761 /* Components.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		65A49C02CC18E3DEE411F49E /* BeltView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltView.swift; sourceTree = "<group>"; };
+		67534B1F332CAB076151CBC7 /* Support.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Support.swift; sourceTree = "<group>"; };
+		6B7FC464B39E98F7B25CE6F2 /* WalkStatus.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkStatus.swift; sourceTree = "<group>"; };
+		6D5AB5612BD45E2315C857BE /* PadBuddyWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PadBuddyWidget.entitlements; sourceTree = "<group>"; };
+		70F9B33EDD59E7F28D66AA89 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		772069D58E59F7D665B56090 /* PulseMeter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PulseMeter.swift; sourceTree = "<group>"; };
+		78338BB5D404D032AED78065 /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
+		79D46353A28169861644FF5C /* PadBuddy.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = PadBuddy.entitlements; sourceTree = "<group>"; };
+		7C575A2D6610336EBD967896 /* LJJControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LJJControl.swift; sourceTree = "<group>"; };
+		7E55D3862ADD90C2B516E8F3 /* WalkActivityWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkActivityWidget.swift; sourceTree = "<group>"; };
+		7FA0B156DA84CDDB711DE303 /* DetailView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
+		801515459A7091F479B7257F /* HealthSteps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HealthSteps.swift; sourceTree = "<group>"; };
+		8158AF23365DE94EAD418BEC /* WatchDoneView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchDoneView.swift; sourceTree = "<group>"; };
+		83357F8BCFEF55A988D45304 /* Walk.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Walk.swift; sourceTree = "<group>"; };
+		838ABC3F87E67DA460EFC6E5 /* WatchScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchScreen.swift; sourceTree = "<group>"; };
+		866C14267FE78F6504638C2A /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		89A642029792A688294A9D9E /* PadBuddyWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PadBuddyWatchApp.swift; sourceTree = "<group>"; };
+		99AF1FB255131FEF5075C462 /* BeltSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltSession.swift; sourceTree = "<group>"; };
+		A0B0F321F2F79FEF94998237 /* DaySteps.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DaySteps.swift; sourceTree = "<group>"; };
+		A97B8BFD2FFB3AC1677D07C8 /* BeltWalkView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltWalkView.swift; sourceTree = "<group>"; };
+		ADACF7F4BA1E47F24E0AAF89 /* DayStepsWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DayStepsWidget.swift; sourceTree = "<group>"; };
+		ADC533116700B8C489879EDB /* BeltControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltControl.swift; sourceTree = "<group>"; };
+		B155C2D3D7C34DB456A4B084 /* BeltScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltScanner.swift; sourceTree = "<group>"; };
+		B1A6FC0B2AEAF3852DDBDC00 /* PadBuddyWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PadBuddyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1C668D01AE0A58F5626F70E /* DemoBelt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoBelt.swift; sourceTree = "<group>"; };
+		B7614E09D1C78596A8B13D6C /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B77A53FCCEAA180630D6B315 /* WalkActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkActivity.swift; sourceTree = "<group>"; };
+		B96A5B92E6C3E29F61A1B92C /* WalkBelt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkBelt.swift; sourceTree = "<group>"; };
+		BB5EB3F011E12F7559A559BA /* WatchStartView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchStartView.swift; sourceTree = "<group>"; };
+		C4525831A538BE77DE3F8F3E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C5339E9BBAC78BB1D240A9F9 /* PadBuddyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PadBuddyTests.swift; sourceTree = "<group>"; };
+		C690B4B64FC99485F05AD258 /* WatchDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchDelegate.swift; sourceTree = "<group>"; };
+		CD76E091E71B6BBFEF7914CF /* Format.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Format.swift; sourceTree = "<group>"; };
+		CF13CBBBE68C0CFE5A72585C /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CF5FC258A903786E10B1E2B0 /* WatchWalkView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchWalkView.swift; sourceTree = "<group>"; };
+		D39EAC6F38FFF6F63AF99912 /* CHANGELOG.md */ = {isa = PBXFileReference; includeInIndex = 1; path = CHANGELOG.md; sourceTree = "<group>"; };
+		E3E4FF496322DB9BF6CF7565 /* BeltProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltProtocol.swift; sourceTree = "<group>"; };
+		E77A81159EA31AA28024F5FD /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		EE3C24D0A7B89A1B4DB4A596 /* WalkLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkLayout.swift; sourceTree = "<group>"; };
+		F05D743BE6BF80AB0CCA5060 /* Release.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Release.swift; sourceTree = "<group>"; };
+		F065CCCD4F82D8FCC5A0A14D /* PadBuddyWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PadBuddyWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F16143050E2FAEA967205D95 /* BeltReport.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BeltReport.swift; sourceTree = "<group>"; };
+		F62B868FFCD0F73B621C9D94 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		F73AEF882EB0E4445A138A02 /* PulseRule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PulseRule.swift; sourceTree = "<group>"; };
+		FAC53FB7255F55C71844F5B8 /* WalkCenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WalkCenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		14C8CD82FEEA9BD081245EDF /* Frameworks */ = {
+		7B5A601CE4DE8DFE0A995704 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		246054F3C1A5A51E0A374A91 /* Frameworks */ = {
+		B02131FE12AA72D662A07A3C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		3075A099833146AC2D2BD5C0 /* Frameworks */ = {
+		BA5274B075B032890B105E84 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		BD9461D86D772EA5573BA652 /* Frameworks */ = {
+		E094629106056F428D303F4F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -241,206 +241,188 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		139F56F2EC83E8754E396C7B /* Resources */ = {
+		0B8AA5CF63018EC7C7F6DD3A /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				40D9398600DD83C8568919DC /* Assets.xcassets */,
+				866C14267FE78F6504638C2A /* Assets.xcassets */,
 			);
 			name = Resources;
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		14264F2C6D3585E0426DC442 /* Watch */ = {
+		0D389362B9F9E0112FB0BFDC /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				F277F880CB899B02FC5A3D4E /* Info.plist */,
-				9EB945602B60B886F9C35175 /* PadBuddyWatch.entitlements */,
-				90965A9FBB5AEE5176118513 /* PadBuddyWatchApp.swift */,
-				7A0F0487505337B7FAF79B93 /* PhoneLink.swift */,
-				471055F378E6B97A51311298 /* PulseMeter.swift */,
-				139F56F2EC83E8754E396C7B /* Resources */,
-				5B56A29553090C24D0B96A02 /* WatchDelegate.swift */,
-				74111B2BACE981279A4AD38D /* WatchDoneView.swift */,
-				32C9A2CEC6D0441D52A5B606 /* WatchScreen.swift */,
-				D6FE82504081A38182052504 /* WatchStartView.swift */,
-				EC464353F8FA7FB07D18FEDE /* WatchWalkView.swift */,
+				70F9B33EDD59E7F28D66AA89 /* Assets.xcassets */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		11CCD4570ACE7B7A836091E9 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				CF13CBBBE68C0CFE5A72585C /* Info.plist */,
+				42E839C17D64E9CB663902DD /* PadBuddyWatch.entitlements */,
+				89A642029792A688294A9D9E /* PadBuddyWatchApp.swift */,
+				78338BB5D404D032AED78065 /* PhoneLink.swift */,
+				772069D58E59F7D665B56090 /* PulseMeter.swift */,
+				0B8AA5CF63018EC7C7F6DD3A /* Resources */,
+				C690B4B64FC99485F05AD258 /* WatchDelegate.swift */,
+				8158AF23365DE94EAD418BEC /* WatchDoneView.swift */,
+				838ABC3F87E67DA460EFC6E5 /* WatchScreen.swift */,
+				BB5EB3F011E12F7559A559BA /* WatchStartView.swift */,
+				CF5FC258A903786E10B1E2B0 /* WatchWalkView.swift */,
 			);
 			name = Watch;
 			path = Watch;
 			sourceTree = "<group>";
 		};
-		3CF10A08290D9819523F0C18 /* Shared */ = {
+		18A77DD2A44B45959DACA234 /* Activity */ = {
 			isa = PBXGroup;
 			children = (
-				0369F378D30B1EB4419CE6D7 /* Components.swift */,
-				77F90E17F5631EC6015C12E9 /* Format.swift */,
-				1EEF424C36086F23DDF29DD3 /* PrivacyInfo.xcprivacy */,
-				81160443CC82EAFE0A7A93B6 /* PulseRule.swift */,
-				BF6CB372BDB233CEC0656122 /* Theme.swift */,
-				3F019E592EC7EB84D9CC0F55 /* Walk.swift */,
-				6EAAD2FBC696DC49BEED6F92 /* WalkMath.swift */,
-				A712C515E5B0F7E498DF712E /* WalkSnapshot.swift */,
-			);
-			name = Shared;
-			path = Shared;
-			sourceTree = "<group>";
-		};
-		459C06D6E3EEAC6763B4DAF2 /* Tests */ = {
-			isa = PBXGroup;
-			children = (
-				EA40416DFC3CF89AE8A9B443 /* PadBuddyTests.swift */,
-			);
-			name = Tests;
-			path = Tests;
-			sourceTree = "<group>";
-		};
-		5F0FD594B1AA4D15400AE35E /* Data */ = {
-			isa = PBXGroup;
-			children = (
-				E63FB1AC7DACF8236BBE5E6A /* BeltControl.swift */,
-				21A261BCA583A56A48B9C13F /* BeltProtocol.swift */,
-				E7BEBA10542C69EE432E644F /* BeltReport.swift */,
-				7207E532E202087FFC6D4720 /* BeltScanner.swift */,
-				6EFD6950B8C2F7369E4F15B9 /* BeltSession.swift */,
-				D32FE715F814AFB80B6A9D5D /* BeltWalk.swift */,
-				39DA3478FF7492A96A4854F0 /* DayStepsReader.swift */,
-				965A00D34D7B5406F0877B95 /* DemoBelt.swift */,
-				2F33C457CC00C0704454D556 /* HealthExport.swift */,
-				31B74EC3F0C716EBCBE9063A /* HealthPlan.swift */,
-				CD4632BA0E970CFFEF517BAC /* HealthSteps.swift */,
-				310AAF0A43EE00C0F49CF04D /* LJJControl.swift */,
-				680612D28749630986581E20 /* LiveWalk.swift */,
-				92C19881A77AFB1E2E2D4E34 /* ManualBelt.swift */,
-				304CE0D7F66BBEFA8767C5B5 /* Release.swift */,
-				14115D43D9801908EB917D52 /* Support.swift */,
-				24F65C4C026228DF5B0A4263 /* WalkBelt.swift */,
-				A7B5F3863112A88818B10E48 /* WalkCenter.swift */,
-				0A649602197206185A522C33 /* WalkStore.swift */,
-				674B4763E76DCB05A7B27E09 /* WatchLink.swift */,
-			);
-			name = Data;
-			path = Data;
-			sourceTree = "<group>";
-		};
-		ADBB3FFF238A46E5133EA76A /* App */ = {
-			isa = PBXGroup;
-			children = (
-				5F0FD594B1AA4D15400AE35E /* Data */,
-				62117E6A38A9817A643B8F4C /* Info.plist */,
-				10D48ABB04BCE5D93160EF31 /* PadBuddy.entitlements */,
-				F65C6895B448207D2A37A23D /* PadBuddyApp.swift */,
-				C936A2448F6446B475904252 /* Resources */,
-				B612DD76BF0953A131BCC076 /* Views */,
-			);
-			name = App;
-			path = App;
-			sourceTree = "<group>";
-		};
-		AF4178F230B175923023D164 /* Activity */ = {
-			isa = PBXGroup;
-			children = (
-				78DFDC69F81F80BA97E64FE0 /* DaySteps.swift */,
-				F130E4DBDC0FDF62E93579E9 /* StepsBoard.swift */,
-				EA34062BD9DF810DEDC3DB10 /* WalkActivity.swift */,
-				B2FD0A21D28E7E8319019655 /* WalkStatus.swift */,
+				A0B0F321F2F79FEF94998237 /* DaySteps.swift */,
+				45DC49F5BFD36D238709A7B1 /* StepsBoard.swift */,
+				B77A53FCCEAA180630D6B315 /* WalkActivity.swift */,
+				6B7FC464B39E98F7B25CE6F2 /* WalkStatus.swift */,
 			);
 			name = Activity;
 			path = Activity;
 			sourceTree = "<group>";
 		};
-		B612DD76BF0953A131BCC076 /* Views */ = {
+		1E5A0345AE22F371CC0D2783 /* Widget */ = {
 			isa = PBXGroup;
 			children = (
-				BE498705BB864B4FA138BEE3 /* BeltView.swift */,
-				6BF0E85DE590C10B48AF82E9 /* BeltWalkView.swift */,
-				7EC8C2CA0D3BA55CD281A63D /* DetailView.swift */,
-				13A8A9D416798FEDA3F724F5 /* HealthCard.swift */,
-				17AAE636E1DE4A4F20B32629 /* HealthSummary.swift */,
-				D76CF7A584E32EEE62A8F64E /* NewsView.swift */,
-				79198801B18CFB91C03B31F7 /* SettingsView.swift */,
-				26F658624ECD57267DD2DF8F /* SetupView.swift */,
-				05386AB5386B5B3E6FD6A5DD /* StepsCard.swift */,
-				F0A6EA81D67FE30AB5080E66 /* TodayView.swift */,
-				8AE8D3FFFA1B9180FF40ED1A /* WalkLayout.swift */,
-			);
-			name = Views;
-			path = Views;
-			sourceTree = "<group>";
-		};
-		C936A2448F6446B475904252 /* Resources */ = {
-			isa = PBXGroup;
-			children = (
-				C3BC3D123847CFD7364E3039 /* Assets.xcassets */,
-			);
-			name = Resources;
-			path = Resources;
-			sourceTree = "<group>";
-		};
-		E1425442BDD69834EC9536C6 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				E47B76CEEC5772CA5A51EA6D /* PadBuddy.app */,
-				B752B463A92429BEC00BBA6C /* PadBuddyWatch.app */,
-				4B1CD4E3DD39B76F21DF5889 /* PadBuddyWidget.appex */,
-				D5706FFDAA7660808ADD0843 /* PadBuddyTests.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		F4953197A31EBD2887301557 = {
-			isa = PBXGroup;
-			children = (
-				E1425442BDD69834EC9536C6 /* Products */,
-				ADBB3FFF238A46E5133EA76A /* App */,
-				14264F2C6D3585E0426DC442 /* Watch */,
-				F4EA05D5F1BDFE202BC2D432 /* Widget */,
-				AF4178F230B175923023D164 /* Activity */,
-				3CF10A08290D9819523F0C18 /* Shared */,
-				459C06D6E3EEAC6763B4DAF2 /* Tests */,
-				CFCDDD412AE6CDE270E9F2ED /* CHANGELOG.md */,
-			);
-			sourceTree = "<group>";
-		};
-		F4EA05D5F1BDFE202BC2D432 /* Widget */ = {
-			isa = PBXGroup;
-			children = (
-				32239486A5BD543DEAA4F275 /* DayStepsWidget.swift */,
-				42F0F47CEF466B60B1A66105 /* Info.plist */,
-				FE79BD6BD68380B0378F366C /* PadBuddyWidget.entitlements */,
-				0049E32BF67FF336A029BAEA /* WalkActivityWidget.swift */,
+				ADACF7F4BA1E47F24E0AAF89 /* DayStepsWidget.swift */,
+				4D9FA0E6B90B07D65CA5D78A /* Info.plist */,
+				6D5AB5612BD45E2315C857BE /* PadBuddyWidget.entitlements */,
+				7E55D3862ADD90C2B516E8F3 /* WalkActivityWidget.swift */,
 			);
 			name = Widget;
 			path = Widget;
 			sourceTree = "<group>";
 		};
+		3B1F271A173B0CAECCF28047 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4E303D916E2321B9016EFFCA /* Data */,
+				E77A81159EA31AA28024F5FD /* Info.plist */,
+				79D46353A28169861644FF5C /* PadBuddy.entitlements */,
+				5A733D3573DA23E7995FF937 /* PadBuddyApp.swift */,
+				0D389362B9F9E0112FB0BFDC /* Resources */,
+				A439CFAE71B035D2E9F026E7 /* Views */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		4E303D916E2321B9016EFFCA /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				ADC533116700B8C489879EDB /* BeltControl.swift */,
+				E3E4FF496322DB9BF6CF7565 /* BeltProtocol.swift */,
+				F16143050E2FAEA967205D95 /* BeltReport.swift */,
+				B155C2D3D7C34DB456A4B084 /* BeltScanner.swift */,
+				99AF1FB255131FEF5075C462 /* BeltSession.swift */,
+				2F6F124E719F123D2DC4208E /* BeltWalk.swift */,
+				57588E83C9AFA5FF9CFFEE88 /* DayStepsReader.swift */,
+				B1C668D01AE0A58F5626F70E /* DemoBelt.swift */,
+				040625792BDCE8559E07FC38 /* HealthExport.swift */,
+				01CD8CC57447BDB9BC7CFB1F /* HealthPlan.swift */,
+				801515459A7091F479B7257F /* HealthSteps.swift */,
+				7C575A2D6610336EBD967896 /* LJJControl.swift */,
+				06BCC399F8A53C4630DAB39A /* LiveWalk.swift */,
+				50F4739DDB9EA59880380054 /* ManualBelt.swift */,
+				F05D743BE6BF80AB0CCA5060 /* Release.swift */,
+				67534B1F332CAB076151CBC7 /* Support.swift */,
+				B96A5B92E6C3E29F61A1B92C /* WalkBelt.swift */,
+				FAC53FB7255F55C71844F5B8 /* WalkCenter.swift */,
+				4FCDDB241AD5ED9A31D3780E /* WalkStore.swift */,
+				4B06264A8DDFC758CB1B2D8C /* WatchLink.swift */,
+			);
+			name = Data;
+			path = Data;
+			sourceTree = "<group>";
+		};
+		79E6248643142C85B456E64C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5593F9A72A70F314CF55E3D2 /* PadBuddy.app */,
+				F065CCCD4F82D8FCC5A0A14D /* PadBuddyWatch.app */,
+				B1A6FC0B2AEAF3852DDBDC00 /* PadBuddyWidget.appex */,
+				2E5613EABB67ECDF40AD9357 /* PadBuddyTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A439CFAE71B035D2E9F026E7 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				65A49C02CC18E3DEE411F49E /* BeltView.swift */,
+				A97B8BFD2FFB3AC1677D07C8 /* BeltWalkView.swift */,
+				7FA0B156DA84CDDB711DE303 /* DetailView.swift */,
+				01696FAC980C2F2F0B51207A /* HealthCard.swift */,
+				5DE32B403848C6DD13552B36 /* HealthSummary.swift */,
+				1DD006F9B40B32BF962F6D9F /* NewsView.swift */,
+				B7614E09D1C78596A8B13D6C /* SettingsView.swift */,
+				11ED8DFD0D20B5F08E0686BD /* SetupView.swift */,
+				0F4B50BDA557B0D02EDBC3D0 /* StepsCard.swift */,
+				1C96EDBDBCE37C20363C193D /* TodayView.swift */,
+				EE3C24D0A7B89A1B4DB4A596 /* WalkLayout.swift */,
+			);
+			name = Views;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AA76E037262352009DFA19AB /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				C5339E9BBAC78BB1D240A9F9 /* PadBuddyTests.swift */,
+			);
+			name = Tests;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		E024BF65AE7A65C43982CE7B /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5F359A4B4419C86DFAC99761 /* Components.swift */,
+				CD76E091E71B6BBFEF7914CF /* Format.swift */,
+				C4525831A538BE77DE3F8F3E /* PrivacyInfo.xcprivacy */,
+				F73AEF882EB0E4445A138A02 /* PulseRule.swift */,
+				F62B868FFCD0F73B621C9D94 /* Theme.swift */,
+				83357F8BCFEF55A988D45304 /* Walk.swift */,
+				3810AB9EBEF904AFDD677E39 /* WalkMath.swift */,
+				4042227831765DE6CA1A1CAA /* WalkSnapshot.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		E6B423DB835C457194B29AFF = {
+			isa = PBXGroup;
+			children = (
+				79E6248643142C85B456E64C /* Products */,
+				3B1F271A173B0CAECCF28047 /* App */,
+				11CCD4570ACE7B7A836091E9 /* Watch */,
+				1E5A0345AE22F371CC0D2783 /* Widget */,
+				18A77DD2A44B45959DACA234 /* Activity */,
+				E024BF65AE7A65C43982CE7B /* Shared */,
+				AA76E037262352009DFA19AB /* Tests */,
+				D39EAC6F38FFF6F63AF99912 /* CHANGELOG.md */,
+			);
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		3EA33EAAC11C4D146C8B0E36 /* PadBuddyTests */ = {
+		1E941025A1BD4FAEE1F6FA38 /* PadBuddyWatch */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 62F89E70871F891BC766B004 /* Build configuration list for PBXNativeTarget "PadBuddyTests" */;
+			buildConfigurationList = A187AC96F86045154529CFCD /* Build configuration list for PBXNativeTarget "PadBuddyWatch" */;
 			buildPhases = (
-				97D3370F86FDD141143883C5 /* Sources */,
-				3075A099833146AC2D2BD5C0 /* Frameworks */,
-				517F974A01FDFC80D070D480 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				6E99BBE7C5BD36A1F3DD016A /* PBXTargetDependency */,
-			);
-			name = PadBuddyTests;
-			productName = PadBuddyTests;
-			productReference = D5706FFDAA7660808ADD0843 /* PadBuddyTests.xctest */;
-			productType = "com.apple.product-type.bundle.unit-test";
-		};
-		73481360DC2CC48425771FBA /* PadBuddyWatch */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 8996D2DAB7D4D7A264E32635 /* Build configuration list for PBXNativeTarget "PadBuddyWatch" */;
-			buildPhases = (
-				6ACA08CCE87AF124613203D4 /* Sources */,
-				BD9461D86D772EA5573BA652 /* Frameworks */,
-				9BD2E54ABE2138C50424E80E /* Resources */,
+				2BF10E3220C00DD8765E8DA9 /* Sources */,
+				7B5A601CE4DE8DFE0A995704 /* Frameworks */,
+				18D83EEF8A5F7AFF75C2CD5D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -448,37 +430,37 @@
 			);
 			name = PadBuddyWatch;
 			productName = PadBuddyWatch;
-			productReference = B752B463A92429BEC00BBA6C /* PadBuddyWatch.app */;
+			productReference = F065CCCD4F82D8FCC5A0A14D /* PadBuddyWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A41C1B7E89C8A10E19BB546A /* PadBuddy */ = {
+		4B1BFCD6E7F59AFD6164BF80 /* PadBuddy */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = FA6C3E5C385A382C4DA84415 /* Build configuration list for PBXNativeTarget "PadBuddy" */;
+			buildConfigurationList = A4ADD94C90B03386052B3B76 /* Build configuration list for PBXNativeTarget "PadBuddy" */;
 			buildPhases = (
-				3A68A997EA0BAB33C43671C7 /* Sources */,
-				14C8CD82FEEA9BD081245EDF /* Frameworks */,
-				9949F2198C6735E665F0B748 /* Resources */,
-				54EBBFB8D3183DC77EF0730D /* Embed Watch Content */,
-				43DAF73B36C0EC2B512AFC91 /* Embed Foundation Extensions */,
+				6D326643FB769F59517F338A /* Sources */,
+				BA5274B075B032890B105E84 /* Frameworks */,
+				3A3F2E2B0D825C26A76FD4B7 /* Resources */,
+				36A8B9EBA496F4CA176F8CE1 /* Embed Watch Content */,
+				A3FE49D9004B9AAC31D33D1D /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				A7A5CDCF78E6E84B1D3D8735 /* PBXTargetDependency */,
-				80BD21D1FDCFA302C12A1744 /* PBXTargetDependency */,
+				0A437005F4F4C94973B27C3F /* PBXTargetDependency */,
+				DCE8F44D374348BD0DA4C516 /* PBXTargetDependency */,
 			);
 			name = PadBuddy;
 			productName = PadBuddy;
-			productReference = E47B76CEEC5772CA5A51EA6D /* PadBuddy.app */;
+			productReference = 5593F9A72A70F314CF55E3D2 /* PadBuddy.app */;
 			productType = "com.apple.product-type.application";
 		};
-		B67ECA5AF2F05E8BDFBF68AE /* PadBuddyWidget */ = {
+		7CEFB27605494F96C555BFA0 /* PadBuddyWidget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A72319D14E8F4D8F217EC692 /* Build configuration list for PBXNativeTarget "PadBuddyWidget" */;
+			buildConfigurationList = E9A105220683621EE0629F80 /* Build configuration list for PBXNativeTarget "PadBuddyWidget" */;
 			buildPhases = (
-				B6207D3CA83F5A3F64C6174E /* Sources */,
-				246054F3C1A5A51E0A374A91 /* Frameworks */,
-				5B45393902CE6102BF87CC7B /* Resources */,
+				8BF877C958F6A753221925E5 /* Sources */,
+				E094629106056F428D303F4F /* Frameworks */,
+				2A7133D3C70F79F6849D1039 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -486,19 +468,37 @@
 			);
 			name = PadBuddyWidget;
 			productName = PadBuddyWidget;
-			productReference = 4B1CD4E3DD39B76F21DF5889 /* PadBuddyWidget.appex */;
+			productReference = B1A6FC0B2AEAF3852DDBDC00 /* PadBuddyWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
+		};
+		B7162F36EDDED386E00000A9 /* PadBuddyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EFEF587661A5EEB4E2AA6A8 /* Build configuration list for PBXNativeTarget "PadBuddyTests" */;
+			buildPhases = (
+				4F1C687544C3575543B39162 /* Sources */,
+				B02131FE12AA72D662A07A3C /* Frameworks */,
+				A15C7304C9A3504EDD6F9E65 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ADAA49D95EDC0E4DBC1A8AE5 /* PBXTargetDependency */,
+			);
+			name = PadBuddyTests;
+			productName = PadBuddyTests;
+			productReference = 2E5613EABB67ECDF40AD9357 /* PadBuddyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		6DEF87B8FC736295DF91ACC9 /* Project object */ = {
+		FB10927FBD6E722F38CB457A /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = 947BB363FD04854F18F59AB4 /* Build configuration list for PBXProject "PadBuddy" */;
+			buildConfigurationList = 7CBE7526BFBCAE0E94C75AB5 /* Build configuration list for PBXProject "PadBuddy" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = de;
 			hasScannedForEncodings = 0;
@@ -506,423 +506,184 @@
 				de,
 				Base,
 			);
-			mainGroup = F4953197A31EBD2887301557;
+			mainGroup = E6B423DB835C457194B29AFF;
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 100;
-			productRefGroup = E1425442BDD69834EC9536C6 /* Products */;
+			productRefGroup = 79E6248643142C85B456E64C /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A41C1B7E89C8A10E19BB546A /* PadBuddy */,
-				73481360DC2CC48425771FBA /* PadBuddyWatch */,
-				B67ECA5AF2F05E8BDFBF68AE /* PadBuddyWidget */,
-				3EA33EAAC11C4D146C8B0E36 /* PadBuddyTests */,
+				4B1BFCD6E7F59AFD6164BF80 /* PadBuddy */,
+				1E941025A1BD4FAEE1F6FA38 /* PadBuddyWatch */,
+				7CEFB27605494F96C555BFA0 /* PadBuddyWidget */,
+				B7162F36EDDED386E00000A9 /* PadBuddyTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		517F974A01FDFC80D070D480 /* Resources */ = {
+		18D83EEF8A5F7AFF75C2CD5D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F1BE5E16CEC4B17562030FCC /* Assets.xcassets in Resources */,
+				F992126F2783A7D2A4BF7882 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		5B45393902CE6102BF87CC7B /* Resources */ = {
+		2A7133D3C70F79F6849D1039 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E12095F357AB6E6E9DCBEDAA /* PrivacyInfo.xcprivacy in Resources */,
+				9DFB834CA94DD98705244C99 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		9949F2198C6735E665F0B748 /* Resources */ = {
+		3A3F2E2B0D825C26A76FD4B7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C7FEE34E46D9A1141A5FA912 /* Assets.xcassets in Resources */,
-				293094E79720A8AE149279F0 /* PrivacyInfo.xcprivacy in Resources */,
-				6BBC664868BB83E8806FACFC /* CHANGELOG.md in Resources */,
+				C4539E2C5EDAA9757E3056BB /* Assets.xcassets in Resources */,
+				693B308BAB8549D0FE760FD8 /* PrivacyInfo.xcprivacy in Resources */,
+				57DB3C6105342CB14C7AD6F3 /* CHANGELOG.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		9BD2E54ABE2138C50424E80E /* Resources */ = {
+		A15C7304C9A3504EDD6F9E65 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				9F39D4CE992B5EA05D8E3F0C /* Assets.xcassets in Resources */,
-				3EC7385B9B413EE311891FF8 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		3A68A997EA0BAB33C43671C7 /* Sources */ = {
+		2BF10E3220C00DD8765E8DA9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				334601D0C841C9A9EB3FCE03 /* BeltControl.swift in Sources */,
-				069D878C64664AC6EC3DE37F /* BeltProtocol.swift in Sources */,
-				222A8620E1511C328C4D981F /* BeltReport.swift in Sources */,
-				8B7D9E6CB3D60C9833A001AF /* BeltScanner.swift in Sources */,
-				F14D8CA3FA60F2E7336865CD /* BeltSession.swift in Sources */,
-				25F2817CB04A8D9EE54A24E9 /* BeltWalk.swift in Sources */,
-				591A133C1D654E360A376593 /* DayStepsReader.swift in Sources */,
-				73E393DF2F0630B16F99F69D /* DemoBelt.swift in Sources */,
-				28A081A1E5E4D469EDB8B6BA /* HealthExport.swift in Sources */,
-				EF2A152AF79D191B577E8F1C /* HealthPlan.swift in Sources */,
-				905F365A756231D0CE7AC754 /* HealthSteps.swift in Sources */,
-				0AACC62748C90DC8235C6246 /* LJJControl.swift in Sources */,
-				C2BE79B14D0F6BA212717F45 /* LiveWalk.swift in Sources */,
-				10092D9D42233AA3260100DC /* ManualBelt.swift in Sources */,
-				9DEE1882DDD8096BA9C21C44 /* Release.swift in Sources */,
-				32301BC80D9575D8709EC867 /* Support.swift in Sources */,
-				3C19FA3D9EE641AB644C8A80 /* WalkBelt.swift in Sources */,
-				36FAE3020DCB7F97D73FD42F /* WalkCenter.swift in Sources */,
-				519C2347846B7271E2D7CB06 /* WalkStore.swift in Sources */,
-				BDFB03806D0F89292C50ECD2 /* WatchLink.swift in Sources */,
-				41DE8A50AF3DD42EC4C2FF08 /* PadBuddyApp.swift in Sources */,
-				8DEC91A1F438511D6462DB39 /* BeltView.swift in Sources */,
-				F323CC12824DFAA141BCAEA0 /* BeltWalkView.swift in Sources */,
-				274F49DA775B02667D128E32 /* DetailView.swift in Sources */,
-				1B21E84904C98F6F77F70000 /* HealthCard.swift in Sources */,
-				7788D3A62B1C407078F3E763 /* HealthSummary.swift in Sources */,
-				B0EA6C5EF116556AF4C73CDA /* NewsView.swift in Sources */,
-				59732062C447C03671EAC4B4 /* SettingsView.swift in Sources */,
-				6905F87EB3A70D914D4F0B78 /* SetupView.swift in Sources */,
-				264AB28D7DD95891B31761AE /* StepsCard.swift in Sources */,
-				0E60D5A48EFF626F98DB0F99 /* TodayView.swift in Sources */,
-				B7E8C1FFC15FB1A7DE58D045 /* WalkLayout.swift in Sources */,
-				5D2BE1B638C546406A8FDDF5 /* DaySteps.swift in Sources */,
-				4AC88D712C79645B784A75E7 /* StepsBoard.swift in Sources */,
-				124874BFB4DAD747692F4C04 /* WalkActivity.swift in Sources */,
-				93C11AC25FFD5777C694E151 /* WalkStatus.swift in Sources */,
-				D55577C86A77863365CE6DF8 /* Components.swift in Sources */,
-				057C46FD84475041847129EA /* Format.swift in Sources */,
-				557585AD652F3E2D9F2AD8EF /* PulseRule.swift in Sources */,
-				A3006DF714F9F809056CFD5A /* Theme.swift in Sources */,
-				2AC08E54E722407E29C26775 /* Walk.swift in Sources */,
-				8386F72A313412F16128E29B /* WalkMath.swift in Sources */,
-				8D301E8392B4E74DF5334144 /* WalkSnapshot.swift in Sources */,
+				499C1937F651F738C22685DF /* PadBuddyWatchApp.swift in Sources */,
+				D12DEF0A64CBA5ABE7F98619 /* PhoneLink.swift in Sources */,
+				9BD745BCD4869C9D726E9098 /* PulseMeter.swift in Sources */,
+				3FB300900DE11CF1F809E312 /* WatchDelegate.swift in Sources */,
+				E8137B5DA893CE01EA85D582 /* WatchDoneView.swift in Sources */,
+				19F3DC42D6B697F28C8F977A /* WatchScreen.swift in Sources */,
+				6AC140BAA10884998BB2C2EB /* WatchStartView.swift in Sources */,
+				CF138037CD88AFC22BAF1E4C /* WatchWalkView.swift in Sources */,
+				FBE3B436517BDB55C7D64D54 /* Components.swift in Sources */,
+				8CEC9C0320A422BBF8CB16AB /* Format.swift in Sources */,
+				9782BEC8BC34983C61EB5E1C /* PulseRule.swift in Sources */,
+				F2D120ADA795E6688288BD4C /* Theme.swift in Sources */,
+				B50DE739F542A7100AC1DED3 /* Walk.swift in Sources */,
+				04B35B47F40B1FB27181BC80 /* WalkMath.swift in Sources */,
+				6310AB43B8A492A008CE7D28 /* WalkSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		6ACA08CCE87AF124613203D4 /* Sources */ = {
+		4F1C687544C3575543B39162 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4A540F60DD068EC6CD8B8A92 /* PadBuddyWatchApp.swift in Sources */,
-				0726A57D150F37DC7D99B94E /* PhoneLink.swift in Sources */,
-				90DCC40E5DF959B146FF1F30 /* PulseMeter.swift in Sources */,
-				1196EA69538BDE22445C67F1 /* WatchDelegate.swift in Sources */,
-				287F63F5395124BEF2AEF34C /* WatchDoneView.swift in Sources */,
-				01991C678D8C35933F0BF82D /* WatchScreen.swift in Sources */,
-				E7024AFB1929C5759F202094 /* WatchStartView.swift in Sources */,
-				315D1AD029C73106224898FA /* WatchWalkView.swift in Sources */,
-				96FFA5CF0B9DFBBEF3D1414A /* Components.swift in Sources */,
-				1E38A7EE65694686C69A50F4 /* Format.swift in Sources */,
-				D0C80FF08E49C22E94D3B3CC /* PulseRule.swift in Sources */,
-				45329D4167A015C0B78DDF03 /* Theme.swift in Sources */,
-				292E48EAF1EA65DA3185D5C3 /* Walk.swift in Sources */,
-				1BFB21FC96D3B9FB4C6808A3 /* WalkMath.swift in Sources */,
-				3D60105F68F6C2706F13D015 /* WalkSnapshot.swift in Sources */,
+				F0E8A7D85D48ABD67F5B811B /* PadBuddyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		97D3370F86FDD141143883C5 /* Sources */ = {
+		6D326643FB769F59517F338A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				51D2C16D4F9FEFD29898156B /* PadBuddyTests.swift in Sources */,
+				972FDD2B5366BE4BF4E42216 /* BeltControl.swift in Sources */,
+				C97E74254CF7F0F4D755ABCA /* BeltProtocol.swift in Sources */,
+				B20301A41057020D3A0882C4 /* BeltReport.swift in Sources */,
+				E99F75D90B58849B8930C7F7 /* BeltScanner.swift in Sources */,
+				C0A75DE0C24CAAF7263296AB /* BeltSession.swift in Sources */,
+				86579E5EC37488137DE6D492 /* BeltWalk.swift in Sources */,
+				8E24FB1C3653E71B3B7D5C6F /* DayStepsReader.swift in Sources */,
+				2D9BAAF1BE57749596AD3897 /* DemoBelt.swift in Sources */,
+				D266C73B503BF90AD08A1BA6 /* HealthExport.swift in Sources */,
+				F472F461D250C609BDFFEDE1 /* HealthPlan.swift in Sources */,
+				D62285A9D03EDE0FBC45BE80 /* HealthSteps.swift in Sources */,
+				C4C45598FDDC5B691C9F58D9 /* LJJControl.swift in Sources */,
+				9441B68AB3DE51A9CDB8646D /* LiveWalk.swift in Sources */,
+				406EE368650E682FFC0CBDF7 /* ManualBelt.swift in Sources */,
+				D0EC280B801C32F8FE945B8A /* Release.swift in Sources */,
+				120CE208F11F90E644675762 /* Support.swift in Sources */,
+				4918A04D2F177DD5E7AD9AD9 /* WalkBelt.swift in Sources */,
+				04123D5610C8E9A7DD356042 /* WalkCenter.swift in Sources */,
+				030939C4DF9A87A7CB15B65A /* WalkStore.swift in Sources */,
+				84CCA50D4671E8A9BB2EA735 /* WatchLink.swift in Sources */,
+				DCBA76F9401EFF296B4BAF05 /* PadBuddyApp.swift in Sources */,
+				CA5F28FD49BF62B87001CC51 /* BeltView.swift in Sources */,
+				71A63AF794324D34EFE2225A /* BeltWalkView.swift in Sources */,
+				57217D5C29817A7082A37B4C /* DetailView.swift in Sources */,
+				3304F381E2EC381FF3C6E78F /* HealthCard.swift in Sources */,
+				AF4EA912FFAC8550445D01D3 /* HealthSummary.swift in Sources */,
+				2AB17D499252E2C52962DA8F /* NewsView.swift in Sources */,
+				443872ECA6F31D92D1BBA422 /* SettingsView.swift in Sources */,
+				73914F94CC7A22D1F251E34B /* SetupView.swift in Sources */,
+				24AB15DE4B6BCF30C2EF247D /* StepsCard.swift in Sources */,
+				1D861031DB5B0BEA5B6E207D /* TodayView.swift in Sources */,
+				9BAFE7C32ABC5B5E6480AE66 /* WalkLayout.swift in Sources */,
+				3FE4E3688E08403FE770268A /* DaySteps.swift in Sources */,
+				2A097433ED4D27C2F37ED20B /* StepsBoard.swift in Sources */,
+				F47A8AFB34D9E15B41AD01D8 /* WalkActivity.swift in Sources */,
+				E0AB4564D0E3338DDCEC86FB /* WalkStatus.swift in Sources */,
+				BEB7B2EDDBBA12B8B8316DE2 /* Components.swift in Sources */,
+				82B183150ABAF334B99936E3 /* Format.swift in Sources */,
+				43AAEABABB798AE071CF5B0F /* PulseRule.swift in Sources */,
+				252C7DCA7F6B8B99D5F3787E /* Theme.swift in Sources */,
+				7CA7C8796F7CE9B20A4B481F /* Walk.swift in Sources */,
+				7531857F0121259B439EA729 /* WalkMath.swift in Sources */,
+				C7B69C2D8C4A4D9DE0C8D3FA /* WalkSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B6207D3CA83F5A3F64C6174E /* Sources */ = {
+		8BF877C958F6A753221925E5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				328316DE47C2902BC01385C2 /* DayStepsWidget.swift in Sources */,
-				F07755C996D6F9D5084C61A1 /* WalkActivityWidget.swift in Sources */,
-				90963775537F3B3D4B74536A /* DaySteps.swift in Sources */,
-				625E6F6C011AA986BCD6719F /* StepsBoard.swift in Sources */,
-				B4409A9EFED2BA27D8A28676 /* WalkActivity.swift in Sources */,
-				7C14E3B97829669603EE03FB /* WalkStatus.swift in Sources */,
-				50233ED68F4FE47A009F4761 /* Components.swift in Sources */,
-				890AE3E412EE7715BD479211 /* Format.swift in Sources */,
-				BB01A1ED70EB32547B478300 /* PulseRule.swift in Sources */,
-				5D88FD175B3A8E61D6610C85 /* Theme.swift in Sources */,
-				F84469065E4EED8BE463B3E8 /* Walk.swift in Sources */,
-				F5DEBC1D4F634205DA34CDB0 /* WalkMath.swift in Sources */,
-				FF24191DF9D233B8D857807E /* WalkSnapshot.swift in Sources */,
+				1FF663C0AF6239CB28C4CA57 /* DayStepsWidget.swift in Sources */,
+				316E6FD4E1C3A8B334C5375C /* WalkActivityWidget.swift in Sources */,
+				F41A34C206CC5A0FF54A1E12 /* DaySteps.swift in Sources */,
+				62290C1EC56F158A7DB90FB1 /* StepsBoard.swift in Sources */,
+				45E3412016C0D2716AFF1F02 /* WalkActivity.swift in Sources */,
+				BB5E5BF6A6AAEFA1DDA1E9A4 /* WalkStatus.swift in Sources */,
+				60AB88F197B22A8C740EE371 /* Components.swift in Sources */,
+				BCC8CB93872778683E58044D /* Format.swift in Sources */,
+				3C7D3B22E3CDA2C3C4837968 /* PulseRule.swift in Sources */,
+				506BF41FECCA7C8461B6A96D /* Theme.swift in Sources */,
+				8E6EE95EB50F9C0F4ACEB60F /* Walk.swift in Sources */,
+				DD9A01EA60722C6E7DC6C3C9 /* WalkMath.swift in Sources */,
+				6AE76C32E601621A32951BC4 /* WalkSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		6E99BBE7C5BD36A1F3DD016A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = PadBuddy;
-			target = A41C1B7E89C8A10E19BB546A /* PadBuddy */;
-			targetProxy = F6BB634569BD11482C093A6D /* PBXContainerItemProxy */;
-		};
-		80BD21D1FDCFA302C12A1744 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			name = PadBuddyWidget;
-			target = B67ECA5AF2F05E8BDFBF68AE /* PadBuddyWidget */;
-			targetProxy = BFC3BFBFAC412C72B9782257 /* PBXContainerItemProxy */;
-		};
-		A7A5CDCF78E6E84B1D3D8735 /* PBXTargetDependency */ = {
+		0A437005F4F4C94973B27C3F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = PadBuddyWatch;
-			target = 73481360DC2CC48425771FBA /* PadBuddyWatch */;
-			targetProxy = 60196644A6D3892FAFDE50A8 /* PBXContainerItemProxy */;
+			target = 1E941025A1BD4FAEE1F6FA38 /* PadBuddyWatch */;
+			targetProxy = 4005092CE833A876610DA636 /* PBXContainerItemProxy */;
+		};
+		ADAA49D95EDC0E4DBC1A8AE5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PadBuddy;
+			target = 4B1BFCD6E7F59AFD6164BF80 /* PadBuddy */;
+			targetProxy = 7B20B3EC2867791E8B7588CD /* PBXContainerItemProxy */;
+		};
+		DCE8F44D374348BD0DA4C516 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PadBuddyWidget;
+			target = 7CEFB27605494F96C555BFA0 /* PadBuddyWidget */;
+			targetProxy = B47AB9F1AC0334FB649F40AF /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		13F0341272CA2F0A1D731D28 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = Widget/PadBuddyWidget.entitlements;
-				INFOPLIST_FILE = Widget/Info.plist;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Das Widget zeigt Deine Schritte von heute.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Das Widget schreibt nichts in Apple Health, das macht nur die App.";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.widget;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		1447BED9FDAB6C2100FBD18A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.tests;
-				SDKROOT = iphoneos;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PadBuddy.app/PadBuddy";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		2CB3A4637DF5E8A738414CBE /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = App/PadBuddy.entitlements;
-				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy prüft, ob zur selben Zeit schon ein Training oder Schritte gespeichert sind, damit nichts doppelt zählt, und zeigt Deine Schritte von heute.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PadBuddy speichert Deine Trainings auf dem Laufband mit Dauer, Strecke und Kalorien und ergänzt fehlende Schritte.";
-				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		47AE244236023BBD23E00092 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				CODE_SIGN_STYLE = Automatic;
-				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = ENA44A52PQ;
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = PadBuddy;
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.25.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Release;
-		};
-		665C1428A6F450110D26A763 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = Widget/PadBuddyWidget.entitlements;
-				INFOPLIST_FILE = Widget/Info.plist;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Das Widget zeigt Deine Schritte von heute.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Das Widget schreibt nichts in Apple Health, das macht nur die App.";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.widget;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		68E29E895B01ECC7F7B38702 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = App/PadBuddy.entitlements;
-				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy prüft, ob zur selben Zeit schon ein Training oder Schritte gespeichert sind, damit nichts doppelt zählt, und zeigt Deine Schritte von heute.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PadBuddy speichert Deine Trainings auf dem Laufband mit Dauer, Strecke und Kalorien und ergänzt fehlende Schritte.";
-				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy;
-				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		764DC3C7D53C0615F46A2550 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Watch/PadBuddyWatch.entitlements;
-				INFOPLIST_FILE = Watch/Info.plist;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy zeigt während des Trainings Deinen aktuellen Puls.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Um den Puls laufend zu messen, startet PadBuddy auf der Watch ein Training. Gespeichert wird Dein Training nur auf dem iPhone.";
-				INFOPLIST_KEY_WKApplication = YES;
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.zotter.padbuddy;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.watchkitapp;
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Debug;
-		};
-		76B424BB1929E8AF25FCA822 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Watch/PadBuddyWatch.entitlements;
-				INFOPLIST_FILE = Watch/Info.plist;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy zeigt während des Trainings Deinen aktuellen Puls.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Um den Puls laufend zu messen, startet PadBuddy auf der Watch ein Training. Gespeichert wird Dein Training nur auf dem iPhone.";
-				INFOPLIST_KEY_WKApplication = YES;
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.zotter.padbuddy;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.watchkitapp;
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				TARGETED_DEVICE_FAMILY = 4;
-				VALIDATE_PRODUCT = YES;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Release;
-		};
-		CC0E02390CFD3196271A8EF9 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.tests;
-				SDKROOT = iphoneos;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PadBuddy.app/PadBuddy";
-			};
-			name = Debug;
-		};
-		CD652ABF17FD53F300F4172F /* Debug */ = {
+		01D2B46E1E0BB63957D023F3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -980,7 +741,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = PadBuddy;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.25.0;
+				MARKETING_VERSION = 0.25.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -992,55 +753,294 @@
 			};
 			name = Debug;
 		};
+		14C808C008203E27203F9F33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Widget/PadBuddyWidget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Das Widget zeigt Deine Schritte von heute.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Das Widget schreibt nichts in Apple Health, das macht nur die App.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		4BAA5EE67385B383756D0C28 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.tests;
+				SDKROOT = iphoneos;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PadBuddy.app/PadBuddy";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4CA034B1423DCD1FBA73691E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = App/PadBuddy.entitlements;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy prüft, ob zur selben Zeit schon ein Training oder Schritte gespeichert sind, damit nichts doppelt zählt, und zeigt Deine Schritte von heute.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PadBuddy speichert Deine Trainings auf dem Laufband mit Dauer, Strecke und Kalorien und ergänzt fehlende Schritte.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		4DAEB1F7FE0B4741DBACFCAF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = App/PadBuddy.entitlements;
+				INFOPLIST_FILE = App/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "PadBuddy sucht Dein Laufband, liest seine Werte und steuert es, wenn Du es antippst.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy prüft, ob zur selben Zeit schon ein Training oder Schritte gespeichert sind, damit nichts doppelt zählt, und zeigt Deine Schritte von heute.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PadBuddy speichert Deine Trainings auf dem Laufband mit Dauer, Strecke und Kalorien und ergänzt fehlende Schritte.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		750A3786300737D53C7AB71C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = ENA44A52PQ;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PadBuddy;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.25.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		90E85970370D23D1748D78AF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Watch/PadBuddyWatch.entitlements;
+				INFOPLIST_FILE = Watch/Info.plist;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy zeigt während des Trainings Deinen aktuellen Puls.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Um den Puls laufend zu messen, startet PadBuddy auf der Watch ein Training. Gespeichert wird Dein Training nur auf dem iPhone.";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.zotter.padbuddy;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		925AEF5A8A7DD356338F5220 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Watch/PadBuddyWatch.entitlements;
+				INFOPLIST_FILE = Watch/Info.plist;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PadBuddy zeigt während des Trainings Deinen aktuellen Puls.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Um den Puls laufend zu messen, startet PadBuddy auf der Watch ein Training. Gespeichert wird Dein Training nur auf dem iPhone.";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.zotter.padbuddy;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		C32E71E9C20A5DCD3D386F42 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.tests;
+				SDKROOT = iphoneos;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PadBuddy.app/PadBuddy";
+			};
+			name = Debug;
+		};
+		FA99EF1B7CF141FE5C1E2113 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Widget/PadBuddyWidget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Das Widget zeigt Deine Schritte von heute.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Das Widget schreibt nichts in Apple Health, das macht nur die App.";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zotter.padbuddy.widget;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		62F89E70871F891BC766B004 /* Build configuration list for PBXNativeTarget "PadBuddyTests" */ = {
+		7CBE7526BFBCAE0E94C75AB5 /* Build configuration list for PBXProject "PadBuddy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				1447BED9FDAB6C2100FBD18A /* Release */,
-				CC0E02390CFD3196271A8EF9 /* Debug */,
+				01D2B46E1E0BB63957D023F3 /* Debug */,
+				750A3786300737D53C7AB71C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		8996D2DAB7D4D7A264E32635 /* Build configuration list for PBXNativeTarget "PadBuddyWatch" */ = {
+		9EFEF587661A5EEB4E2AA6A8 /* Build configuration list for PBXNativeTarget "PadBuddyTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				76B424BB1929E8AF25FCA822 /* Release */,
-				764DC3C7D53C0615F46A2550 /* Debug */,
+				4BAA5EE67385B383756D0C28 /* Release */,
+				C32E71E9C20A5DCD3D386F42 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		947BB363FD04854F18F59AB4 /* Build configuration list for PBXProject "PadBuddy" */ = {
+		A187AC96F86045154529CFCD /* Build configuration list for PBXNativeTarget "PadBuddyWatch" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				CD652ABF17FD53F300F4172F /* Debug */,
-				47AE244236023BBD23E00092 /* Release */,
+				90E85970370D23D1748D78AF /* Release */,
+				925AEF5A8A7DD356338F5220 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A72319D14E8F4D8F217EC692 /* Build configuration list for PBXNativeTarget "PadBuddyWidget" */ = {
+		A4ADD94C90B03386052B3B76 /* Build configuration list for PBXNativeTarget "PadBuddy" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				13F0341272CA2F0A1D731D28 /* Release */,
-				665C1428A6F450110D26A763 /* Debug */,
+				4CA034B1423DCD1FBA73691E /* Release */,
+				4DAEB1F7FE0B4741DBACFCAF /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		FA6C3E5C385A382C4DA84415 /* Build configuration list for PBXNativeTarget "PadBuddy" */ = {
+		E9A105220683621EE0629F80 /* Build configuration list for PBXNativeTarget "PadBuddyWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2CB3A4637DF5E8A738414CBE /* Release */,
-				68E29E895B01ECC7F7B38702 /* Debug */,
+				FA99EF1B7CF141FE5C1E2113 /* Release */,
+				14C808C008203E27203F9F33 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = 6DEF87B8FC736295DF91ACC9 /* Project object */;
+	rootObject = FB10927FBD6E722F38CB457A /* Project object */;
 }

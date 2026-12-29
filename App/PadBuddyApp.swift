@@ -96,8 +96,8 @@ struct RootView: View {
         }
         .onChange(of: center.session == nil) { _, isOver in
             if isOver {
-                if let record = center.finished, record.id != shownRecord { path = [record.id] }
-                shownRecord = center.finished?.id
+                if let record = center.ended, record.id != shownRecord { path = [record.id] }
+                shownRecord = center.ended?.id
             } else {
                 // Started on the watch while something else was open here.
                 sheet = nil

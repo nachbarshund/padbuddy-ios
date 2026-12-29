@@ -102,7 +102,7 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertNil(belt.message)
 
         let end = begin.addingTimeInterval(5000)
-        let record = try XCTUnwrap(walk.demoRecord(end: end))
+        let record = try XCTUnwrap(walk.demoSummary(end: end))
         XCTAssertFalse(record.isReal)
         XCTAssertNil(HealthPlan(record), "Never in Health")
         XCTAssertEqual(record.end, end)
@@ -692,6 +692,8 @@ final class PadBuddyTests: XCTestCase {
         for second in 0...10 { walk.received(seconds: second, speed: 1, now: Date(timeIntervalSinceReferenceDate: Double(second))) }
         XCTAssertEqual(walk.seconds, 10)
         XCTAssertNil(walk.record)
+        XCTAssertEqual(walk.summary?.seconds, 10, "The end still shows it")
+        XCTAssertNil(BeltWalk(body: person).summary)
     }
 
     func testLJJStopDuringTheCountdown() {

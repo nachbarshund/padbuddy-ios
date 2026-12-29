@@ -10,6 +10,8 @@ final class WalkCenter {
     private(set) var session: BeltSession?
     /// The last walk that was saved since the app started.
     private(set) var finished: WalkRecord?
+    /// The last walk that has ended, for the screen that follows. Not saved if it was too short.
+    private(set) var ended: WalkRecord?
     /// The test screen shows the treadmill, a running belt does not open the walk then.
     @ObservationIgnored var isTesting = false
 
@@ -93,7 +95,11 @@ final class WalkCenter {
     }
 
     private func finish() {
-        if let record = close() {
+        let summary = session?.summary
+        let record = close()
+        // The demo counts its times back from now, so the saved one is the right one.
+        ended = record ?? summary
+        if let record {
             add(record)
             finished = record
             daySteps.passOn(store.records, live: [], isUrgent: true)
@@ -112,6 +118,7 @@ final class WalkCenter {
         store.delete(record.id)
         // The watch still shows the last walk.
         if finished?.id == record.id { finished = nil }
+        if ended?.id == record.id { ended = nil }
         watch?.update()
         if record.isReal {
             Task {

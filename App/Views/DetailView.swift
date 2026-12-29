@@ -19,7 +19,9 @@ struct DetailView: View {
             if isDeleting {
                 ProgressView("Wird gelöscht …").padding(.top, 120).frame(maxWidth: .infinity)
             } else if let record = store.record(id) {
-                content(record)
+                content(record, isSaved: true)
+            } else if let record = center.ended, record.id == id {
+                content(record, isSaved: false)
             }
         }
         .alert("Einheit löschen?", isPresented: asks, presenting: question) { question in
@@ -51,7 +53,7 @@ struct DetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func content(_ record: WalkRecord) -> some View {
+    private func content(_ record: WalkRecord, isSaved: Bool) -> some View {
         VStack(alignment: .leading, spacing: 24) {
             Text("\(Format.day(record.start)), \(Format.time(record.start)) bis \(Format.time(record.end))")
                 .font(.system(size: 20, weight: .bold))
@@ -71,7 +73,19 @@ struct DetailView: View {
                 value(.steps, "Kadenz", Format.whole(record.cadence), "/min")
                 value(.stepLength, "Schrittlänge", Format.whole(record.stepLengthCm), "cm")
             }
-            if record.isReal {
+            if !isSaved {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        if !record.isReal { DemoBadge() }
+                        Text("Nicht gespeichert").font(.system(size: 18, weight: .bold))
+                    }
+                    Text("PadBuddy speichert ein Training erst ab \(Format.whole(BeltWalk.shortest)) Sekunden. Dieses hier war kürzer und kommt weder in Deine Einheiten noch in Apple Health.")
+                        .font(.system(size: 15)).foregroundStyle(Theme.label)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
+            } else if record.isReal {
                 HealthSummary(record: record)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
@@ -85,11 +99,13 @@ struct DetailView: View {
                 .padding(20)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
             }
-            Button("Einheit löschen") { ask(record) }
-                .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
-                // While PadBuddy writes, nobody can say yet what will be in Health.
-                .disabled(health.isWorking)
-                .opacity(health.isWorking ? 0.5 : 1)
+            if isSaved {
+                Button("Einheit löschen") { ask(record) }
+                    .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
+                    // While PadBuddy writes, nobody can say yet what will be in Health.
+                    .disabled(health.isWorking)
+                    .opacity(health.isWorking ? 0.5 : 1)
+            }
         }
         .padding(20)
         .readableWidth()

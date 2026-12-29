@@ -90,17 +90,23 @@ struct BeltWalk: Codable, Equatable {
         segments.append(current)
     }
 
+    /// Shorter walks are only shown at their end and not saved.
+    static let shortest = 30.0
+
     /// Nil if it was too short to keep.
-    var record: WalkRecord? {
-        guard seconds >= 30, let start = segments.first?.start else { return nil }
+    var record: WalkRecord? { seconds >= Self.shortest ? summary : nil }
+
+    /// What the end shows, also of a very short walk. Nil if nobody has walked at all.
+    var summary: WalkRecord? {
+        guard seconds > 0, let start = segments.first?.start else { return nil }
         return WalkRecord(start: start, seconds: seconds, speed: kilometers / (seconds / 3600), steps: steps,
                           kilometers: kilometers, calories: calories, source: .belt, segments: segments)
     }
 
     /// The same walk from the simulated belt. Without segments, and marked, so it can never reach Apple Health.
     /// Its clock may have run faster, so the times are counted back from the real end.
-    func demoRecord(end: Date) -> WalkRecord? {
-        guard var record else { return nil }
+    func demoSummary(end: Date) -> WalkRecord? {
+        guard var record = summary else { return nil }
         record.source = .demo
         record.segments = nil
         record.start = end.addingTimeInterval(-record.seconds)
