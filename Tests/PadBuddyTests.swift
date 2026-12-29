@@ -736,6 +736,40 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(DaySteps.ringText(4166.7), "Heute ca. 4.167 Schritte")
     }
 
+    func testStepsNoteForTheWidget() throws {
+        let midnight = Calendar.current.startOfDay(for: Date(timeIntervalSinceReferenceDate: 800_000_000))
+        func after(_ seconds: Double) -> Date { midnight.addingTimeInterval(seconds) }
+        let walk = [WalkSegment(start: after(36_000), end: after(36_060), speed: 4, steps: 100, kilometers: 0.07, calories: 3)]
+        let part = try XCTUnwrap(DaySteps.Part(walk, since: midnight))
+        let early = DaySteps(midnight: midnight, health: 3000, counted: [:], read: after(35_000))
+        let late = DaySteps(midnight: midnight, health: 3040, counted: [part.start: 40], read: after(37_000))
+
+        // Health catches up later, and the total stays the same.
+        XCTAssertEqual(StepsNote(day: early, parts: [part], date: after(36_060)).steps, 3100)
+        let note = StepsNote(day: late, parts: [part], date: after(37_000))
+        XCTAssertEqual(note.steps, 3100)
+        XCTAssertEqual(try JSONDecoder().decode(StepsNote.self, from: JSONEncoder().encode(note)), note)
+
+        XCTAssertEqual(StepsNote.newer(early, late), late)
+        XCTAssertEqual(StepsNote.newer(late, early), late)
+        XCTAssertEqual(StepsNote.newer(nil, early), early)
+        XCTAssertNil(StepsNote.newer(nil, nil))
+
+        XCTAssertTrue(note.isCurrent(at: after(80_000)))
+        XCTAssertFalse(note.isCurrent(at: after(100_000)), "Not yesterday's steps on a new day")
+        let tomorrow = DaySteps(midnight: after(86_400), health: 10, counted: [:])
+        XCTAssertEqual(tomorrow.total([part]), 10, "Nor yesterday's walk")
+    }
+
+    func testStepsPacerSparesTheUpdates() {
+        var pacer = StepsPacer()
+        XCTAssertTrue(pacer.isDue(100, now: start, isUrgent: false))
+        XCTAssertFalse(pacer.isDue(200, now: start.addingTimeInterval(299), isUrgent: false))
+        XCTAssertTrue(pacer.isDue(200, now: start.addingTimeInterval(300), isUrgent: false))
+        XCTAssertTrue(pacer.isDue(210, now: start.addingTimeInterval(301), isUrgent: true), "The end of a walk")
+        XCTAssertFalse(pacer.isDue(210.2, now: start.addingTimeInterval(900), isUrgent: true), "Nothing new")
+    }
+
     func testFormat() {
         XCTAssertEqual(Format.whole(4166.7), "4.167")
         XCTAssertEqual(Format.speed(4), "4,0")

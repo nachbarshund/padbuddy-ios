@@ -4,9 +4,9 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Aufbau
 
-- `App/` iPhone-App, `Watch/` Watch-App, `Shared/` von beiden genutzt (Rechenlogik, Training, Farben, Bausteine), `Widget/` Erweiterung für die Live-Aktivität, `Activity/` von iPhone-App und Erweiterung genutzt, `Tests/`
+- `App/` iPhone-App, `Watch/` Watch-App, `Shared/` von beiden genutzt (Rechenlogik, Training, Farben, Bausteine), `Widget/` Erweiterung für die Live-Aktivität und das Schritte-Widget, `Activity/` von iPhone-App und Erweiterung genutzt, `Tests/`
 - `PadBuddy.xcodeproj` wird aus den Ordnern erzeugt und eingecheckt. Nach jeder neuen, verschobenen oder gelöschten Datei und nach jeder Änderung an `VERSION`: `ruby Tools/generate_project.rb`. Einstellungen im Skript ändern, nicht in Xcode, sonst gehen sie beim nächsten Erzeugen verloren.
-- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy`, `com.zotter.padbuddy.watchkitapp` und `com.zotter.padbuddy.widget`. Eine neue Bundle ID muss Christopher erst bei Apple registrieren, sonst scheitert der Export in Xcode Cloud. Die Watch-App steckt in der iPhone-App. iPhone- und Watch-App haben die Capability HealthKit (`App/PadBuddy.entitlements`, `Watch/PadBuddyWatch.entitlements`).
+- Schema `PadBuddy`, Bundle IDs `com.zotter.padbuddy`, `com.zotter.padbuddy.watchkitapp` und `com.zotter.padbuddy.widget`. Eine neue Bundle ID muss Christopher erst bei Apple registrieren, sonst scheitert der Export in Xcode Cloud. Die Watch-App steckt in der iPhone-App. iPhone-App, Watch-App und Erweiterung haben die Capability HealthKit, iPhone-App und Erweiterung dazu die App Group `group.com.zotter.padbuddy` (`App/PadBuddy.entitlements`, `Watch/PadBuddyWatch.entitlements`, `Widget/PadBuddyWidget.entitlements`). Auch neue Capabilities muss Christopher erst bei Apple einschalten.
 - `Shared/WalkMath.swift` ist die Formel der Web-App `walking-pad-step-calculator`. Änderungen dort und hier gleich halten.
 - App-Icon: `python3 Tools/make_icon.py`
 
@@ -57,6 +57,12 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Bleiben Meldungen 30 Sekunden aus, zeigt die Aktivität „Keine Verbindung“ und keinen Stopp-Knopf mehr, damit niemand sich darauf verlässt. Einen Start-Knopf gibt es dort nie, weil Start eine Bestätigung braucht.
 - Auf der Watch zeigt watchOS dieselbe Aktivität. Ab iOS 18 und watchOS 11 zeichnet `WatchCard` dort Zeit und Schritte (`supplementalActivityFamilies([.small])`), ohne Knopf, weil CarPlay dieselbe Ansicht nutzt. Bei gesenktem Handgelenk kommen neue Werte verspätet an: Die Zeit läuft im System weiter, alte Schritte tragen „zuletzt“.
 - Ein Tipp darauf öffnet die Watch-App, weil `Watch/Info.plist` den Typ `WalkActivity` nennt (ab watchOS 11.1). Wird der Typ umbenannt, dort mit ändern.
+
+## Schritte-Widget
+
+- `DayStepsWidget` zeigt die Schritte von heute, nur klein (`systemSmall`), weil iOS im Standby nur diese Größe zeigt. Das laufende Training zeigt dort die Live-Aktivität, das Widget wiederholt es nicht. Demo-Schritte kommen nie hinein.
+- Health ist rund 10 Minuten nach dem Sperren zu (https://support.apple.com/guide/security/sec88be9900f/web), auch für das Widget. Darum legt die App ihren Stand in `StepsBoard` ab (App Group, auch gesperrt lesbar), und das Widget liest Health nur selbst, wenn es geht. Die Zahl trägt immer ihre Uhrzeit, um Mitternacht verschwindet sie.
+- iOS erlaubt einem Widget im Schnitt 40 bis 70 Aktualisierungen am Tag (https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date). `StepsPacer` (getestet) stößt es im Training darum nur alle 5 Minuten an, am Ende und beim Verlassen der App sofort.
 
 ## Apple Health
 

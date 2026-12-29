@@ -6,6 +6,7 @@ import WidgetKit
 struct PadBuddyWidgets: WidgetBundle {
     var body: some Widget {
         WalkActivityWidget()
+        DayStepsWidget()
     }
 }
 

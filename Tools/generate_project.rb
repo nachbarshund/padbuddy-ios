@@ -53,7 +53,7 @@ end
 
 add_folder(project, "App", [app])
 add_folder(project, "Watch", [watch])
-# Draws the Live Activity.
+# Draws the Live Activity and the widget with today's steps.
 add_folder(project, "Widget", [widget])
 add_folder(project, "Activity", [app, widget])
 add_folder(project, "Shared", [app, watch, widget])
@@ -102,6 +102,9 @@ settings(widget,
   "PRODUCT_BUNDLE_IDENTIFIER" => "#{BUNDLE_ID}.widget",
   "TARGETED_DEVICE_FAMILY" => "1",
   "INFOPLIST_FILE" => "Widget/Info.plist",
+  "CODE_SIGN_ENTITLEMENTS" => "Widget/PadBuddyWidget.entitlements",
+  "INFOPLIST_KEY_NSHealthShareUsageDescription" => "Das Widget zeigt Deine Schritte von heute.",
+  "INFOPLIST_KEY_NSHealthUpdateUsageDescription" => "Das Widget schreibt nichts in Apple Health, das macht nur die App.",
   "APPLICATION_EXTENSION_API_ONLY" => "YES",
   "LD_RUNPATH_SEARCH_PATHS" => ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"],
   "SKIP_INSTALL" => "YES")

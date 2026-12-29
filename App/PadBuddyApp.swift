@@ -6,7 +6,7 @@ struct PadBuddyApp: App {
     @State private var health: HealthExport
     @State private var belt: BeltScanner
     @State private var center: WalkCenter
-    @State private var daySteps = DayStepsReader()
+    @State private var daySteps: DayStepsReader
     private let news: [Release]
 
     /// The watch can wake the app in the background, then there is no screen that could set anything up.
@@ -15,11 +15,13 @@ struct PadBuddyApp: App {
         news = StartScreen.name == nil ? Release.news() : Array(Release.all.prefix(5))
         let store = WalkStore()
         let health = HealthExport()
+        let daySteps = DayStepsReader()
         let belt = ["belt-search": false, "belt-connected": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()
         _store = State(initialValue: store)
         _health = State(initialValue: health)
         _belt = State(initialValue: belt)
-        _center = State(initialValue: WalkCenter(store: store, belt: belt, health: health))
+        _daySteps = State(initialValue: daySteps)
+        _center = State(initialValue: WalkCenter(store: store, belt: belt, health: health, daySteps: daySteps))
     }
 
     var body: some Scene {
@@ -75,6 +77,7 @@ struct RootView: View {
                 Task { await health.update(store.records) }
             case .background:
                 belt.pauseSearch()
+                daySteps.passOn(store.records, live: center.session?.realSegments ?? [], isUrgent: true)
                 center.enteredBackground()
             default: break
             }

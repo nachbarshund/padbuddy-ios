@@ -1,12 +1,16 @@
 import HealthKit
 import Observation
+import WidgetKit
 
-/// Reads today's steps from Apple Health. It never asks for permission, `HealthExport` does that after the first walk.
+/// Reads today's steps from Apple Health and passes them on to the widget. It never asks for permission, `HealthExport` does that
+/// after the first walk.
 @MainActor
 @Observable
 final class DayStepsReader {
-    private var known: DaySteps?
+    /// Kept from the last time, because the watch can wake the app while Health is closed.
+    private var known: DaySteps? = StepsBoard.note?.day
     @ObservationIgnored private let store = HKHealthStore()
+    @ObservationIgnored private var pacer = StepsPacer()
 
     /// Nil if Health is not allowed or was not read today, a sum without it would be wrong.
     func total(_ records: [WalkRecord], live: [WalkSegment] = []) -> Double? {
@@ -22,18 +26,26 @@ final class DayStepsReader {
         do {
             guard try await HealthExport.canReadSteps(in: store) else {
                 known = nil
+                if StepsBoard.note != nil {
+                    StepsBoard.note = nil
+                    WidgetCenter.shared.reloadTimelines(ofKind: StepsBoard.widgetKind)
+                }
                 return
             }
-            var counted: [Date: Double] = [:]
-            for part in DaySteps.parts(of: records, live: live, since: midnight) {
-                var sum = 0.0
-                for time in part.times { sum += try await HealthExport.countSteps(in: store, from: time.start, to: time.end) }
-                counted[part.start] = sum
-            }
-            let health = try await HealthExport.countSteps(in: store, from: midnight, to: now)
+            let day = try await DaySteps.read(from: store, parts: DaySteps.parts(of: records, live: live, since: midnight), midnight: midnight, now: now)
             // PadBuddy may have begun to write in the meantime.
             guard !Task.isCancelled else { return }
-            known = DaySteps(midnight: midnight, health: health, counted: counted)
+            known = day
+            passOn(records, live: live)
         } catch {}
+    }
+
+    /// Demo steps never get here, `live` is empty then.
+    func passOn(_ records: [WalkRecord], live: [WalkSegment], isUrgent: Bool = false, now: Date = .now) {
+        guard let total = total(records, live: live), pacer.isDue(total, now: now, isUrgent: isUrgent),
+              let day = StepsNote.newer(known, StepsBoard.note?.day), Calendar.current.isDate(day.midnight, inSameDayAs: now) else { return }
+        known = day
+        StepsBoard.note = StepsNote(day: day, parts: DaySteps.parts(of: records, live: live, since: day.midnight), date: now)
+        WidgetCenter.shared.reloadTimelines(ofKind: StepsBoard.widgetKind)
     }
 }

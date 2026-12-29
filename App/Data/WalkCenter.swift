@@ -16,6 +16,7 @@ final class WalkCenter {
     @ObservationIgnored private let store: WalkStore
     @ObservationIgnored private let belt: BeltScanner
     @ObservationIgnored private let health: HealthExport
+    @ObservationIgnored private let daySteps: DayStepsReader
     @ObservationIgnored private var watch: WatchLink?
     @ObservationIgnored private var timer: Timer?
     /// Why the last command from the watch was refused, for a few seconds.
@@ -24,10 +25,11 @@ final class WalkCenter {
     @ObservationIgnored private var wasMoving = false
     @ObservationIgnored private var backgroundTime = UIBackgroundTaskIdentifier.invalid
 
-    init(store: WalkStore, belt: BeltScanner, health: HealthExport) {
+    init(store: WalkStore, belt: BeltScanner, health: HealthExport, daySteps: DayStepsReader) {
         self.store = store
         self.belt = belt
         self.health = health
+        self.daySteps = daySteps
         // Before the watch can start a new walk.
         LiveWalk.endLeftovers()
         guard !belt.isExample else { return }
@@ -76,6 +78,7 @@ final class WalkCenter {
         if let record = close() {
             store.add(record)
             finished = record
+            daySteps.passOn(store.records, live: [], isUrgent: true)
             if record.isReal { Task { await health.finished(record, all: store.records) } }
         }
         watch?.update()
@@ -113,6 +116,8 @@ final class WalkCenter {
         let isMoving = session?.isDemo == false && belt.isReady && belt.isMoving
         if isMoving, !wasMoving, store.measuresPulse { watch?.openWatchApp() }
         wasMoving = isMoving
+        // The widget also counts on while the iPhone is locked.
+        if isMoving, let session { daySteps.passOn(store.records, live: session.realSegments) }
         watch?.update()
     }
 

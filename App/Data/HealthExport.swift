@@ -250,21 +250,7 @@ final class HealthExport {
     }
 
     private func countSteps(_ plan: HealthPlan, onlyOthers: Bool = false) async throws -> Int {
-        Int(try await Self.countSteps(in: store, from: plan.start, to: plan.end, onlyOthers: onlyOthers).rounded())
-    }
-
-    /// The same sum as in the Health app. The interval of a collection splits samples that reach beyond the time.
-    static func countSteps(in store: HKHealthStore, from start: Date, to end: Date, onlyOthers: Bool = false) async throws -> Double {
-        let time = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
-        let seconds = max(1, Int(end.timeIntervalSince(start).rounded(.up)))
-        let query = HKStatisticsCollectionQueryDescriptor(predicate: .quantitySample(type: stepCount, predicate: onlyOthers ? withoutOwn(time) : time),
-                                                          options: .cumulativeSum, anchorDate: start, intervalComponents: DateComponents(second: seconds))
-        do {
-            let sum = try await query.result(for: store).statistics(for: start)?.sumQuantity()
-            return sum?.doubleValue(for: .count()) ?? 0
-        } catch let error as HKError where error.code == .errorNoData {
-            return 0
-        }
+        Int(try await DaySteps.countSteps(in: store, from: plan.start, to: plan.end, only: onlyOthers ? Self.others(in: plan) : nil).rounded())
     }
 
     private static func others(in plan: HealthPlan) -> NSPredicate {
