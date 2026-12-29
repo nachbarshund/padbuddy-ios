@@ -80,5 +80,5 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 1. Nummer in `VERSION` erhöhen (neues Feature: zweite Stelle, Fix: dritte Stelle, `1.0.0` erst, wenn Christopher es sagt), dann `ruby Tools/generate_project.rb`.
 2. Oben in `CHANGELOG.md` einen Eintrag ergänzen (Deutsch, aus Nutzersicht). Die App zeigt die Datei an, ein Test prüft, dass der oberste Eintrag zur Version passt.
-3. Nach einem Update zeigt die App einmal „Das ist neu“ mit allen Einträgen seit der zuletzt genutzten Version (`Release.news`, getestet, `NewsView`), bei neuer Installation nichts. Neue Einträge deshalb kurz halten und nie die Nummer eines ausgelieferten Eintrags ändern.
+3. Nach einem Update zeigt die App einmal „Das ist neu“ mit allen Einträgen seit der zuletzt genutzten Version (`Release.news`, getestet, `NewsView`), bei neuer Installation nichts. Dort und in den Einstellungen stehen erst nur die drei neuesten, ältere über „Mehr laden“, je Eintrag zuerst das Datum, dahinter klein die Version in Klammern (Wunsch von Christopher). Neue Einträge deshalb kurz halten und nie die Nummer eines ausgelieferten Eintrags ändern.
 4. `VERSION`, `CHANGELOG.md` und Projekt gehören in denselben Commit wie die Änderung. `[ci skip]` nie bei einer neuen Version.

@@ -4,6 +4,7 @@ import SwiftUI
 struct NewsView: View {
     let releases: [Release]
     @Environment(\.dismiss) private var dismiss
+    @State private var count = Release.page
 
     var body: some View {
         ScrollView {
@@ -11,11 +12,16 @@ struct NewsView: View {
                 Logo(width: 64)
                 Text("Das ist neu").font(.system(size: 30, weight: .heavy)).accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 6)
-                ForEach(releases) { release in
+                ForEach(releases.prefix(count)) { release in
                     ReleaseText(release: release)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(20)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+                }
+                if count < releases.count {
+                    Button("Mehr laden") { count += Release.page }
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(minHeight: 44)
                 }
             }
             .padding(.horizontal, 20)
@@ -44,7 +50,7 @@ struct ReleaseText: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("\(release.version) · \(release.date)").font(.footnote).foregroundStyle(Theme.label)
+            (Text(release.date).font(.footnote) + Text(" (\(release.version))").font(.caption2)).foregroundStyle(Theme.label)
             Text(release.title).font(.headline)
             Text(release.text).font(.subheadline).foregroundStyle(Theme.label)
         }

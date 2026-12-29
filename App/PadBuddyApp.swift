@@ -12,7 +12,7 @@ struct PadBuddyApp: App {
     /// The watch can wake the app in the background, then there is no screen that could set anything up.
     init() {
         // First, before anything else writes to the defaults.
-        news = StartScreen.name == nil ? Release.news() : Array(Release.all.prefix(3))
+        news = StartScreen.name == nil ? Release.news() : Array(Release.all.prefix(5))
         let store = WalkStore()
         let health = HealthExport()
         let belt = ["belt-search": false, "belt-connected": true][StartScreen.name ?? ""].map(BeltScanner.example) ?? BeltScanner()

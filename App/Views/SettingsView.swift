@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(HealthExport.self) private var health
     var openBelt: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var releaseCount = Release.page
 
     var body: some View {
         @Bindable var store = store
@@ -59,7 +60,10 @@ struct SettingsView: View {
                          : "Auf dem Startbildschirm ist nichts mehr von der Demo zu sehen. Deine Demo-Einheiten bleiben gespeichert.")
                 }
                 Section("Was ist neu") {
-                    ForEach(Release.all) { ReleaseText(release: $0) }
+                    ForEach(Release.all.prefix(releaseCount)) { ReleaseText(release: $0) }
+                    if releaseCount < Release.all.count {
+                        Button("Mehr laden") { releaseCount += Release.page }
+                    }
                 }
             }
             .navigationTitle("Einstellungen")

@@ -8,6 +8,9 @@ struct Release: Identifiable, Equatable {
     var text: String
     var id: String { version }
 
+    /// So many are shown at once, "Mehr laden" adds as many again.
+    static let page = 3
+
     static let all: [Release] = {
         guard let url = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md"), let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         return parse(text)
