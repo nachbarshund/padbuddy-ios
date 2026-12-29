@@ -9,6 +9,8 @@ struct WatchWalkView: View {
     var beats: Double?
     @State private var page = StartScreen.name == "control" ? Page.control : .live
     @State private var asksToStart = false
+    /// The display has dimmed. Then the numbers matter most, watchOS allows no app to prevent it.
+    @Environment(\.isLuminanceReduced) private var isDimmed
 
     private enum Page { case live, control }
 
@@ -18,7 +20,7 @@ struct WatchWalkView: View {
             live.tag(Page.live)
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .overlay(alignment: .bottom) { pageDots.padding(.bottom, 5 * WatchScreen<EmptyView, EmptyView>.scale) }
+        .overlay(alignment: .bottom) { pageDots.padding(.bottom, 5 * WatchScreen<EmptyView, EmptyView>.scale).opacity(isDimmed ? 0 : 1) }
         .ignoresSafeArea()
         .startConfirmation(isPresented: $asksToStart, phone: phone)
     }
@@ -70,7 +72,7 @@ struct WatchWalkView: View {
         WatchScreen(leading: clock) { scale in
             VStack(spacing: 8 * scale) {
                 BeltRing(progress: Lap.progress(snapshot.steps), steps: snapshot.steps, isMoving: snapshot.state == .walking && phone.isLive,
-                         lineWidth: 9 * scale, numberSize: 36 * scale)
+                         lineWidth: (isDimmed ? 5 : 9) * scale, numberSize: (isDimmed ? 44 : 36) * scale)
                     .frame(maxHeight: 102 * scale)
                 pulse(scale)
                 if notice != nil {
@@ -96,7 +98,7 @@ struct WatchWalkView: View {
     private func pulse(_ scale: CGFloat) -> some View {
         HStack(spacing: 5 * scale) {
             Image(systemName: "heart.fill").font(.system(size: 14 * scale, weight: .semibold)).foregroundStyle(Theme.accent).accessibilityHidden(true)
-            Text(beats.map(Format.whole) ?? "–").numberStyle(20 * scale)
+            Text(beats.map(Format.whole) ?? "–").numberStyle((isDimmed ? 24 : 20) * scale)
             Text("Puls").font(.system(size: 12 * scale)).foregroundStyle(Theme.label)
         }
         .accessibilityElement(children: .ignore)

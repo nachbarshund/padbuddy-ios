@@ -91,12 +91,14 @@ struct BeltRing: View {
     var day: String?
     var daySize: CGFloat = 14
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Only on a watch with the wrist down. The fewer bright areas, the less watchOS dims the numbers.
+    @Environment(\.isLuminanceReduced) private var isDimmed
 
     var body: some View {
         ZStack {
             BeltShape().stroke(Theme.track, lineWidth: lineWidth)
-            BeltShape().trim(from: 0, to: progress).stroke(Theme.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: !isMoving || reduceMotion)) { timeline in
+            BeltShape().trim(from: 0, to: progress).stroke(isDimmed ? Theme.accentDim : Theme.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: !isMoving || reduceMotion || isDimmed)) { timeline in
                 let turn = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.7) / 0.7
                 BeltShape().stroke(.black.opacity(0.45), style: StrokeStyle(lineWidth: lineWidth, dash: [2, 13], dashPhase: -15 * turn))
             }

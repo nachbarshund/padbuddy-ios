@@ -38,12 +38,27 @@ struct WatchButtonStyle: ButtonStyle {
     var fontSize: CGFloat
 
     func makeBody(configuration: Configuration) -> some View {
+        WatchButtonFace(style: self, configuration: configuration)
+    }
+}
+
+/// On the dimmed display only an outline: a bright area makes watchOS dim everything else even more.
+private struct WatchButtonFace: View {
+    var style: WatchButtonStyle
+    var configuration: ButtonStyleConfiguration
+    @Environment(\.isLuminanceReduced) private var isDimmed
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: min(style.height / 2, 26))
+        // Dark text sits on a bright color, which then becomes the color of text and outline.
+        let isBright = style.foreground == .black
         configuration.label
-            .font(.system(size: fontSize, weight: .bold))
-            .foregroundStyle(foreground)
+            .font(.system(size: style.fontSize, weight: .bold))
+            .foregroundStyle(isDimmed && isBright ? style.background : style.foreground)
             .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .background(background, in: RoundedRectangle(cornerRadius: min(height / 2, 26)))
+            .frame(height: style.height)
+            .background(isDimmed && isBright ? Color.black : style.background, in: shape)
+            .overlay { shape.strokeBorder(style.background, lineWidth: isDimmed && isBright ? 2 : 0) }
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

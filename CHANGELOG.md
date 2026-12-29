@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.22.1 · 29.12.2026
+### Watch abgedunkelt besser lesbar
+Dunkelt die Uhr im Training ab, werden Schritte und Puls jetzt größer und alles andere tritt zurück. Wie lange das Display hell bleibt, legt nur die Uhr fest: Einstellungen, „Anzeige & Helligkeit“, „Aktivitätsdauer“.
+
 ## 0.22.0 · 29.12.2026
 ### Mehr Ruhe im Schrittkreis
 Im Training auf dem iPhone stehen Deine Schritte von heute jetzt mit Symbol im Kreis, direkt unter den Schritten der Einheit. Die Zeile „noch … bis … Schritte“ ist weg.
