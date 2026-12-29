@@ -67,6 +67,12 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Hat eine andere Quelle zur selben Zeit ein Training, wird nichts geschrieben. Kommt es erst später an, bietet die App an, den eigenen Eintrag zu entfernen.
 - Bei gesperrtem iPhone kann `finishWorkout` ohne Fehler nichts speichern (https://developer.apple.com/forums/thread/825838). Darum wird nur entsperrt geschrieben, sonst beim nächsten Öffnen. Alles Geschriebene trägt `PadBuddyWalk` mit der Kennung der Einheit, vor jedem neuen Versuch werden Reste entfernt.
 
+## Website
+
+- `Website/` ist die Landingpage mit Online-Rechner: reines HTML ohne Build, gehört nicht zum Xcode-Projekt. Vercel veröffentlicht sie bei jedem Push auf `main`, `VERSION` bleibt dabei unverändert.
+- Die Formel im Rechner gleicht `Shared/WalkMath.swift`. Den Namen „Laufband Schritte“, den Text für den Kurzbefehl und den Speicherschlüssel `lb` nicht ändern, sonst laufen eingerichtete Kurzbefehle und gespeicherte Eingaben ins Leere.
+- Nichts von anderen Servern laden (Schriften liegen in `Website/fonts`), das verspricht `datenschutz.html`. Die App nicht als im App Store verfügbar darstellen, solange das nicht stimmt.
+
 ## Bauen
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).

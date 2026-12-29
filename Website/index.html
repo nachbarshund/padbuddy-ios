@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PadBuddy: Schritte auf dem Walking Pad berechnen</title>
+<meta name="description" content="PadBuddy steuert Dein Walking Pad vom iPhone und von der Apple Watch, berechnet Schritte und Kalorien und speichert das Training in Apple Health. Mit kostenlosem Online-Rechner.">
+<meta property="og:title" content="PadBuddy, Your Walking Pad Companion">
+<meta property="og:description" content="Schritte und Kalorien auf dem Walking Pad, in der App oder direkt online berechnet.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="PadBuddy">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800;font-style:normal;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800;font-style:italic;font-display:swap;src:url(fonts/inter-latin-800-italic.woff2) format('woff2')}
+:root{--acc:#d2ff3c;--dim:#5e7320;--s1:#1c1c1e;--s2:#2c2c2e;--track:#242426;--lab:#a1a1a6;--end:#ff6961}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;background:#000}
+body{margin:0;color-scheme:dark;background:#000;color:#fff;font:400 17px/1.55 -apple-system,BlinkMacSystemFont,Inter,'Segoe UI',sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.in{max-width:1240px;margin-inline:auto;padding-inline:clamp(18px,4vw,40px)}
+section{padding-block:clamp(64px,9vw,120px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(40px,5.6vw,68px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(32px,4.2vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.lead{font-size:19px;max-width:36em;color:#d6d6da}
+.lab{color:var(--lab)}
+.num{font-weight:800;font-style:italic;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+a{color:inherit}[hidden]{display:none!important}
+svg{display:block}
+.ic{width:1em;height:1em;flex:none;color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border:0;border-radius:99px;background:var(--acc);color:#000;font-weight:700;font-size:17px;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer;text-align:center}
+.btn.alt{background:var(--s1);color:#fff}
+.btn:active{opacity:.8}
+
+nav{position:sticky;top:0;z-index:9;background:#000}
+nav .in{display:flex;align-items:center;gap:26px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.logo svg{width:38px;height:28px}
+nav a:not(.logo):not(.btn){text-decoration:none;font-size:16px;font-weight:500;color:#d6d6da;padding-block:10px}
+nav a:hover{color:#fff}
+nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media(max-width:820px){nav a:not(.logo):not(.btn){display:none}}
+
+/* Start */
+.hero{padding-block:0;overflow:clip}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:32px;min-height:min(780px,calc(100vh - 100px))}
+.hero .txt{display:grid;gap:24px;padding-block:48px;justify-items:start}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.state{font-size:15px;color:var(--lab);max-width:34em}
+.stage{position:relative;height:clamp(560px,56vw,740px)}
+.belt{position:absolute;left:3%;top:14%;width:max(118%,640px);height:72%}
+.stage .phone{position:absolute;left:19%;top:4%;width:min(50%,310px)}
+.stage .watch{position:absolute;left:calc(19% + min(50%,310px) - 44px);bottom:7%;width:min(35%,205px)}
+@media(max-width:820px){
+ .hero .in{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
+ .hero .txt{padding-block:36px 12px;gap:20px}
+ .stage{height:min(150vw,600px)}
+ .belt{left:-12%;width:150%;top:16%;height:66%}
+ .stage .phone{left:max(0px,calc(50% - 215px));width:min(62%,262px);top:5%}
+ .stage .watch{left:auto;right:max(-6px,calc(50% - 215px));width:min(42%,176px);bottom:9%}
+}
+.mv{animation:run .7s linear infinite}
+@keyframes run{to{stroke-dashoffset:var(--d)}}
+@media(prefers-reduced-motion:reduce){.mv{animation:none}html{scroll-behavior:auto}}
+
+/* Geräte: --p ist ein Punkt des echten Bildschirms */
+.phone{background:#000;border-radius:15.5% / 7.2%;padding:2.6%;box-shadow:0 0 0 1.5px #6a6a6f,0 0 0 5px #2a2a2d,0 0 0 6px #55555a,0 30px 60px #000c}
+.scr{container-type:inline-size;overflow:hidden;background:#000;color:#fff;line-height:1.2}
+.phone .scr{aspect-ratio:402/850;border-radius:13.5% / 6.4%}
+.ui{--p:calc(100cqw/402);width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(18*var(--p)) calc(20*var(--p)) calc(24*var(--p))}
+.bar{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:calc(16*var(--p));font-weight:700;padding:0 calc(16*var(--p))}
+.isl{width:calc(116*var(--p));height:calc(33*var(--p));border-radius:99px;background:#101012}
+.bat{width:calc(26*var(--p));height:calc(13*var(--p));border-radius:calc(4*var(--p));background:#fff}
+.conn{display:flex;gap:calc(6*var(--p));align-items:center;justify-content:center;font-size:calc(14*var(--p));color:var(--lab)}
+.conn:before{content:"";width:calc(8*var(--p));height:calc(8*var(--p));border-radius:50%;background:var(--acc)}
+.ring{position:relative;width:100%}
+.ring>svg{width:100%;height:auto}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.u{display:flex;align-items:center;justify-content:center;gap:.4em;color:var(--lab);white-space:nowrap}
+.mets{display:flex;justify-content:space-between;width:100%}
+.met{text-align:center;color:var(--lab)}
+.met b{display:flex;align-items:center;justify-content:center;gap:.18em;color:#fff}
+.met .ic{font-size:.66em}
+.card{width:100%;background:var(--s1);border-radius:calc(28*var(--p));padding:calc(14*var(--p)) calc(16*var(--p));display:grid;gap:calc(14*var(--p))}
+.spd{display:flex;justify-content:space-between;align-items:center;text-align:center}
+.rd{width:calc(56*var(--p));height:calc(56*var(--p));border-radius:50%;background:var(--s2);display:grid;place-items:center;font-weight:700;font-size:calc(28*var(--p));line-height:1}
+.chs{display:flex;gap:calc(8*var(--p))}
+.chs i{flex:1;font-style:normal;font-weight:700;font-size:calc(16*var(--p));text-align:center;border-radius:99px;background:var(--s2);line-height:calc(44*var(--p))}
+.chs .on{background:var(--acc);color:#000}
+.two{display:flex;gap:calc(12*var(--p));width:100%}
+.two i{flex:1;font-style:normal;font-weight:700;font-size:calc(17*var(--p));text-align:center;border-radius:99px;background:var(--s2);line-height:calc(56*var(--p));white-space:nowrap}
+.two .r{background:var(--end);color:#000}
+
+.watch{position:relative;padding:0}
+.watch:before,.watch:after{content:"";position:absolute;left:14%;right:14%;height:34%;background:#1f1f22;z-index:-1}
+.watch{z-index:1}
+.watch:before{top:-22%;border-radius:18% 18% 0 0 / 30% 30% 0 0}
+.watch:after{bottom:-22%;border-radius:0 0 18% 18% / 0 0 30% 30%}
+.case{position:relative;background:#000;border-radius:25% / 21%;padding:5%;box-shadow:0 0 0 1.5px #77777c,0 0 0 6px #333337,0 0 0 7px #5b5b60,0 24px 40px #000b}
+.case:after{content:"";position:absolute;right:-13px;top:25%;width:8px;height:17%;border-radius:3px;background:repeating-linear-gradient(#77777c 0 2px,#333337 2px 4px)}
+.case .scr{aspect-ratio:198/242;border-radius:21% / 17.5%}
+.w{--p:calc(100cqw/198);width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(9*var(--p)) calc(9*var(--p)) calc(13*var(--p))}
+.w .top{display:flex;justify-content:space-between;align-items:center;padding:0 calc(10*var(--p));font-size:calc(17*var(--p))}
+.w .rd{width:calc(42*var(--p));height:calc(42*var(--p));background:var(--s1);font-size:calc(22*var(--p))}
+.w .two{gap:calc(7*var(--p))}
+.w .two i{border-radius:calc(22*var(--p));background:var(--s1);font-size:calc(15*var(--p));line-height:1.2;padding:calc(9*var(--p)) 0}
+.w .two .r{background:var(--end)}
+.w .two svg{width:calc(18*var(--p));height:calc(18*var(--p));margin:0 auto calc(3*var(--p))}
+
+/* Hintergrund */
+.why{background:#fff;color:#000}
+.why .g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:start}
+.why .t{display:grid;gap:18px;font-size:19px}
+.sum{display:grid;grid-template-columns:auto auto auto auto auto auto auto;justify-content:space-between;align-items:center;gap:12px;margin-top:clamp(40px,6vw,76px);border-top:2px solid #000;padding-top:28px}
+.sum div b{display:block;font-size:clamp(34px,5vw,66px)}
+.sum span{font-size:15px;color:#4a4a4e}
+.sum>i{font-style:normal;font-size:clamp(24px,3vw,40px);font-weight:700;padding-bottom:22px}
+.sum .res{background:#000;color:#fff;border-radius:28px;padding:20px 28px}
+.sum .res b{color:var(--acc)}.sum .res span{color:#d6d6da}
+.sumn{font-size:15px;color:#4a4a4e;margin-top:16px}
+@media(max-width:900px){.why .g{grid-template-columns:minmax(0,1fr)}
+ .sum{grid-template-columns:36px minmax(0,1fr);gap:14px 8px}.sum>i{padding:0;text-align:center}.sum>div:first-child{grid-column:2}.sum .res{padding:16px 22px}.sum div b{font-size:46px}}
+
+/* Funktionen */
+.fh{display:grid;gap:16px;margin-bottom:44px}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.bento article{background:var(--s1);border-radius:32px;padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.bento p{color:#c9c9ce;max-width:34em}
+.bento .pic{margin-top:auto;padding-top:26px}
+.a1{grid-column:span 7}.a2{grid-column:span 5}.a3{grid-column:span 5}.a4{grid-column:span 7}.a5{grid-column:span 12}
+.a2 .watch{width:min(210px,64%);margin:26px auto 0}.a2 .pic{padding-bottom:40px;isolation:isolate}
+.a2 .watch:before,.a2 .watch:after{background:#3a3a3e}
+@media(max-width:900px){.bento article{grid-column:1/-1}}
+.land{background:#000;border-radius:6.4% / 13.6%;padding:1.3%;box-shadow:0 0 0 1.5px #6a6a6f,0 0 0 5px #2a2a2d,0 0 0 6px #55555a}
+.land .scr{border-radius:5.6% / 12%;aspect-ratio:760/372}
+.ls{--p:calc(100cqw/760);width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr) calc(290*var(--p));gap:calc(24*var(--p));align-items:center;padding:calc(12*var(--p)) calc(26*var(--p))}
+.ls .side{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding-block:calc(6*var(--p))}
+.ls .card{padding:calc(8*var(--p)) calc(16*var(--p))}
+.la{background:#000;border-radius:38px;padding:20px 22px;display:grid;gap:16px}
+.la .r1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.la .r1>div:last-child{text-align:right}
+.la .r1 .u{justify-content:flex-start;margin-top:7px;font-size:15px}
+.la .r1>div:last-child .u{justify-content:flex-end}
+.stop{background:var(--end);color:#000;border-radius:99px;text-align:center;font-weight:700;line-height:44px}
+.pill{width:220px;height:40px;border-radius:99px;background:#000;margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 12px}
+.pill svg{width:28px;height:21px}
+.hb{display:flex;height:74px;border-radius:20px;overflow:hidden;gap:3px}
+.hb i{display:block}
+.hl{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-size:15px;color:var(--lab)}
+.hl b{display:block;font-size:28px;color:#fff}.hl div:last-child{text-align:right}.hl div:last-child b{color:var(--acc)}
+.a5{flex-direction:row!important;align-items:flex-end;gap:clamp(24px,5vw,72px)!important}
+.a5>div{flex:1}.a5 .t{display:grid;gap:10px;align-self:center}
+.wk{display:flex;align-items:flex-end;gap:10px;height:170px}
+.wk div{flex:1;text-align:center;font-size:15px;color:var(--lab)}
+.wk i{display:block;border-radius:10px;background:var(--dim);margin-bottom:8px}
+.wk .n{color:#fff;font-weight:700}.wk .n i{background:var(--acc)}
+@media(max-width:760px){.a5{flex-direction:column!important;align-items:stretch}.a5 .t{align-self:auto}}
+
+/* Rechner */
+.calc{background:var(--acc);color:#000}
+.calc :focus-visible{outline-color:#000}
+.calc .hd{display:grid;gap:14px;margin-bottom:36px}
+.calc .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.out{background:#000;color:#fff;border-radius:40px;padding:clamp(18px,3vw,36px);display:grid;gap:26px}
+.out .mid b{font-size:clamp(58px,8.6vw,116px)}
+.out .mid .u{font-size:clamp(15px,1.7vw,20px);margin-top:.5em}
+.sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+.sts span{display:flex;align-items:center;gap:7px;color:var(--lab);font-size:15px;white-space:nowrap}
+.sts b{font-size:clamp(23px,2.6vw,32px)}.sts small{font-size:14px;color:var(--lab)}
+.trk{font-size:15px;color:var(--lab)}
+.ctl{display:grid;gap:28px}
+.lb{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;font-size:18px}
+.lb output{font-size:44px}.lb small{font-size:17px;font-style:normal;font-weight:500;letter-spacing:0}
+.stp{display:flex;align-items:center;gap:14px;margin-top:8px}
+.stp button{width:54px;height:54px;border-radius:50%;border:0;background:#000;color:#fff;font-weight:700;font-size:26px;line-height:1;font-family:inherit;cursor:pointer;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(#000,#000) 0/var(--v,16%) 100% no-repeat #a5cb22}
+input[type=range]::-moz-range-track{height:14px;border-radius:9px;background:linear-gradient(#000,#000) 0/var(--v,16%) 100% no-repeat #a5cb22}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-9px;border-radius:50%;background:#fff;border:5px solid #000}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid #000}
+.cps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.cps button{min-height:46px;padding:0;white-space:nowrap;border-radius:99px;border:2px solid #000;background:none;color:#000;font-weight:700;font-size:15px;line-height:1;font-family:inherit;cursor:pointer}
+.cps [aria-pressed=true]{background:#000;color:var(--acc)}
+.fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fs label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.fd{display:flex;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:0 16px}
+.fd:focus-within{outline:3px solid #000}
+.fd input{width:100%;border:0;background:none;color:#000;font-style:italic;font-weight:800;font-size:28px;line-height:1;font-family:inherit;height:58px;outline:0;padding:0;-moz-appearance:textfield;appearance:textfield}
+.fd input::-webkit-inner-spin-button{display:none}
+.fd input::placeholder{color:#6b6b70}
+.fd em{font-style:normal;font-size:15px;color:#4a4a4e}
+details>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:26px;line-height:1}details[open]>summary:after{content:"−"}
+.calc details{border-top:2px solid #000;padding-top:8px}
+.calc details .fs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
+.calc details p{font-size:15px;margin-top:14px}
+@media(max-width:900px){.calc .g{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.calc details .fs{grid-template-columns:repeat(2,minmax(0,1fr))}.sts{gap:18px 8px}.sts b{font-size:22px}.sts small{font-size:13px}.out{border-radius:30px}}
+.sv{width:100%;background:var(--acc)}
+.calc .out a:focus-visible{outline-color:#fff}
+
+/* Kurzbefehl */
+.sc .g{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.sc .l{display:grid;gap:20px}
+.note{background:var(--s2);border-radius:24px;padding:16px 18px;display:flex;gap:14px;align-items:center;font-size:15px;line-height:1.35;max-width:420px}
+.note svg{width:44px;height:44px;flex:none}
+.pr{background:var(--s1);border-radius:32px;padding:clamp(22px,3vw,34px);display:grid;gap:16px}
+.pr pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:15px;line-height:1.5;color:#d6d6da;max-height:230px;overflow:auto;background:#000;border-radius:18px;padding:16px 18px}
+.st{font-size:15px;color:var(--lab)}
+.man{margin-top:16px;background:var(--s1);border-radius:32px;padding:10px clamp(22px,3vw,34px)}
+.man ol{margin:6px 0 18px;padding:0;list-style:none;counter-reset:n;display:grid;gap:18px}
+.man li{counter-increment:n;padding-left:46px;position:relative;font-size:16px;color:#d6d6da}
+.man li:before{content:counter(n);position:absolute;left:0;top:-2px;font-weight:800;font-style:italic;font-size:26px;line-height:1.1;color:var(--acc)}
+.man b{color:#fff}
+code{font:600 .92em ui-monospace,Menlo,monospace;background:#000;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+@media(max-width:900px){.sc .g{grid-template-columns:minmax(0,1fr)}}
+
+/* Vergleich */
+.cmp{background:#fff;color:#000}
+.cmp h2{margin-bottom:34px}
+table{width:100%;border-collapse:collapse;font-size:17px;table-layout:fixed}
+th,td{text-align:left;padding:17px 16px 17px 0;border-top:1px solid #cfcfd3;vertical-align:top;font-weight:400}
+thead th{border:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+tbody th{color:#4a4a4e;width:24%}thead td{border:0;width:24%}
+tbody tr:last-child{font-weight:700}tbody tr:last-child td{font-weight:700}
+.cmp .cta{margin-top:30px}.cmp .btn{background:#000;color:#fff}
+.small{font-size:15px;color:#4a4a4e;max-width:46em;margin-top:26px}
+@media(max-width:640px){table,tbody,tr{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;border-top:1px solid #cfcfd3;padding:16px 0}tbody th{grid-column:1/-1;width:auto}th,td{border:0;padding:0;font-size:16px}td:before{content:attr(data-l);display:block;font-weight:800}tbody tr:last-child td{font-weight:400}}
+
+footer{padding-block:44px;font-size:15px;color:var(--lab)}
+footer .in{display:grid;gap:18px}
+footer .r{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+footer .logo{color:#fff}
+footer a:not(.logo){padding-block:10px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 92 68"><rect x="4.5" y="4.5" width="83" height="59" rx="29.5" fill="none" stroke="#d2ff3c" stroke-width="9"/><g fill="#d2ff3c"><rect x="28" y="18" width="14" height="22" rx="7" transform="rotate(-8 35 29)"/><rect x="50" y="28" width="14" height="22" rx="7" transform="rotate(-8 57 39)"/></g></symbol>
+<symbol id="feet" viewBox="0 0 40 36"><g fill="currentColor"><rect x="2" y="2" width="14" height="22" rx="7" transform="rotate(-8 9 13)"/><rect x="24" y="12" width="14" height="22" rx="7" transform="rotate(-8 31 23)"/></g></symbol>
+<symbol id="dist" viewBox="0 0 24 24"><path d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2-5 0 2 1 3 2 3 1-3 0-6 2-10z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+<symbol id="gauge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 13l4-5M6.5 14h.1M8 8.500h.1M17.500 14h.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.500 2 8.500A5.300 5.300 0 0 1 12 6a5.300 5.300 0 0 1 10 2.500C22 12.500 19 16 12 21z" fill="currentColor"/></symbol>
+<symbol id="ruler" viewBox="0 0 24 24"><path d="M2 7h20v10H2zM7 7v4M12 7v5M17 7v4" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/></symbol>
+<symbol id="watchi" viewBox="0 0 24 24"><path d="M12 9v4.500M9 2h6" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="12" cy="13.500" r="8.300" fill="none" stroke="currentColor" stroke-width="2.400"/></symbol><symbol id="cal" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 2v4M16 2v4" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/></symbol></defs></svg>
+
+<nav aria-label="Hauptmenü"><div class="in">
+ <a class="logo" href="#start"><svg aria-hidden="true"><use href="#logo"/></svg>PadBuddy</a>
+ <a href="#hintergrund">Hintergrund</a><a href="#funktionen">Funktionen</a><a href="#kurzbefehl">Kurzbefehl</a>
+ <a class="btn" href="#rechner">Online-Rechner</a>
+</div></nav>
+
+<main>
+<section class="hero" id="start"><div class="in">
+ <div class="txt">
+  <h1>Jeder Schritt auf dem Walking Pad zählt</h1>
+  <p class="lead">PadBuddy startet Dein Laufband vom iPhone oder von der Apple Watch, rechnet Schritte und Kalorien aus dem Tempo und trägt das Training in Apple Health ein.</p>
+  <div class="cta"><a class="btn" href="#rechner">Schritte online berechnen</a><a class="btn alt" href="#funktionen">Die App ansehen</a></div>
+  <p class="state">Die App ist gerade im Test und noch nicht im App Store. Der Online-Rechner läuft sofort im Browser, ohne Anmeldung.</p>
+ </div>
+ <div class="stage" role="img" aria-label="PadBuddy auf iPhone und Apple Watch während eines Trainings">
+  <div class="belt" id="belt"></div>
+  <div class="phone"><div class="scr" id="phone"></div></div>
+  <div class="watch"><div class="case"><div class="scr" id="watch"></div></div></div>
+ </div>
+</div></section>
+
+<section class="why" id="hintergrund"><div class="in">
+ <div class="g">
+  <h2>Warum ich meine Schritte lieber selbst ausrechne</h2>
+  <div class="t">
+   <p>Auf den Schrittzähler meines Laufbands kann ich mich nicht verlassen. Tempo und Dauer kenne ich dagegen genau, und mehr braucht es für eine gute Schätzung nicht.</p>
+   <p>Zuerst habe ich dafür einen kleinen Rechner fürs Web gebaut: Tempo und Dauer eingeben, Schritte ablesen, mit einem Kurzbefehl in Apple Health speichern.</p>
+   <p>Mit PadBuddy fällt das Eintippen weg. Die App holt sich Tempo und Zeit direkt vom Band, zeigt alles beim Gehen und speichert das Training am Ende selbst.</p>
+  </div>
+ </div>
+ <div class="sum" aria-label="Rechenweg">
+  <div><b class="num">4,0</b><span>km/h Tempo</span></div><i>×</i>
+  <div><b class="num">45</b><span>Minuten</span></div><i>÷</i>
+  <div><b class="num">72</b><span>cm Schrittlänge</span></div><i>=</i>
+  <div class="res"><b class="num">4.167</b><span>Schritte auf 3,00 km</span></div>
+ </div>
+ <p class="sumn">Beispiel für 180 cm Körpergröße. Die Schrittlänge wächst mit Größe und Tempo, deshalb rechnet PadBuddy sie für jedes Tempo neu.</p>
+</div></section>
+
+<section id="funktionen"><div class="in">
+ <div class="fh"><h2>Was die App für Dich übernimmt</h2><p class="lead">Einmal verbinden, danach merkt sich PadBuddy Dein Laufband und findet es beim Öffnen wieder.</p></div>
+ <div class="bento">
+  <article class="a1"><h3>Laufband vom iPhone steuern</h3><p>Starten, Tempo ändern, pausieren und abschließen per Bluetooth. Quer hingestellt liest Du die Schritte auch aus der Entfernung. Das Band startet nur, wenn Du es bestätigst.</p>
+   <div class="pic"><div class="land"><div class="scr" id="land"></div></div></div></article>
+  <article class="a2"><h3>Alles auch am Handgelenk</h3><p>Die Watch zeigt Schritte, Zeit, Tempo und Deinen Puls. Ein Wisch weiter liegen Tempo, Pause und Stopp.</p>
+   <div class="pic"><div class="watch"><div class="case"><div class="scr" id="watch2"></div></div></div></div></article>
+  <article class="a3"><h3>Im Blick bei gesperrtem iPhone</h3><p>Schritte, Zeit und Tempo laufen in der Dynamic Island und auf dem Sperrbildschirm weiter. Stoppen geht dort auch.</p>
+   <div class="pic"><div class="pill"><svg aria-hidden="true"><use href="#logo"/></svg><b class="num" style="font-size:18px">2.685</b></div>
+   <div class="la"><div class="r1"><div><b class="num" style="font-size:40px">2.685</b><div class="u"><svg class="ic"><use href="#feet"/></svg>Schritte</div></div><div><b class="num" style="font-size:30px">29:00</b><div class="u"><svg class="ic"><use href="#gauge"/></svg>4,0 km/h</div></div></div><div class="stop">Band stoppen</div></div></div></article>
+  <article class="a4"><h3>In Apple Health, ohne doppelte Schritte</h3><p>Nach dem Training stehen Dauer, Strecke und Kalorien in Apple Health. Haben Uhr oder iPhone schon Schritte gezählt, ergänzt PadBuddy nur die fehlenden.</p>
+   <div class="pic"><div class="hb" aria-hidden="true"><i style="width:24%;background:#6a6a6f"></i><i style="flex:1;background:var(--acc)"></i></div>
+   <div class="hl"><div><b class="num">1.000</b>schon gezählt</div><div><b class="num">3.167</b>von PadBuddy ergänzt</div></div></div></article>
+  <article class="a5"><div class="t"><h3>Deine Woche und die letzten fünf Einheiten</h3><p>Auf dem Startbildschirm siehst Du, wie viel Du gegangen bist. Kein Laufband in der Nähe? Mit dem Demo-Laufband probierst Du alles aus, und nichts davon landet in Apple Health.</p></div><div><div class="wk" id="wk"></div></div></article>
+ </div>
+</div></section>
+
+<section class="calc" id="rechner"><div class="in">
+ <div class="hd"><h2>Online-Rechner: Deine Schritte ohne App</h2><p style="max-width:40em">Tempo und Dauer einstellen, fertig. Gerechnet wird in Deinem Browser, Deine Eingaben bleiben auf Deinem Gerät.</p></div>
+ <div class="g">
+  <div class="out">
+   <div class="ring" id="cring" aria-live="polite"></div>
+   <p class="trk" id="trackedNote" hidden></p>
+   <div class="sts">
+    <div><span><svg class="ic"><use href="#dist"/></svg>Strecke</span><b class="num" id="dist_o">3,00</b> <small>km</small></div>
+    <div><span><svg class="ic"><use href="#fire"/></svg>Aktiv</span><b class="num" id="kcalNet">120</b> <small>kcal</small></div>
+    <div><span><svg class="ic"><use href="#fire"/></svg>Gesamt</span><b class="num" id="kcal">183</b> <small>kcal</small></div>
+    <div><span><svg class="ic"><use href="#feet"/></svg>Kadenz</span><b class="num" id="cad">93</b> <small>/min</small></div>
+    <div><span><svg class="ic"><use href="#ruler"/></svg>Schrittlänge</span><b class="num" id="stride">72</b> <small>cm</small></div>
+   <div><span><svg class="ic"><use href="#watchi"/></svg>Dauer</span><b class="num" id="dur">45</b> <small>min</small></div>
+   </div>
+   <a class="btn sv" id="toHealth" href="#kurzbefehl" hidden>In Apple Health speichern</a>
+   <p class="trk" id="noIos">Auf iPhone und iPad erscheint hier ein Knopf, der das Ergebnis über einen <a href="#kurzbefehl">Kurzbefehl</a> in Apple Health speichert.</p>
+  </div>
+  <div class="ctl">
+   <div><div class="lb"><label for="speed">Tempo</label><output class="num" id="speedOut" for="speed">4,0</output></div>
+    <div class="stp"><button id="spMinus" aria-label="Langsamer">−</button><input id="speed" type="range" min="1" max="20" step="0.1" value="4"><button id="spPlus" aria-label="Schneller">+</button></div>
+    <div class="cps" id="speedChips"></div></div>
+   <div><div class="fs"><div><label for="min">Dauer</label><div class="fd"><input id="min" type="number" inputmode="numeric" min="0" max="600" value="45"><em>min</em></div></div>
+     <div><label for="tracked">Schon getrackt</label><div class="fd"><input id="tracked" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="0"><em>km</em></div></div></div>
+    <div class="cps" id="timeChips"></div></div>
+   <details><summary>Körperdaten und Feintuning</summary>
+    <div class="fs"><div><label for="height">Größe</label><div class="fd"><input id="height" type="number" inputmode="numeric" min="120" max="230" value="180"><em>cm</em></div></div>
+     <div><label for="weight">Gewicht</label><div class="fd"><input id="weight" type="number" inputmode="numeric" min="30" max="250" value="80"><em>kg</em></div></div>
+     <div><label for="manual">Schritt fix</label><div class="fd"><input id="manual" type="number" inputmode="numeric" min="30" max="150" placeholder="auto"><em>cm</em></div></div></div>
+    <p><b>Schon getrackt</b> ist die Strecke, die Deine Uhr bereits mitgezählt hat. Passende Schritte und Kalorien werden abgezogen, damit nichts doppelt in Health landet.</p>
+    <p><b>Schritt fix</b> ersetzt die geschätzte Schrittlänge, wenn Du Deine eigene kennst.</p>
+    <p>Kalorien nach der ACSM-Formel für Gehen und Laufen, ohne Steigung. „Aktiv“ ist der Anteil über dem Ruheumsatz. Alle Werte sind Schätzungen.</p></details>
+  </div>
+ </div>
+</div></section>
+
+<section class="sc" id="kurzbefehl"><div class="in"><div class="g">
+ <div class="l"><h2>Mit einem Apple-Kurzbefehl in Health speichern</h2>
+  <p class="lead">Der Online-Rechner kann selbst nicht in Apple Health schreiben. Ein Kurzbefehl auf Deinem iPhone übernimmt das. Einmal einrichten, danach reicht ein Tipp auf „In Apple Health speichern“.</p>
+  <div class="note"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11"/><use href="#logo" x="7" y="11" width="30" height="22"/></svg><div><b>Laufband</b><br>4.167 Schritte und 120 kcal in Health gespeichert</div></div>
+  <p class="st">So meldet sich der Kurzbefehl nach jedem Speichern. Gespeichert werden Schritte und aktive Energie. Zählen iPhone oder Watch auf dem Laufband mit, trag deren Strecke vorher bei „Schon getrackt“ ein.</p>
+ </div>
+ <div>
+  <div class="pr"><h3>Per Beschreibung erstellen</h3><p class="st">Füge diesen Text dort ein, wo sich Kurzbefehle per Beschreibung erstellen lassen. Geht das bei Dir nicht, nimm die Schritte darunter.</p>
+   <pre id="promptText" tabindex="0"></pre><button class="btn" id="copyPrompt">Text kopieren</button><span class="st" id="copyState" role="status"></span></div>
+  <details class="man"><summary>Selbst einrichten, in 8 Schritten</summary><ol>
+   <li>Öffne die App <b>Kurzbefehle</b>, tippe auf <b>+</b> und nenne den Kurzbefehl exakt <code>Laufband Schritte</code>.</li>
+   <li>Füge <b>Wörterbuch aus Eingabe abrufen</b> hinzu. Als Eingabe dient die <b>Kurzbefehl-Eingabe</b>.</li>
+   <li>Füge dreimal <b>Wert für Schlüssel abrufen</b> hinzu, jeweils aus dem Wörterbuch: <code>steps</code>, <code>kcal</code> und <code>minutes</code>. Lege jeden Wert in eine Variable mit demselben Namen.</li>
+   <li><b>Datum anpassen</b>: Aktuelles Datum minus <code>minutes</code> Minuten. Speichere das Ergebnis als Variable <code>start</code>.</li>
+   <li><b>Health-Daten protokollieren</b>: Typ <b>Schritte</b>, Wert <code>steps</code>, Startzeit <code>start</code>, Endzeit aktuelles Datum. Gibt es nur ein Datum, nimm <code>start</code>.</li>
+   <li>Noch einmal <b>Health-Daten protokollieren</b>: Typ <b>Aktive Energie</b>, Wert <code>kcal</code>, gleicher Zeitraum.</li>
+   <li>Zum Schluss <b>Mitteilung anzeigen</b>: Titel <code>Laufband</code>, im Text die Variablen <code>steps</code> und <code>kcal</code>.</li>
+   <li>Beim ersten Speichern fragt iOS nach Kurzbefehlen, Health und Mitteilungen. Erlaube alles.</li></ol></details>
+ </div>
+</div></div></section>
+
+<section class="cmp" id="vergleich"><div class="in"><h2>App oder Online-Rechner?</h2>
+ <table><thead><tr><td></td><th scope="col">PadBuddy App</th><th scope="col">Online-Rechner</th></tr></thead><tbody id="cmp"></tbody></table>
+ <div class="cta"><a class="btn" href="#rechner">Zum Online-Rechner</a></div>
+ <p class="small">Die App-Steuerung ist bisher mit einem Laufband von LIJIUJIA („LJJ-sports“) getestet. Für Bänder mit dem Bluetooth-Standard FTMS ist sie eingebaut, aber noch nicht erprobt.</p>
+</div></section>
+</main>
+
+<footer><div class="in">
+ <div class="r"><a class="logo" href="#start"><svg aria-hidden="true"><use href="#logo"/></svg>PadBuddy</a><span>Your Walking Pad Companion</span></div>
+ <div class="r"><span>Ein privates Projekt von Christopher Zotter</span><a href="datenschutz.html">Datenschutz</a></div>
+ <p>Die Werte auf den gezeigten Geräten sind Beispiele. PadBuddy gehört zu keinem Laufband-Hersteller. Apple Watch, iPhone, Apple Health und Dynamic Island sind Marken von Apple Inc.</p>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), nf=new Intl.NumberFormat('de-DE'), dec=(x,n)=>x.toFixed(n).replace('.',',');
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#${n}"/></svg>`;
+const p=n=>`font-size:calc(${n}*var(--p))`;
+
+/* Rechenlogik, gleich wie in der Web-App und in Shared/WalkMath.swift */
+const PTS=[[1,.30],[3,.37],[5,.43],[6.5,.50],[8,.58],[10,.65],[12,.72],[15,.80],[20,.88]];
+function factor(v){
+  if(v<=PTS[0][0])return PTS[0][1];
+  for(let i=1;i<PTS.length;i++)if(v<=PTS[i][0]){const a=PTS[i-1],b=PTS[i];return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0])}
+  return PTS[PTS.length-1][1];
+}
+function vo2(v){
+  const m=v*1000/60,w=.1*m+3.5,r=.2*m+3.5;
+  return v<=6?w:v>=8?r:w+(r-w)*(v-6)/2;
+}
+
+/* Der Ring aus der App: Laufband von oben, ab der Mitte oben im Uhrzeigersinn */
+function ring(w,h,lw,prog,move,round=true){
+  const r=(h-lw)/2,a=lw/2,L=2*(w-h)+2*Math.PI*r,n=Math.round(L/(lw*.85)),s=L/n,t=Math.max(1,lw*.1);
+  const d=`M${w/2} ${a}H${w-a-r}A${r} ${r} 0 0 1 ${w-a-r} ${h-a}H${a+r}A${r} ${r} 0 0 1 ${a+r} ${a}Z`;
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" fill="none" stroke-width="${lw}"><path d="${d}" stroke="var(--track)"/><path class="pg" d="${d}" stroke="var(--acc)" stroke-linecap="${round?'round':'butt'}" pathLength="100" stroke-dasharray="${prog*100} 200"/><path class="${move?'mv':''}" style="--d:${-s}" d="${d}" stroke="#000" stroke-opacity=".45" stroke-dasharray="${t} ${s-t}"/></svg>`;
+}
+const met=(i,id,v,u,s)=>`<div class="met"><b class="num" style="${p(s)}">${ic(i)}<span${id?` data-w="${id}"`:''}>${v}</span></b><span style="${p(Math.max(10,s*.46))}">${u}</span></div>`;
+
+/* Beispieltraining: 4,0 km/h, 180 cm, 80 kg, läuft in Echtzeit */
+$('belt').innerHTML='';
+const drawBelt=()=>{const b=$('belt'),w=b.clientWidth,h=b.clientHeight;b.innerHTML=ring(w,h,Math.max(44,h*.13),1,true,false)};
+const beltRo=new ResizeObserver(drawBelt);beltRo.observe($('belt'));
+$('phone').innerHTML=`<div class="ui"><div class="bar"><span>9:41</span><span class="isl"></span><span class="bat"></span></div>
+ <div style="text-align:center"><div class="conn">Laufband</div><b class="num" data-w="t" style="${p(52)};display:block;margin-top:calc(8*var(--p))"></b></div>
+ <div class="ring">${ring(362,232,18,.68,true)}<div class="mid"><b class="num" data-w="s" style="${p(80)}"></b><div class="u" style="${p(20)};margin-top:.4em">${ic('feet')}Schritte</div><div class="u" style="${p(14)};margin-top:.7em">${ic('cal')}<span>Heute ca. <span data-w="d"></span> Schritte</span></div></div></div>
+ <div class="mets" style="padding:0 calc(6*var(--p))">${met('dist','k','',"km",34)}${met('feet','','93',"pro Minute",34)}${met('fire','c','',"kcal aktiv",34)}</div>
+ <div class="card"><div class="spd"><span class="rd">−</span><div><b class="num" style="${p(48)}">4,0</b><div class="u" style="${p(12)};margin-top:.4em">${ic('gauge')}km/h</div></div><span class="rd">+</span></div><div class="chs">${[1,2,3,4,5].map(n=>`<i${n==4?' class="on"':''}>${n}</i>`).join('')}</div></div>
+ <div class="two"><i>Pausieren</i><i class="r">Abschließen</i></div></div>`;
+$('watch').innerHTML=`<div class="w"><div class="top"><b class="num" data-w="t" style="${p(22)}"></b><span>9:41</span></div>
+ <div class="ring">${ring(180,102,9,.68,true)}<div class="mid"><b class="num" data-w="s" style="${p(36)}"></b><div class="u" style="${p(11)};margin-top:.4em">${ic('feet')}Schritte</div></div></div>
+ <div class="u" style="${p(12)}"><svg class="ic" style="${p(15)}"><use href="#heart"/></svg><b class="num" style="${p(20)};color:#fff">108</b>Puls</div>
+ <div class="mets" style="padding:0 calc(4*var(--p))">${met('gauge','','4,0','km/h',17)}${met('dist','k','','km',17)}${met('fire','c','','kcal',17)}</div></div>`;
+$('watch2').innerHTML=`<div class="w"><div class="top"><b class="num" style="${p(22)}">29:00</b><span>9:41</span></div>
+ <div class="spd"><span class="rd">−</span><div><b class="num" style="${p(42)}">4,0</b><div class="u" style="${p(12)};margin-top:.4em">${ic('gauge')}km/h</div></div><span class="rd">+</span></div>
+ <div class="two"><i><svg viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="#fff"/></svg>Pause</i><i class="r"><svg viewBox="0 0 18 18"><rect x="2" y="2" width="14" height="14" rx="2.500"/></svg>Stopp</i></div></div>`;
+$('land').innerHTML=`<div class="ls"><div><div class="ring">${ring(400,250,22,.68,true)}<div class="mid"><b class="num" style="${p(94)}">2.685</b><div class="u" style="${p(24)};margin-top:.35em">${ic('feet')}Schritte</div><div class="u" style="${p(16)};margin-top:.6em">${ic('cal')}Heute ca. 4.900 Schritte</div></div></div></div>
+ <div class="side"><b class="num" style="${p(68)}">29:00</b><div class="mets">${met('dist','','1,93','km',28)}${met('feet','','93','pro Minute',28)}${met('fire','','77','kcal aktiv',28)}</div>
+ <div class="card"><div class="spd"><span class="rd">−</span><div><b class="num" style="${p(40)}">4,0</b><div class="u" style="${p(12)};margin-top:.3em">${ic('gauge')}km/h</div></div><span class="rd">+</span></div></div><div class="two"><i style="line-height:calc(50*var(--p))">Pausieren</i><i class="r" style="line-height:calc(50*var(--p))">Abschließen</i></div></div></div>`;
+const heroRings=document.querySelectorAll('#phone .pg,#watch .pg');
+const t0=Date.now(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tick(){
+  const s=1740+(calm?0:Math.floor((Date.now()-t0)/1000)),m=s/60,st=4/60*m*1e5/(180*factor(4));
+  const o={t:Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),s:nf.format(Math.floor(st)),k:dec(4*m/60,2),c:Math.round((vo2(4)-3.5)*80*m*5/1000),d:nf.format(Math.round((2215+st)/100)*100)};
+  document.querySelectorAll('[data-w]').forEach(e=>{e.textContent=o[e.dataset.w]});
+  heroRings.forEach(e=>e.setAttribute('stroke-dasharray',st%1000/10+' 200'));
+}
+tick();if(!calm)setInterval(tick,650);
+
+$('wk').innerHTML=[['Mo',62],['Di',0],['Mi',100],['Do',44],['Fr',86],['Sa',71],['So',0]].map(([d,h])=>`<div${d=='Sa'?' class="n"':''}><i style="height:${h?h*1.35:4}px${h?'':';border-radius:2px;background:var(--s2)'}"></i>${d}</div>`).join('');
+$('cmp').innerHTML=[['Tempo und Zeit','kommen direkt vom Laufband','stellst Du selbst ein'],['Laufband steuern','ja, vom iPhone und von der Watch','nein'],['Während des Gehens','Schritte, Strecke, Kalorien und Puls live','Ergebnis vorher oder nachher berechnen'],['Apple Health','Training und fehlende Schritte, nach einmaliger Erlaubnis','Schritte und aktive Energie über den Kurzbefehl'],['Läuft auf','iPhone ab iOS 17, Apple Watch ab watchOS 10','jedem Gerät mit Browser'],['Verfügbar','im Test, noch nicht im App Store','sofort']].map(r=>`<tr><th scope="row">${r[0]}</th><td data-l="App">${r[1]}</td><td data-l="Online">${r[2]}</td></tr>`).join('');
+
+/* Rechner */
+const f={speed:$('speed'),min:$('min'),height:$('height'),weight:$('weight'),manual:$('manual'),tracked:$('tracked')};
+const KEY='lb',MAP={w:'weight',h:'height',m:'manual',tr:'tracked',s:'speed',mi:'min'};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)for(const k in MAP)if(d[k])f[MAP[k]].value=d[k]}catch(e){}
+$('cring').innerHTML=ring(560,350,30,0,true)+`<div class="mid"><b class="num" id="steps">4.167</b><div class="u">${ic('feet')}Schritte</div></div>`;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(isIOS){$('toHealth').hidden=false;$('noIos').hidden=true}
+function calc(){
+  const v=parseFloat(f.speed.value)||0,t=(parseFloat(f.min.value)||0)*60,h=parseFloat(f.height.value)||180,m=parseFloat(f.manual.value),kg=parseFloat(f.weight.value)||80;
+  const cm=m>0?m:h*factor(v),dist=v/3.6*t,all=Math.round(dist/(cm/100));
+  const km=parseFloat(String(f.tracked.value).replace(',','.')),tr=km>0?Math.round(km*1000/(cm/100)):0,steps=Math.max(0,all-tr);
+  const keep=km>0&&dist>0?Math.max(0,1-km*1000/dist):1;
+  const net=Math.round((vo2(v)-3.5)*kg*(t/60)*5/1000*keep);
+  $('trackedNote').hidden=!tr;
+  if(tr)$('trackedNote').textContent=`${nf.format(Math.min(tr,all))} Schritte (${String(km).replace('.',',')} km) sind schon getrackt und von ${nf.format(all)} abgezogen.`;
+  $('steps').textContent=nf.format(steps);
+  $('dist_o').textContent=dec(dist/1000,2);
+  $('dur').textContent=nf.format(t/60);
+  $('stride').textContent=Math.round(cm);
+  $('cad').textContent=Math.round(t>0?steps/(t/60):v/3.6/(cm/100)*60);
+  $('kcal').textContent=nf.format(Math.round(vo2(v)*kg*(t/60)*5/1000*keep));
+  $('kcalNet').textContent=nf.format(net);
+  $('speedOut').innerHTML=dec(v,1)+' <small>km/h</small>';
+  f.speed.style.setProperty('--v',(v-1)/19*100+'%');
+  $('cring').querySelector('.pg').setAttribute('stroke-dasharray',(steps?steps%1000/10||100:0)+' 200');
+  for(const [id,x] of [['speedChips',v],['timeChips',t/60]])for(const c of $(id).children)c.setAttribute('aria-pressed',String(+c.dataset.v===x));
+  $('toHealth').href=steps>0?'shortcuts://run-shortcut?name='+encodeURIComponent('Laufband Schritte')+'&input=text&text='+encodeURIComponent(JSON.stringify({steps,kcal:net,minutes:Math.round(t/60*10)/10})):'#kurzbefehl';
+  try{const d={};for(const k in MAP)d[k]=f[MAP[k]].value;localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+}
+if(innerWidth>900)document.querySelector('.calc details').open=true;
+const setSpeed=x=>{f.speed.value=Math.min(20,Math.max(1,Math.round(x*10)/10));calc()};
+const chips=(id,list,unit,go)=>{$(id).innerHTML=list.map(v=>`<button type="button" data-v="${v}" aria-label="${v} ${unit}">${unit=='min'?v+' min':v}</button>`).join('');$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.v)})};
+chips('speedChips',[3,4,5,6,7],'km/h',setSpeed);
+chips('timeChips',[20,30,45,60],'min',v=>{f.min.value=v;calc()});
+$('spMinus').onclick=()=>setSpeed(+f.speed.value-.1);
+$('spPlus').onclick=()=>setSpeed(+f.speed.value+.1);
+for(const k in f)f[k].addEventListener('input',calc);
+for(const e of [f.min,f.tracked])e.addEventListener('focus',()=>setTimeout(()=>{try{e.select()}catch(x){}}));
+calc();
+
+/* Kurzbefehl: Name und Text wie in der bisherigen Web-App, damit eingerichtete Kurzbefehle weiterlaufen */
+const PROMPT=`Erstelle einen Kurzbefehl mit dem Namen "Laufband Schritte".
+Er erhält als Kurzbefehl-Eingabe einen Text im JSON-Format, zum Beispiel {"steps":5400,"kcal":120,"minutes":45}.
+1. Wörterbuch aus der Kurzbefehl-Eingabe abrufen.
+2. Daraus die Werte für die Schlüssel steps, kcal und minutes lesen.
+3. Startzeit berechnen: aktuelles Datum minus minutes Minuten.
+4. In Apple Health protokollieren: Schritte, Wert steps, Startzeit = Startzeit, Endzeit = aktuelles Datum.
+5. In Apple Health protokollieren: Aktive Energie, Wert kcal in Kilokalorien, gleicher Zeitraum.
+6. Zum Schluss eine Mitteilung anzeigen: Titel "Laufband", Text "[steps] Schritte und [kcal] kcal in Health gespeichert" mit den gelesenen Werten.
+Keine Rückfragen, keine weitere Ausgabe, nichts anderes tun.`;
+$('promptText').textContent=PROMPT;
+$('copyPrompt').onclick=()=>{
+  const st=$('copyState'),no=()=>{getSelection().selectAllChildren($('promptText'));st.textContent='Der Text ist markiert, kopiere ihn über das Menü.'};
+  try{navigator.clipboard.writeText(PROMPT).then(()=>{st.textContent='Kopiert.'},no)}catch(e){no()}
+};
+}
+</script>
+</body>
+</html>
