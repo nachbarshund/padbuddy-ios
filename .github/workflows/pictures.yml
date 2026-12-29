@@ -1,4 +1,4 @@
-# Einmalig für die Bilder im App Store. Erst nach Christophers Okay nach .github/workflows legen, danach wieder entfernen.
+# Einmalig für die Bilder im App Store (Okay von Christopher, 29.12.2026). Danach wieder entfernen, nie nach main.
 name: Pictures
 on:
   push:
