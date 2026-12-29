@@ -4,6 +4,9 @@ import Foundation
 struct BodyData: Codable, Equatable {
     var heightCm = 180.0
     var weightKg = 80.0
+
+    static let heights = 120.0...220.0
+    static let weights = 35.0...200.0
 }
 
 /// Steps and calories from speed and time, the same formula as in the web app (walking-pad-step-calculator).

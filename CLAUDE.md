@@ -17,6 +17,11 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - `WalkLayout` ordnet das Training hoch und quer an. Quer müssen beide ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
 - Abfragen auf dem iPhone mit `.alert` bauen, nicht mit `.confirmationDialog`: Neuere iOS-Versionen zeigen den als Sprechblase ohne „Abbrechen“ (Wunsch von Christopher: Modal in der Mitte).
 
+## Einrichtung
+
+- Solange niemand Größe und Gewicht bestätigt hat (`WalkStore.needsSetup`, der Schlüssel `body` fehlt), fragt `SetupView` beim Öffnen danach, auch nach einem Update, wenn die Werte nie gesetzt wurden. Wer sie in den Einstellungen geändert hat, wird nicht gefragt. Gespeicherte Einheiten rechnet die App nicht um.
+- Reihenfolge: erst die Einrichtung, dann „Das ist neu“. Läuft das Band, weichen beide dem Training mit dem Stopp-Knopf. Die Health-Erlaubnis fragt die Einrichtung absichtlich nicht ab, das macht weiter `HealthExport` nach dem ersten Training.
+
 ## Demo-Modus
 
 - Die Demo zeigt dasselbe wie das echte Training und läuft durch denselben Code (Wunsch von Christopher, damit er ohne Laufband entwickeln kann): `BeltWalkView`, `BeltSession`, `BeltWalk`, `LJJControl`, Live-Aktivität und Watch. Keine eigenen Demo-Bildschirme bauen. Nur das Band ist ein anderes: `WalkBelt` ist das Protokoll, `BeltScanner` das echte, `DemoBelt` das simulierte (getestet, ohne Bluetooth). Anlauf und Auslaufen in `BeltSimulator` sind am echten Band gemessen.
@@ -79,7 +84,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
 - Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
-- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`; Watch: `ready`, `live`, `control`, `done`).
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`, `setup`; Watch: `ready`, `live`, `control`, `done`).
 - Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.

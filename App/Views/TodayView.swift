@@ -2,12 +2,13 @@ import SwiftUI
 
 struct TodayView: View {
     enum Sheet: String, Identifiable {
-        case settings, belt, news
+        case settings, belt, news, setup
         var id: String { rawValue }
     }
 
     @Binding var sheet: Sheet?
     var news: [Release]
+    var finishSetup: (BodyData) -> Void
     var openDemo: () -> Void
     var openWalk: () -> Void
     @Environment(WalkStore.self) private var store
@@ -33,6 +34,7 @@ struct TodayView: View {
             case .settings: SettingsView { self.sheet = .belt }
             case .belt: BeltView(scanner: belt)
             case .news: NewsView(releases: news)
+            case .setup: SetupView(suggestion: store.body, finish: finishSetup)
             }
         }
     }

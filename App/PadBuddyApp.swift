@@ -62,7 +62,7 @@ struct RootView: View {
                 BeltWalkView(session: session, end: center.end).id(ObjectIdentifier(session))
             } else {
                 NavigationStack(path: $path) {
-                    TodayView(sheet: $sheet, news: news, openDemo: openDemo, openWalk: openSession)
+                    TodayView(sheet: $sheet, news: news, finishSetup: finishSetup, openDemo: openDemo, openWalk: openSession)
                         .navigationDestination(for: UUID.self) { DetailView(id: $0) }
                 }
             }
@@ -73,6 +73,7 @@ struct RootView: View {
             case .active:
                 center.endBackgroundTime()
                 belt.reconnect()
+                showSetup()
                 showNews()
                 Task { await health.update(store.records) }
             case .background:
@@ -103,6 +104,8 @@ struct RootView: View {
                 path = []
             }
         }
+        // A walk had covered the setup, now the overview is back.
+        .onChange(of: path.isEmpty) { showSetup() }
         .onChange(of: belt.isEnded) { _, isEnded in
             guard isEnded else { return }
             Task {
@@ -136,8 +139,8 @@ struct RootView: View {
 
     /// A running belt always gets the screen with the stop button.
     private func openSessionIfNeeded() {
-        // The news must not cover the stop button. Closing them comes back here.
-        if sheet == .news, belt.isMoving, !belt.isExample { sheet = nil }
+        // News and setup must not cover the stop button. Closing them comes back here.
+        if sheet == .news || sheet == .setup, belt.isMoving, !belt.isExample { sheet = nil }
         guard session == nil || session?.isDemo == true, sheet == nil, belt.isReady, !belt.isExample else { return }
         if belt.isMoving || (session == nil && opensWalk && path.isEmpty) { openSession() }
     }
@@ -147,6 +150,19 @@ struct RootView: View {
         opensWalk = false
         path = []
         center.open()
+    }
+
+    /// Until height and weight are entered, also for those who used an older version without ever setting them. Never during a walk.
+    private func showSetup() {
+        guard store.needsSetup, StartScreen.name == nil, session == nil, !belt.isMoving, sheet == nil, path.isEmpty else { return }
+        sheet = .setup
+    }
+
+    private func finishSetup(_ body: BodyData) {
+        store.finishSetup(body)
+        sheet = nil
+        // After an update the news follow, they had to wait.
+        showNews()
     }
 
     /// Once after an update, never during a walk.
@@ -172,6 +188,7 @@ struct RootView: View {
             demo.skip(1200)
         case "settings": sheet = .settings
         case "news": sheet = .news
+        case "setup": sheet = .setup
         case "belt", "belt-search", "belt-connected": sheet = .belt
         case "detail": path = store.latest.map { [$0.id] } ?? []
         default: break
