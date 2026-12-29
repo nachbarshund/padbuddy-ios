@@ -1,0 +1,28 @@
+# Einmalig für die Bilder im App Store. Erst nach Christophers Okay nach .github/workflows legen, danach wieder entfernen.
+name: Pictures
+on:
+  push:
+    branches: [claude/project-thread-58c925]
+env:
+  LANG: en_US.UTF-8
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple asks for the medium display, the large one is shown on bigger iPhones.
+        include:
+          - { name: large, phone: iPhone 17 Pro Max }
+          - { name: medium, phone: iPhone 17 Pro }
+    steps:
+      - uses: actions/checkout@v7
+      - run: gem install xcodeproj --no-document
+      - run: xcodebuild -version && xcrun simctl list devices available
+      - run: bash Tools/pictures/run.sh "${{ matrix.phone }}" "Apple Watch Series 11 (46mm)" shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "pictures-${{ matrix.name }}", path: shots, retention-days: 7 }
