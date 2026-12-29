@@ -8,7 +8,7 @@ env:
 permissions:
   contents: read
 concurrency:
-  group: pictures
+  group: pictures-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   pictures:
@@ -21,9 +21,6 @@ jobs:
         include:
           - { name: large-intel, kind: phone, phone: iPhone 17 Pro Max, mac: macos-26-intel }
           - { name: medium-intel, kind: phone, phone: iPhone 17 Pro, mac: macos-26-intel }
-          - { name: watch-intel, kind: watch, phone: iPhone 17 Pro, mac: macos-26-intel }
-          - { name: large, kind: phone, phone: iPhone 17 Pro Max, mac: macos-26 }
-          - { name: watch, kind: watch, phone: iPhone 17 Pro, mac: macos-26 }
     steps:
       - uses: actions/checkout@v7
       - run: gem install xcodeproj --no-document

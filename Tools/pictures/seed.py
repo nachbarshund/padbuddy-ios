@@ -15,11 +15,11 @@ def record(days, hour, minute, minutes, v):
     s = segments(day.timestamp(), minutes, v)
     return {"id": str(uuid.uuid4()).upper(), "start": s[0]["start"], "seconds": minutes * 60, "speed": v, "source": "manual", "segments": s,
             **{k: sum(x[k] for x in s) for k in ("steps", "kilometers", "calories")}}
-values = {"body": BODY, "records": [record(*x) for x in [(1, 17, 5, 38, 3.4), (2, 12, 30, 52, 3.2), (3, 18, 10, 31, 3.8), (4, 8, 45, 45, 3.0), (6, 16, 20, 40, 3.5)]]}
+values = {"body": BODY, "records": [record(*x) for x in [(0, 7, 20, 34, 3.6), (1, 17, 5, 38, 3.4), (2, 12, 30, 52, 3.2), (3, 18, 10, 31, 3.8), (4, 8, 45, 45, 3.0), (6, 16, 20, 40, 3.5)]]}
 if "open" in sys.argv:
     now = time.time(); begin = now - 26 * 60
     values["manualWalk"] = {"belt": {"speed": 3.2, "begin": ref(begin), "clock": ref(now)},
                             "walk": {"body": BODY, "segments": segments(begin, 26, 3.2), "seconds": 26 * 60, "isCounting": True, "beltSeconds": 26 * 60, "lastData": ref(now)}}
-args = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-lastVersion", "99.0.0", "-addsStepsToHealth", "NO"]
+args = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-lastVersion", "99.0.0", "-addsStepsToHealth", "NO", "-showsDemo", "NO"]
 for key, value in values.items(): args += ["-" + key, "<" + json.dumps(value).encode().hex() + ">"]
 print("\n".join(args) if "lines" in sys.argv else json.dumps(args))

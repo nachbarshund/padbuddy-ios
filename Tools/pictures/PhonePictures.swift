@@ -36,11 +36,13 @@ final class PhonePictures: XCTestCase {
         app.buttons["Abschließen"].tap()
         sleep(12)
         shot("x-health")
-        for label in ["Alle aktivieren", "Turn On All"] where app.descendants(matching: .any)[label].firstMatch.exists {
-            app.descendants(matching: .any)[label].firstMatch.tap()
-        }
-        sleep(2)
-        for label in ["Erlauben", "Allow"] where app.buttons[label].firstMatch.exists { app.buttons[label].firstMatch.tap() }
+        // The sheet of Health belongs to another process, asking for its buttons takes too long. So: "all on", then "allow".
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 78, dy: 446)).tap()
+        sleep(3)
+        shot("x-health-on")
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1)).withOffset(CGVector(dx: 0, dy: -127)).tap()
+        sleep(8)
         _ = app.staticTexts["In Apple Health gespeichert"].waitForExistence(timeout: 60)
         sleep(2)
         shot("5-ergebnis")
@@ -51,6 +53,5 @@ final class PhonePictures: XCTestCase {
         picture.name = name
         picture.lifetime = .keepAlways
         add(picture)
-        if name.hasPrefix("x-") { print(app.debugDescription) }
     }
 }
