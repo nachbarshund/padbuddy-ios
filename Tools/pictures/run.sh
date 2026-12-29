@@ -1,29 +1,57 @@
 #!/bin/bash
-# bash Tools/pictures/run.sh "iPhone 17 Pro Max" "Apple Watch Series 11 (46mm)" folder
+# bash Tools/pictures/run.sh phone|watch "iPhone 17 Pro Max" folder
 set -uo pipefail
-OUT=$3; mkdir -p "$OUT"
+KIND=$1; OUT=$PWD/$3; mkdir -p "$OUT/seeds"
+step() { echo "== $(date +%T) $*"; }
 ruby Tools/pictures/add_targets.rb
-udid() { xcrun simctl list devices available -j | python3 -c 'import json,sys; print([d["udid"] for r in json.load(sys.stdin)["devices"].values() for d in r if d["name"]==sys.argv[1]][-1])' "$1"; }
-PHONE=$(udid "$1"); WATCH=$(udid "$2")
-xcrun simctl pair "$WATCH" "$PHONE" || true
-xcrun simctl list pairs
-for D in "$PHONE" "$WATCH"; do xcrun simctl boot "$D" || true; done
-for D in "$PHONE" "$WATCH"; do xcrun simctl bootstatus "$D"; done
-xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
-for S in PhonePictures:$PHONE WatchPictures:$WATCH; do
-  xcodebuild build-for-testing -project PadBuddy.xcodeproj -scheme "${S%%:*}" -destination "id=${S##*:}" -derivedDataPath "build/${S%%:*}" CODE_SIGN_IDENTITY=- > "$OUT/build-${S%%:*}.log" 2>&1 || { grep -E 'error' "$OUT/build-${S%%:*}.log" | sort -u | head -30; exit 1; }
-done
+if [ "$KIND" = phone ]; then SCHEME=PhonePictures; PLATFORM="iOS Simulator"; else SCHEME=WatchPictures; PLATFORM="watchOS Simulator"; fi
+
+# Built first: with simulators running a small Mac no longer finds its devices.
+build() { # scheme platform action
+  step "build $1"
+  xcodebuild "$3" -project PadBuddy.xcodeproj -scheme "$1" -destination "generic/platform=$2" -derivedDataPath "build/$1" ONLY_ACTIVE_ARCH=NO ARCHS="$(uname -m)" CODE_SIGN_IDENTITY=- > "$OUT/build-$1.log" 2>&1 \
+    || { grep -E 'error' "$OUT/build-$1.log" | sort -u | head -30; tail -20 "$OUT/build-$1.log"; exit 1; }
+}
+build $SCHEME "$PLATFORM" build-for-testing
+[ "$KIND" = watch ] && build PadBuddy "iOS Simulator" build
+
+# The pair of the newest system that exists on this Mac.
+udid() { xcrun simctl list devices available -j | python3 -c 'import json,sys; r=json.load(sys.stdin)["devices"]; print([d["udid"] for k in sorted(r) for d in r[k] if d["name"]==sys.argv[1]][-1])' "$1"; }
+PHONE=$(udid "$2"); WATCH=$(udid "Apple Watch Series 11 (46mm)")
 # On a Friday morning the week has something to show. Afterwards the clock goes back, otherwise the upload fails.
 REAL=$(date +%s); BEGIN=$SECONDS
-sudo systemsetup -settimezone Europe/Berlin >/dev/null 2>&1; sudo systemsetup -setusingnetworktime off >/dev/null 2>&1
-sudo date 010809352027
-test_() { xcodebuild test-without-building -project PadBuddy.xcodeproj -scheme "$1" -destination "id=$2" -derivedDataPath "build/$1" -resultBundlePath "$OUT/$1.xcresult" > "$OUT/$1.log" 2>&1; }
-test_ PhonePictures "$PHONE" & PID=$!
-until grep -q "Orientation\|orientation\|Einheit" "$OUT/PhonePictures.log" 2>/dev/null || ! kill -0 $PID 2>/dev/null; do sleep 3; done
-test_ WatchPictures "$WATCH"
-wait $PID
-sudo date -u "$(date -u -r $((REAL + SECONDS - BEGIN)) +%m%d%H%M%Y.%S)"; sudo systemsetup -setusingnetworktime on >/dev/null 2>&1
-for S in PhonePictures WatchPictures; do
-  xcrun xcresulttool export attachments --path "$OUT/$S.xcresult" --output-path "$OUT/$S"
-  tail -30 "$OUT/$S.log"; rm -rf "$OUT/$S.xcresult"
+sudo systemsetup -setusingnetworktime off >/dev/null 2>&1; sudo systemsetup -settimezone Europe/Berlin >/dev/null 2>&1
+sudo date 010809302027
+back() { sudo date -u "$(date -u -r $((REAL + SECONDS - BEGIN)) +%m%d%H%M%Y.%S)"; }
+trap back EXIT
+
+step boot
+if [ "$KIND" = watch ]; then xcrun simctl pair "$WATCH" "$PHONE" 2>&1; xcrun simctl list pairs | grep -B1 -A2 "$WATCH"; fi
+xcrun simctl boot "$PHONE"; xcrun simctl bootstatus "$PHONE" > /dev/null
+xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+if [ "$KIND" = watch ]; then
+  xcrun simctl boot "$WATCH"; xcrun simctl bootstatus "$WATCH" > /dev/null
+  step "phone app"
+  xcrun simctl install "$PHONE" build/PadBuddy/Build/Products/Debug-iphonesimulator/PadBuddy.app
+  xcrun simctl install "$WATCH" build/PadBuddy/Build/Products/Debug-iphonesimulator/PadBuddy.app/Watch/PadBuddyWatch.app
+  ARGS=(); while IFS= read -r line; do ARGS+=("$line"); done < <(python3 Tools/pictures/seed.py open lines)
+  xcrun simctl launch "$PHONE" com.zotter.padbuddy "${ARGS[@]}"
+  sleep 20; xcrun simctl io "$PHONE" screenshot "$OUT/phone.png"
+else
+  python3 Tools/pictures/seed.py > "$OUT/seeds/closed.json"; python3 Tools/pictures/seed.py open > "$OUT/seeds/open.json"
+fi
+
+step test
+DEVICE=$PHONE; [ "$KIND" = watch ] && DEVICE=$WATCH
+for TRY in 1 2 3; do
+  rm -rf "$OUT/test.xcresult"
+  TEST_RUNNER_SEEDS="$OUT/seeds" xcodebuild test-without-building -project PadBuddy.xcodeproj -scheme $SCHEME -destination "id=$DEVICE" -destination-timeout 180 -derivedDataPath "build/$SCHEME" -resultBundlePath "$OUT/test.xcresult" > "$OUT/test-$TRY.log" 2>&1
+  grep -q "Unable to find a device" "$OUT/test-$TRY.log" || break
+  sleep 20
 done
+step export
+xcrun simctl io "$DEVICE" screenshot "$OUT/last.png"
+xcrun xcresulttool export attachments --path "$OUT/test.xcresult" --output-path "$OUT/$SCHEME"
+grep -E "error|Executed|\*\*" "$OUT/test-$TRY.log" | head -30
+rm -rf "$OUT/test.xcresult"
+step done

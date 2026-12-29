@@ -17,17 +17,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Apple asks for the medium display, the large one is shown on bigger iPhones.
+        # The Intel Macs are slow but free, the others are often short.
         include:
-          - { name: large-intel, phone: iPhone 17 Pro Max, mac: macos-26-intel }
-          - { name: medium-intel, phone: iPhone 17 Pro, mac: macos-26-intel }
-          - { name: large, phone: iPhone 17 Pro Max, mac: macos-26 }
-          - { name: medium, phone: iPhone 17 Pro, mac: macos-26 }
+          - { name: large-intel, kind: phone, phone: iPhone 17 Pro Max, mac: macos-26-intel }
+          - { name: medium-intel, kind: phone, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { name: watch-intel, kind: watch, phone: iPhone 17 Pro, mac: macos-26-intel }
+          - { name: large, kind: phone, phone: iPhone 17 Pro Max, mac: macos-26 }
+          - { name: watch, kind: watch, phone: iPhone 17 Pro, mac: macos-26 }
     steps:
       - uses: actions/checkout@v7
       - run: gem install xcodeproj --no-document
-      - run: xcodebuild -version && xcrun simctl list devices available
-      - run: bash Tools/pictures/run.sh "${{ matrix.phone }}" "Apple Watch Series 11 (46mm)" shots
+      - run: bash Tools/pictures/run.sh ${{ matrix.kind }} "${{ matrix.phone }}" shots
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "pictures-${{ matrix.name }}", path: shots, retention-days: 7 }
