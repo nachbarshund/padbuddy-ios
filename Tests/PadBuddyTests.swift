@@ -222,6 +222,38 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(real.end, old.addingTimeInterval(90))
     }
 
+    func testDeletedWalkIsGoneForGood() throws {
+        let name = "test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = WalkStore(defaults: defaults)
+        let walks = (0..<2).map { WalkRecord(start: .now.addingTimeInterval(Double($0) * -3600), seconds: 60, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt) }
+        walks.forEach(store.add)
+        store.delete(walks[0].id)
+        store.delete(UUID())
+        XCTAssertEqual(store.recent(), [walks[1]], "Only the one walk is gone")
+        XCTAssertEqual(WalkStore(defaults: defaults).recent(), [walks[1]])
+
+        // Even with nothing left the examples do not come back on their own.
+        store.records.forEach { store.delete($0.id) }
+        XCTAssertTrue(WalkStore(defaults: defaults).records.isEmpty)
+    }
+
+    /// Decides whether deleting a walk asks about Apple Health if Health itself gives no answer.
+    func testWhatPadBuddyHasWrittenToHealth() {
+        var steps = HealthSteps.Report(calculated: 100, counted: 40, added: 60, total: 100)
+        for state in [HealthExport.State.saved, .kept, .doubled("Watch")] {
+            XCTAssertTrue(HealthExport.hasWritten(state, steps: nil))
+        }
+        for state in [HealthExport.State.waiting, .covered("Watch"), .skipped] {
+            XCTAssertFalse(HealthExport.hasWritten(state, steps: nil))
+            XCTAssertTrue(HealthExport.hasWritten(state, steps: steps), "The steps are PadBuddy's even if the workout is not")
+        }
+        XCTAssertFalse(HealthExport.hasWritten(nil, steps: nil))
+        steps.added = 0
+        XCTAssertFalse(HealthExport.hasWritten(.covered("Watch"), steps: steps))
+    }
+
     func testHiddenDemoLeavesOnlyRealWalks() throws {
         let name = "test-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

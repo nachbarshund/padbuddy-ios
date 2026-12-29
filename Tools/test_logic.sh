@@ -16,7 +16,7 @@ python3 - "$ROOT/Tests/PadBuddyTests.swift" "$WORK/Tests/PadBuddyTests/PadBuddyT
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read().replace("@MainActor\n", "")
 # These need the app itself.
-for name in ["StoreKeepsAndResets", "WeekStartsOnMonday", "RealWalksReplaceTheExamples", "HiddenDemoLeavesOnlyRealWalks", "ChangelogStartsWithThisVersion", "WatchAppIsEmbedded", "WidgetIsEmbedded"]:
+for name in ["StoreKeepsAndResets", "WeekStartsOnMonday", "RealWalksReplaceTheExamples", "HiddenDemoLeavesOnlyRealWalks", "DeletedWalkIsGoneForGood", "WhatPadBuddyHasWrittenToHealth", "ChangelogStartsWithThisVersion", "WatchAppIsEmbedded", "WidgetIsEmbedded"]:
     text, count = re.subn(r"    func test" + name + r"\(\).*?\n    }\n", "", text, flags=re.S)
     assert count == 1, name
 open(sys.argv[2], "w", encoding="utf-8").write(text)

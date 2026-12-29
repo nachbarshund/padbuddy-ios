@@ -39,6 +39,8 @@ final class HealthExport {
     private static let distance = HKQuantityType(.distanceWalkingRunning)
     private static let energy = HKQuantityType(.activeEnergyBurned)
     private static let stepCount = HKQuantityType(.stepCount)
+    /// Everything PadBuddy writes.
+    private static let written: [HKSampleType] = [.workoutType(), distance, energy, stepCount]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -80,6 +82,69 @@ final class HealthExport {
                 self.problem = "Der Eintrag ließ sich nicht entfernen. Du kannst ihn in der Health-App löschen."
             }
         }
+    }
+
+    /// What PadBuddy knows without asking Health. Another source's workout does not count, but added steps do.
+    static func hasWritten(_ state: State?, steps: HealthSteps.Report?) -> Bool {
+        switch state {
+        case .saved, .kept, .doubled: true
+        default: (steps?.added ?? 0) > 0
+        }
+    }
+
+    /// Asks Health, because the user may have deleted the entry there. Without permission only the own notes are left.
+    func hasEntries(_ record: WalkRecord) async -> Bool {
+        guard record.isReal, HKHealthStore.isHealthDataAvailable() else { return false }
+        let isKnown = Self.hasWritten(states[record.id], steps: steps[record.id])
+        do {
+            var isSure = true
+            for type in Self.written {
+                switch store.authorizationStatus(for: type) {
+                case .sharingAuthorized: if try await hasSamples(of: type, record.id) { return true }
+                case .sharingDenied:
+                    if (try? await hasSamples(of: type, record.id)) == true { return true }
+                    isSure = false
+                default: break
+                }
+            }
+            return isSure ? false : isKnown
+        } catch {
+            return isKnown
+        }
+    }
+
+    /// The walk is about to be deleted. Takes everything PadBuddy wrote for it out of Health, or leaves it there with `keepsEntries`,
+    /// and forgets the walk. False if something could not be removed, then the walk has to stay.
+    func erase(_ record: WalkRecord, keepsEntries: Bool) async -> Bool {
+        // Otherwise a write that is still going on would leave an entry behind.
+        while isWorking { try? await Task.sleep(for: .milliseconds(100)) }
+        var isDone = false
+        await exclusively {
+            if record.isReal, !keepsEntries, HKHealthStore.isHealthDataAvailable() {
+                do {
+                    guard try await self.canErase(record) else { return }
+                    try await self.delete(record.id, types: Self.written)
+                } catch {
+                    return
+                }
+            }
+            self.states[record.id] = nil
+            self.steps[record.id] = nil
+            isDone = true
+        }
+        return isDone
+    }
+
+    /// `delete` skips what PadBuddy may no longer write, so entries would stay without anyone noticing.
+    private func canErase(_ record: WalkRecord) async throws -> Bool {
+        let denied = Self.written.filter { store.authorizationStatus(for: $0) == .sharingDenied }
+        if denied.contains(.workoutType()), Self.hasWritten(states[record.id], steps: nil) { return false }
+        if denied.contains(Self.stepCount), (steps[record.id]?.added ?? 0) > 0 { return false }
+        for type in denied {
+            // Without any permission Health may refuse the question as well.
+            if (try? await hasSamples(of: type, record.id)) == true { return false }
+        }
+        return true
     }
 
     /// Catches up on what is still waiting. A workout of the watch can arrive late, so recent walks are checked again.
@@ -311,6 +376,10 @@ final class HealthExport {
     /// An app always sees its own entries, whatever it may read otherwise.
     private func hasWorkout(_ id: UUID) async throws -> Bool {
         try await !workouts(Self.predicate(id)).isEmpty
+    }
+
+    private func hasSamples(of type: HKSampleType, _ id: UUID) async throws -> Bool {
+        try await !HKSampleQueryDescriptor(predicates: [.sample(type: type, predicate: Self.predicate(id))], sortDescriptors: [], limit: 1).result(for: store).isEmpty
     }
 
     /// The name of another source with a workout at the same time. Finds nothing if reading is not allowed.

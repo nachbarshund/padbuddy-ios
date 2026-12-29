@@ -43,6 +43,8 @@ final class WalkStore {
 
     func add(_ record: WalkRecord) { records.append(record) }
 
+    func delete(_ id: UUID) { records.removeAll { $0.id == id } }
+
     func resetExamples(now: Date = .now) { records = records.filter(\.isReal) + Self.examples(body: body, now: now) }
 
     /// Steps per day of the week that contains `now`, Monday first.
