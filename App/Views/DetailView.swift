@@ -3,10 +3,48 @@ import SwiftUI
 struct DetailView: View {
     var id: UUID
     @Environment(WalkStore.self) private var store
+    @Environment(WalkCenter.self) private var center
+    @Environment(HealthExport.self) private var health
+    @Environment(\.dismiss) private var dismiss
+    @State private var question: Question?
+    @State private var isDeleting = false
+    @State private var hasFailed = false
+
+    /// Whether Apple Health has something of PadBuddy that could go as well.
+    private enum Question { case demo, onlyHere, alsoInHealth }
 
     var body: some View {
         ScrollView {
-            if let record = store.record(id) { content(record) }
+            // Stays until the screen is gone, so the values do not vanish first.
+            if isDeleting {
+                ProgressView("Wird gelöscht …").padding(.top, 120).frame(maxWidth: .infinity)
+            } else if let record = store.record(id) {
+                content(record)
+            }
+        }
+        .alert("Einheit löschen?", isPresented: asks, presenting: question) { question in
+            switch question {
+            case .alsoInHealth:
+                Button("Auch in Apple Health löschen", role: .destructive) { delete(keepsHealth: false) }
+                Button("Nur in PadBuddy löschen", role: .destructive) { delete(keepsHealth: true) }
+            case .demo, .onlyHere:
+                Button("Löschen", role: .destructive) { delete(keepsHealth: false) }
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { question in
+            switch question {
+            case .demo:
+                Text("Die Einheit ist simuliert und steht nur in PadBuddy. Das lässt sich nicht rückgängig machen.")
+            case .onlyHere:
+                Text("In Apple Health steht dazu nichts von PadBuddy. Das lässt sich nicht rückgängig machen.")
+            case .alsoInHealth:
+                Text("PadBuddy hat dazu Daten in Apple Health gespeichert, zum Beispiel Training oder Schritte. Was Uhr, iPhone und andere Apps aufgezeichnet haben, bleibt in jedem Fall. Das lässt sich nicht rückgängig machen.")
+            }
+        }
+        .alert("Nicht gelöscht", isPresented: $hasFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Die Daten in Apple Health ließen sich nicht entfernen. Prüfe in der Health-App unter Deinem Profil, „Apps“ und „PadBuddy“, ob PadBuddy schreiben darf, oder lösche die Einheit nur in PadBuddy.")
         }
         .background(.black)
         .navigationTitle("Einheit")
@@ -47,9 +85,34 @@ struct DetailView: View {
                 .padding(20)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
             }
+            Button("Einheit löschen") { ask(record) }
+                .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
+                // While PadBuddy writes, nobody can say yet what will be in Health.
+                .disabled(health.isWorking)
+                .opacity(health.isWorking ? 0.5 : 1)
         }
         .padding(20)
         .readableWidth()
+    }
+
+    private var asks: Binding<Bool> { Binding { question != nil } set: { if !$0 { question = nil } } }
+
+    private func ask(_ record: WalkRecord) {
+        guard record.isReal else { return question = .demo }
+        Task { question = await health.hasEntries(record) ? .alsoInHealth : .onlyHere }
+    }
+
+    private func delete(keepsHealth: Bool) {
+        guard let record = store.record(id), !isDeleting else { return }
+        isDeleting = true
+        Task {
+            if await center.delete(record, keepsHealth: keepsHealth) {
+                dismiss()
+            } else {
+                isDeleting = false
+                hasFailed = true
+            }
+        }
     }
 
     private func value(_ icon: WalkIcon, _ name: String, _ value: String, _ unit: String) -> some View {

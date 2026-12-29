@@ -106,6 +106,22 @@ final class WalkCenter {
         if record.isReal { Task { await health.finished(record, all: store.records) } }
     }
 
+    /// False if the entries in Apple Health could not be removed, then the walk stays.
+    func delete(_ record: WalkRecord, keepsHealth: Bool) async -> Bool {
+        guard await health.erase(record, keepsEntries: keepsHealth) else { return false }
+        store.delete(record.id)
+        // The watch still shows the last walk.
+        if finished?.id == record.id { finished = nil }
+        watch?.update()
+        if record.isReal {
+            Task {
+                await daySteps.update(store.records, live: session?.realSegments ?? [])
+                daySteps.passOn(store.records, live: session?.realSegments ?? [], isUrgent: true)
+            }
+        }
+        return true
+    }
+
     /// Returns what there is to save.
     private func close() -> WalkRecord? {
         guard let session else { return nil }

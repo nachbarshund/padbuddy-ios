@@ -14,8 +14,8 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper("Größe: \(Format.whole(store.body.heightCm)) cm", value: $store.body.heightCm, in: 120...220)
-                    Stepper("Gewicht: \(Format.whole(store.body.weightKg)) kg", value: $store.body.weightKg, in: 35...200)
+                    Stepper("Größe: \(Format.whole(store.body.heightCm)) cm", value: $store.body.heightCm, in: BodyData.heights)
+                    Stepper("Gewicht: \(Format.whole(store.body.weightKg)) kg", value: $store.body.weightKg, in: BodyData.weights)
                 } header: {
                     Text("Körperdaten")
                 } footer: {

@@ -17,6 +17,11 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - `WalkLayout` ordnet das Training hoch und quer an. Quer müssen beide ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
 - Abfragen auf dem iPhone mit `.alert` bauen, nicht mit `.confirmationDialog`: Neuere iOS-Versionen zeigen den als Sprechblase ohne „Abbrechen“ (Wunsch von Christopher: Modal in der Mitte).
 
+## Einrichtung
+
+- Solange niemand Größe und Gewicht bestätigt hat (`WalkStore.needsSetup`, der Schlüssel `body` fehlt), fragt `SetupView` beim Öffnen danach, auch nach einem Update, wenn die Werte nie gesetzt wurden. Wer sie in den Einstellungen geändert hat, wird nicht gefragt. Gespeicherte Einheiten rechnet die App nicht um.
+- Reihenfolge: erst die Einrichtung, dann „Das ist neu“. Läuft das Band, weichen beide dem Training mit dem Stopp-Knopf. Die Health-Erlaubnis fragt die Einrichtung absichtlich nicht ab, das macht weiter `HealthExport` nach dem ersten Training.
+
 ## Training ohne Verbindung
 
 - Für jedes Band, das PadBuddy nicht steuern kann (Wunsch von Christopher für 1.0). Es sind echte Einheiten (`source == .manual`, `isReal`): Verlauf, Apple Health, Watch, Puls und Live-Aktivität wie mit verbundenem Band, derselbe Code. `ManualBelt` (getestet) steht für das Band, der Nutzer bedient es selbst und stellt in der App dasselbe Tempo ein, auch vor dem Start und in der Pause.
@@ -81,13 +86,14 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Fehlt die Leseerlaubnis, meldet Health keinen Fehler, sondern findet nichts. Darum schreibt die App keine Schritte, wenn sie aus der letzten Woche keine fremden findet.
 - Tagessumme (im Training klein im Ring unter den Schritten, nur Kalendersymbol und „ca. … Schritte“ ohne „Heute“, Wunsch von Christopher, und in der Übersicht): `DaySteps` (getestet) nimmt den Tag aus Health und addiert je Einheit nur, was Health in deren Zeit noch fehlt. So zählt nichts doppelt, egal wann Uhr oder PadBuddy nachtragen. `DayStepsReader` liest höchstens jede Minute und fragt nie selbst um Erlaubnis, ohne Erlaubnis steht dort nichts. Die Demo zeigt eine erfundene Summe, der Bildschirm trägt „DEMO“.
 - Hat eine andere Quelle zur selben Zeit ein Training, wird nichts geschrieben. Kommt es erst später an, bietet die App an, den eigenen Eintrag zu entfernen.
+- Einheit löschen (`DetailView`, `WalkCenter.delete`): immer mit Rückfrage. Hat PadBuddy etwas in Health geschrieben (`HealthExport.hasEntries`, fragt Health selbst), wählt man „Auch in Apple Health“ oder „Nur in PadBuddy“. Gelöscht wird nur, was `PadBuddyWalk` mit der Kennung dieser Einheit trägt, nie Daten anderer Quellen. Klappt das in Health nicht, bleibt die Einheit in der App stehen.
 - Bei gesperrtem iPhone kann `finishWorkout` ohne Fehler nichts speichern (https://developer.apple.com/forums/thread/825838). Darum wird nur entsperrt geschrieben, sonst beim nächsten Öffnen. Alles Geschriebene trägt `PadBuddyWalk` mit der Kennung der Einheit, vor jedem neuen Versuch werden Reste entfernt.
 
 ## Bauen
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
 - Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
-- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `manual`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`; Watch: `ready`, `live`, `control`, `done`).
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `manual`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`, `setup`; Watch: `ready`, `live`, `control`, `done`).
 - Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.

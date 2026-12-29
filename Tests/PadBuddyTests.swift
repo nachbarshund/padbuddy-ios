@@ -312,6 +312,50 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertNil(reopened.record(record.id))
     }
 
+    func testSetupAsksOnce() throws {
+        let name = "PadBuddyTests.setup"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = WalkStore(defaults: defaults)
+        XCTAssertTrue(store.needsSetup)
+        let suggested = try XCTUnwrap(store.latest).steps
+        // Leaving the app without an answer asks again.
+        XCTAssertTrue(WalkStore(defaults: defaults).needsSetup)
+
+        store.finishSetup(BodyData(heightCm: 160, weightKg: 60))
+        XCTAssertFalse(store.needsSetup)
+        XCTAssertGreaterThan(try XCTUnwrap(store.latest).steps, suggested)
+        XCTAssertNil(defaults.object(forKey: "records"))
+        let reopened = WalkStore(defaults: defaults)
+        XCTAssertFalse(reopened.needsSetup)
+        XCTAssertEqual(reopened.body, BodyData(heightCm: 160, weightKg: 60))
+    }
+
+    func testSetupKeepsWhatIsThere() throws {
+        let name = "PadBuddyTests.setupUpdate"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+        // An older version, height and weight never set.
+        let old = WalkStore(defaults: defaults)
+        old.add(WalkRecord(start: .now, seconds: 600, speed: 3, steps: 900, kilometers: 0.5, calories: 30, source: .belt))
+        let updated = WalkStore(defaults: defaults)
+        XCTAssertTrue(updated.needsSetup)
+        let records = updated.records
+        // The suggested values are right.
+        updated.finishSetup(updated.body)
+        XCTAssertEqual(updated.records, records)
+        XCTAssertFalse(WalkStore(defaults: defaults).needsSetup)
+
+        // Changed in the settings of an older version: no question.
+        defaults.removeObject(forKey: "body")
+        WalkStore(defaults: defaults).body.heightCm = 172
+        let set = WalkStore(defaults: defaults)
+        XCTAssertFalse(set.needsSetup)
+        XCTAssertEqual(set.body.heightCm, 172)
+    }
+
     func testRealWalksReplaceTheExamples() throws {
         let name = "test-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -331,6 +375,38 @@ final class PadBuddyTests: XCTestCase {
         let reopened = WalkStore(defaults: defaults)
         XCTAssertEqual(reopened.record(real.id), real)
         XCTAssertEqual(real.end, old.addingTimeInterval(90))
+    }
+
+    func testDeletedWalkIsGoneForGood() throws {
+        let name = "test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = WalkStore(defaults: defaults)
+        let walks = (0..<2).map { WalkRecord(start: .now.addingTimeInterval(Double($0) * -3600), seconds: 60, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt) }
+        walks.forEach(store.add)
+        store.delete(walks[0].id)
+        store.delete(UUID())
+        XCTAssertEqual(store.recent(), [walks[1]], "Only the one walk is gone")
+        XCTAssertEqual(WalkStore(defaults: defaults).recent(), [walks[1]])
+
+        // Even with nothing left the examples do not come back on their own.
+        store.records.forEach { store.delete($0.id) }
+        XCTAssertTrue(WalkStore(defaults: defaults).records.isEmpty)
+    }
+
+    /// Decides whether deleting a walk asks about Apple Health if Health itself gives no answer.
+    func testWhatPadBuddyHasWrittenToHealth() {
+        var steps = HealthSteps.Report(calculated: 100, counted: 40, added: 60, total: 100)
+        for state in [HealthExport.State.saved, .kept, .doubled("Watch")] {
+            XCTAssertTrue(HealthExport.hasWritten(state, steps: nil))
+        }
+        for state in [HealthExport.State.waiting, .covered("Watch"), .skipped] {
+            XCTAssertFalse(HealthExport.hasWritten(state, steps: nil))
+            XCTAssertTrue(HealthExport.hasWritten(state, steps: steps), "The steps are PadBuddy's even if the workout is not")
+        }
+        XCTAssertFalse(HealthExport.hasWritten(nil, steps: nil))
+        steps.added = 0
+        XCTAssertFalse(HealthExport.hasWritten(.covered("Watch"), steps: steps))
     }
 
     func testHiddenDemoLeavesOnlyRealWalks() throws {

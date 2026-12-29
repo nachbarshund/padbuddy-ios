@@ -7,6 +7,8 @@ import Observation
 final class WalkStore {
     private(set) var records: [WalkRecord] { didSet { save(records, "records") } }
     var body: BodyData { didSet { save(body, "body") } }
+    /// Nobody has entered height and weight yet, so the estimates use values nobody confirmed.
+    private(set) var needsSetup: Bool
     /// Needs a workout session on the watch, see `PulseRule`.
     var measuresPulse: Bool { didSet { defaults.set(measuresPulse, forKey: "measuresPulse") } }
     /// Off hides everything made up: the demo treadmill, the demo walks and the badge.
@@ -28,12 +30,26 @@ final class WalkStore {
         }
         let body = load("body") ?? BodyData()
         self.body = body
+        needsSetup = defaults.object(forKey: "body") == nil
         measuresPulse = defaults.object(forKey: "measuresPulse") as? Bool ?? true
         showsDemo = defaults.object(forKey: "showsDemo") as? Bool ?? true
         manualSpeed = defaults.object(forKey: "manualSpeed") as? Double ?? 3
         manualWalk = load("manualWalk")
         usesTimeLapse = defaults.object(forKey: "timeLapse") as? Bool ?? false
         records = load("records") ?? Self.examples(body: body, now: now)
+    }
+
+    /// Walks that are already saved keep their values.
+    func finishSetup(_ body: BodyData, now: Date = .now) {
+        self.body = body
+        // Also if the suggested values were right, otherwise the question would come back.
+        save(body, "body")
+        needsSetup = false
+        // The examples were made up with the suggested values. Not saved, so they stay in the current week.
+        if defaults.object(forKey: "records") == nil {
+            records = Self.examples(body: body, now: now)
+            defaults.removeObject(forKey: "records")
+        }
     }
 
     /// After the first real walk the made-up ones are no longer counted.
@@ -50,6 +66,8 @@ final class WalkStore {
     func record(_ id: UUID) -> WalkRecord? { records.first { $0.id == id } }
 
     func add(_ record: WalkRecord) { records.append(record) }
+
+    func delete(_ id: UUID) { records.removeAll { $0.id == id } }
 
     func resetExamples(now: Date = .now) { records = records.filter(\.isReal) + Self.examples(body: body, now: now) }
 
