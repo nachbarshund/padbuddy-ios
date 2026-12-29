@@ -18,10 +18,7 @@ struct TodayView: View {
         ScrollView {
             VStack(spacing: 28) {
                 header
-                VStack(spacing: 12) {
-                    beltButton
-                    demoButton
-                }
+                treadmill
                 week
                 recent
             }
@@ -36,6 +33,16 @@ struct TodayView: View {
             case .settings: SettingsView { self.sheet = .belt }
             case .belt: BeltView(scanner: belt)
             case .news: NewsView(releases: news)
+            }
+        }
+    }
+
+    private var treadmill: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Laufband").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
+            VStack(spacing: 12) {
+                beltButton
+                if store.showsDemo { demoButton }
             }
         }
     }
@@ -96,7 +103,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text("PadBuddy").font(.system(size: 30, weight: .heavy)).accessibilityAddTraits(.isHeader)
-                    if !store.hasRealWalks { DemoBadge() }
+                    if store.showsDemoWalks { DemoBadge() }
                 }
                 Text("Your Walking Pad Companion").font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.label)
             }
@@ -181,7 +188,7 @@ struct TodayView: View {
                 HStack(spacing: 8) {
                     Text("Letzte Einheiten").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
                     // The list never mixes demos and real walks.
-                    if !store.hasRealWalks { DemoBadge() }
+                    if store.showsDemoWalks { DemoBadge() }
                 }
                 VStack(spacing: 0) {
                     ForEach(records) { record in

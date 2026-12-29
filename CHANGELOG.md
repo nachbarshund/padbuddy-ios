@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.20.0 · 29.12.2026
+### Demo ausblenden
+In den Einstellungen kannst Du die Demo jetzt ganz ausblenden. Dann verschwinden das Demo-Laufband und die Demo-Einheiten vom Startbildschirm, gelöscht wird nichts. Über dem Laufband steht dort jetzt ein kleiner Titel.
+
 ## 0.19.2 · 29.12.2026
 ### „Starten“ wieder rechts
 Bevor Du losgehst, steht „Starten“ jetzt wieder rechts und „Schließen“ links. Im Training bleibt es bei „Pausieren“ links und „Abschließen“ rechts.

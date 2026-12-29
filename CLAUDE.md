@@ -25,6 +25,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Jeder Bildschirm mit erfundenen Werten trägt das Zeichen „DEMO“, auch Watch, Sperrbildschirm und Dynamic Island (ganz klein nur „D“).
 - Sicherheit: Ein Antippen in der Demo darf nie das echte Band bewegen. Befehle der Watch tragen `isDemo` und gelten nur, wenn es zum Training auf dem iPhone passt, Stopp gilt immer. Läuft das echte Band an, verdrängt es die Demo.
 
+- Der Schalter „Demo anzeigen“ in den Einstellungen (`WalkStore.showsDemo`, Standard an, Wunsch von Christopher) blendet auf dem Startbildschirm alles Erfundene aus: Demo-Laufband, Demo-Einheiten, Demo-Schritte in der Woche und das Zeichen „DEMO“. Gelöscht wird dabei nichts.
 - Der Startbildschirm zeigt unten die letzten fünf Einheiten (`WalkStore.recent`, Wunsch von Christopher). Ab der ersten echten Einheit zählen Demos dort und in der Woche nicht mehr mit, vorher steht „DEMO“ an der Überschrift.
 
 ## Laufband (Bluetooth)

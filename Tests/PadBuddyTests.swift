@@ -196,6 +196,27 @@ final class PadBuddyTests: XCTestCase {
         XCTAssertEqual(real.end, old.addingTimeInterval(90))
     }
 
+    func testHiddenDemoLeavesOnlyRealWalks() throws {
+        let name = "test-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let store = WalkStore(defaults: defaults)
+        XCTAssertTrue(store.showsDemoWalks, "The demo is on until it is switched off")
+        store.showsDemo = false
+        XCTAssertFalse(store.showsDemoWalks)
+        XCTAssertTrue(store.recent().isEmpty)
+        XCTAssertEqual(store.week().reduce(0) { $0 + $1.steps }, 0)
+
+        let reopened = WalkStore(defaults: defaults)
+        XCTAssertFalse(reopened.showsDemo)
+        reopened.showsDemo = true
+        XCTAssertFalse(reopened.recent().isEmpty, "Hiding deletes nothing")
+        reopened.showsDemo = false
+        let real = WalkRecord(start: .now, seconds: 60, speed: 3, steps: 75, kilometers: 0.05, calories: 2, source: .belt)
+        reopened.add(real)
+        XCTAssertEqual(reopened.recent(), [real])
+    }
+
     func testWeekStartsOnMonday() throws {
         let name = "test-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

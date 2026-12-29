@@ -9,6 +9,8 @@ final class WalkStore {
     var body: BodyData { didSet { save(body, "body") } }
     /// Needs a workout session on the watch, see `PulseRule`.
     var measuresPulse: Bool { didSet { defaults.set(measuresPulse, forKey: "measuresPulse") } }
+    /// Off hides everything made up: the demo treadmill, the demo walks and the badge.
+    var showsDemo: Bool { didSet { defaults.set(showsDemo, forKey: "showsDemo") } }
     var usesTimeLapse: Bool { didSet { defaults.set(usesTimeLapse, forKey: "timeLapse") } }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -21,17 +23,20 @@ final class WalkStore {
         let body = load("body") ?? BodyData()
         self.body = body
         measuresPulse = defaults.object(forKey: "measuresPulse") as? Bool ?? true
+        showsDemo = defaults.object(forKey: "showsDemo") as? Bool ?? true
         usesTimeLapse = defaults.object(forKey: "timeLapse") as? Bool ?? false
         records = load("records") ?? Self.examples(body: body, now: now)
     }
 
     /// After the first real walk the made-up ones are no longer counted.
     var hasRealWalks: Bool { records.contains(where: \.isReal) }
-    private var shown: [WalkRecord] { hasRealWalks ? records.filter(\.isReal) : records }
+    /// The overview shows made-up values and has to say so.
+    var showsDemoWalks: Bool { showsDemo && !hasRealWalks }
+    private var shown: [WalkRecord] { showsDemoWalks ? records : records.filter(\.isReal) }
 
     var latest: WalkRecord? { recent(1).first }
 
-    /// Newest first. Either only real walks or, before the first one, only demos.
+    /// Newest first. Either only real walks or, before the first one and unless the demo is hidden, only demos.
     func recent(_ count: Int = 5) -> [WalkRecord] { Array(shown.sorted { $0.start > $1.start }.prefix(count)) }
 
     func record(_ id: UUID) -> WalkRecord? { records.first { $0.id == id } }

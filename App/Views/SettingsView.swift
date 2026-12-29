@@ -47,12 +47,16 @@ struct SettingsView: View {
                     Text("Startet das Laufband, geht PadBuddy auf der Watch auf und misst Deinen Puls. Die Watch zählt dabei wie bei jedem Training Trainingsminuten und Kalorien. Schalte es aus, wenn Du auf der Watch gleichzeitig ein eigenes Training aufzeichnest, denn sie kann nur eines auf einmal.")
                 }
                 Section {
-                    Toggle("Zeitraffer", isOn: $store.usesTimeLapse)
-                    Button("Beispieldaten zurücksetzen", role: .destructive) { store.resetExamples() }
+                    Toggle("Demo anzeigen", isOn: $store.showsDemo)
+                    if store.showsDemo {
+                        Toggle("Zeitraffer", isOn: $store.usesTimeLapse)
+                        Button("Beispieldaten zurücksetzen", role: .destructive) { store.resetExamples() }
+                    }
                 } header: {
                     Text("Demo")
                 } footer: {
-                    Text("Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben.")
+                    Text(store.showsDemo ? "Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben."
+                         : "Auf dem Startbildschirm ist nichts mehr von der Demo zu sehen. Deine Demo-Einheiten bleiben gespeichert.")
                 }
                 Section("Was ist neu") {
                     ForEach(Release.all) { ReleaseText(release: $0) }
