@@ -38,7 +38,7 @@ struct PadBuddyApp: App {
     }
 }
 
-/// Either the running walk, real or as a demo, or the overview.
+/// Either the running walk or the overview.
 struct RootView: View {
     var news: [Release]
     @Environment(WalkStore.self) private var store
@@ -58,11 +58,11 @@ struct RootView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let session {
-                // A question that is still open must not pass from the demo to the real belt.
+                // A question that is still open must not pass to the walk on another belt.
                 BeltWalkView(session: session, end: center.end).id(ObjectIdentifier(session))
             } else {
                 NavigationStack(path: $path) {
-                    TodayView(sheet: $sheet, news: news, openDemo: openDemo, openWalk: openSession)
+                    TodayView(sheet: $sheet, news: news, openDemo: openDemo, openManual: openManual, openWalk: openSession)
                         .navigationDestination(for: UUID.self) { DetailView(id: $0) }
                 }
             }
@@ -138,12 +138,12 @@ struct RootView: View {
     private func openSessionIfNeeded() {
         // The news must not cover the stop button. Closing them comes back here.
         if sheet == .news, belt.isMoving, !belt.isExample { sheet = nil }
-        guard session == nil || session?.isDemo == true, sheet == nil, belt.isReady, !belt.isExample else { return }
+        guard session?.givesWay != false, sheet == nil, belt.isReady, !belt.isExample else { return }
         if belt.isMoving || (session == nil && opensWalk && path.isEmpty) { openSession() }
     }
 
     private func openSession() {
-        guard session == nil || session?.isDemo == true else { return }
+        guard session?.givesWay != false else { return }
         opensWalk = false
         path = []
         center.open()
@@ -162,6 +162,11 @@ struct RootView: View {
         center.openDemo()
     }
 
+    private func openManual() {
+        path = []
+        center.openManual()
+    }
+
     private func openStartScreen() {
         switch StartScreen.name {
         case "live":
@@ -170,6 +175,7 @@ struct RootView: View {
             demo.skip(5)
             demo.setSpeed(3)
             demo.skip(1200)
+        case "manual": center.openManual()
         case "settings": sheet = .settings
         case "news": sheet = .news
         case "belt", "belt-search", "belt-connected": sheet = .belt

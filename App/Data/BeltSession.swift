@@ -19,10 +19,11 @@ final class BeltSession {
     @ObservationIgnored private var watching: Task<Void, Never>?
     @ObservationIgnored private let live: LiveWalk
 
-    init(belt: any WalkBelt, body: BodyData) {
+    /// `open` is a walk that goes on after iOS has closed the app.
+    init(belt: any WalkBelt, body: BodyData, open: BeltWalk? = nil) {
         self.belt = belt
-        live = LiveWalk(isDemo: belt.isDemo)
-        walk = BeltWalk(body: body)
+        live = LiveWalk(isDemo: belt.isDemo, isManual: belt.isManual, continues: open != nil)
+        walk = open ?? BeltWalk(body: body)
         belt.onData = { [weak self] data in
             MainActor.assumeIsolated { self?.received(data) }
         }
@@ -36,18 +37,28 @@ final class BeltSession {
     }
 
     var isDemo: Bool { belt.isDemo }
+    var isManual: Bool { belt.isManual }
+    var manualBelt: ManualBelt? { belt as? ManualBelt }
+    /// Only a walk on the connected treadmill can not be replaced: once that runs, its stop button has to be on the screen.
+    var givesWay: Bool { isDemo || isManual }
     /// Empty in the demo, its steps are not real.
     var realSegments: [WalkSegment] { isDemo ? [] : walk.segments }
     /// Nil if it was too short to keep.
-    var record: WalkRecord? { isDemo ? walk.demoRecord(end: .now) : walk.record }
+    var record: WalkRecord? {
+        if isDemo { return walk.demoRecord(end: .now) }
+        var record = walk.record
+        if isManual { record?.source = .manual }
+        return record
+    }
     var speed: Double { wantedSpeed ?? belt.speed }
-    var isWalking: Bool { belt.isReady && belt.isMoving && walk.isCounting }
+    var isWalking: Bool { belt.isReady && belt.isMoving && (walk.isCounting || isManual) }
 
     private func received(_ data: TreadmillData) {
         guard let speed = data.speed else { return }
         walk.received(seconds: data.seconds, speed: speed, now: belt.clock)
         updateActivity()
-        onChange?()
+        // After a long time in the background it reports hundreds of parts at once.
+        if !isManual { onChange?() }
     }
 
     /// Dynamic Island and Lock Screen.
@@ -64,17 +75,29 @@ final class BeltSession {
         belt.startBelt()
         // Already now, because it cannot begin once the app is swiped away.
         updateActivity()
+        manualChanged()
     }
 
     func halt() {
         sending?.cancel()
         wantedSpeed = nil
         belt.stopBelt()
+        manualChanged()
+    }
+
+    /// A tap must be kept at once, iOS may stop the app right after it.
+    private func manualChanged() {
+        if isManual { onChange?() }
     }
 
     /// Returns true if there is nothing to wait for.
     func end() -> Bool {
         guard belt.isReady, belt.isMoving else { return true }
+        // Nothing has to slow down.
+        if isManual {
+            halt()
+            return true
+        }
         isEnding = true
         halt()
         watchSlowDown()
@@ -117,9 +140,14 @@ final class BeltSession {
     }
 
     /// Waits a moment, so that holding the button sends one command and not twenty.
+    /// Without a connection there is nothing to send, and the speed can be set at any time.
     func setSpeed(_ speed: Double) {
-        guard isWalking, !isEnding, let range = belt.speedRange else { return }
+        guard isWalking || isManual, !isEnding, let range = belt.speedRange else { return }
         let speed = min(range.upperBound, max(range.lowerBound, speed))
+        if isManual {
+            belt.setSpeed(speed)
+            return manualChanged()
+        }
         wantedSpeed = speed
         sending?.cancel()
         sending = Task { [weak self] in

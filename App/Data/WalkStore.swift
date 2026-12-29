@@ -11,6 +11,12 @@ final class WalkStore {
     var measuresPulse: Bool { didSet { defaults.set(measuresPulse, forKey: "measuresPulse") } }
     /// Off hides everything made up: the demo treadmill, the demo walks and the badge.
     var showsDemo: Bool { didSet { defaults.set(showsDemo, forKey: "showsDemo") } }
+    /// The last one set without a connection, the next walk begins with it.
+    var manualSpeed: Double { didSet { defaults.set(manualSpeed, forKey: "manualSpeed") } }
+    /// The open walk without a connection. No Bluetooth keeps the app alive then, so iOS may close it at any time.
+    @ObservationIgnored var manualWalk: ManualWalk? {
+        didSet { if let manualWalk { save(manualWalk, "manualWalk") } else { defaults.removeObject(forKey: "manualWalk") } }
+    }
     var usesTimeLapse: Bool { didSet { defaults.set(usesTimeLapse, forKey: "timeLapse") } }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -24,6 +30,8 @@ final class WalkStore {
         self.body = body
         measuresPulse = defaults.object(forKey: "measuresPulse") as? Bool ?? true
         showsDemo = defaults.object(forKey: "showsDemo") as? Bool ?? true
+        manualSpeed = defaults.object(forKey: "manualSpeed") as? Double ?? 3
+        manualWalk = load("manualWalk")
         usesTimeLapse = defaults.object(forKey: "timeLapse") as? Bool ?? false
         records = load("records") ?? Self.examples(body: body, now: now)
     }

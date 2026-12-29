@@ -47,7 +47,11 @@ struct WalkSegment: Codable, Equatable, Hashable {
 
 /// A finished walk.
 struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
-    enum Source: String, Codable { case demo, belt }
+    enum Source: String, Codable {
+        case demo, belt
+        /// Without a connection, the user has set the speed.
+        case manual
+    }
 
     var id = UUID()
     var start: Date
@@ -58,10 +62,10 @@ struct WalkRecord: Codable, Identifiable, Equatable, Hashable {
     var calories: Double
     /// Missing in walks from before 0.6.0, all of them were demos.
     var source: Source?
-    /// Only for walks on a real treadmill.
+    /// Only for real walks.
     var segments: [WalkSegment]?
 
-    var isReal: Bool { source == .belt }
+    var isReal: Bool { source == .belt || source == .manual }
     /// `seconds` leaves out the breaks.
     var end: Date { segments?.last?.end ?? start.addingTimeInterval(seconds) }
     var minutes: Double { seconds / 60 }

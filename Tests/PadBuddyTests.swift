@@ -179,6 +179,117 @@ final class PadBuddyTests: XCTestCase {
         }
     }
 
+    /// Without a connection the clock of the iPhone counts, also while the app sleeps.
+    func testManualWalk() throws {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        let belt = ManualBelt(speed: 3, now: begin)
+        var walk = BeltWalk(body: person)
+        belt.onData = { walk.received(seconds: $0.seconds, speed: $0.speed ?? 0, now: belt.clock) }
+        XCTAssertTrue(belt.isManual)
+        XCTAssertFalse(belt.isDemo)
+        belt.tick(now: after(50))
+        XCTAssertFalse(belt.isMoving, "Never starts on its own")
+        belt.setSpeed(4, now: after(60))
+        belt.start(now: after(100))
+        XCTAssertTrue(belt.isMoving)
+        for second in 1...60 { belt.tick(now: after(100 + Double(second))) }
+        XCTAssertEqual(walk.seconds, 60, accuracy: 0.001)
+        XCTAssertEqual(walk.steps, WalkMath.steps(speed: 4, minutes: 1, body: person), accuracy: 0.001)
+
+        // Half an hour with a locked iPhone, then faster.
+        belt.setSpeed(5, now: after(1960))
+        XCTAssertEqual(walk.seconds, 1860, accuracy: 0.001)
+        belt.setSpeed(99, now: after(1960))
+        XCTAssertEqual(belt.speed, 5, "Outside of the range")
+        belt.stop(now: after(2020))
+        let steps = WalkMath.steps(speed: 4, minutes: 31, body: person) + WalkMath.steps(speed: 5, minutes: 1, body: person)
+        XCTAssertEqual(walk.steps, steps, accuracy: 0.001)
+        XCTAssertFalse(walk.isCounting)
+
+        belt.tick(now: after(2300))
+        belt.start(now: after(2320))
+        belt.stop(now: after(2380))
+        XCTAssertEqual(walk.seconds, 1980, accuracy: 0.001, "The pause does not count")
+
+        var record = try XCTUnwrap(walk.record)
+        record.source = .manual
+        XCTAssertTrue(record.isReal)
+        let plan = try XCTUnwrap(HealthPlan(record))
+        XCTAssertEqual(plan.start, after(100))
+        XCTAssertEqual(plan.end, after(2380))
+        XCTAssertEqual(plan.pauses, [DateInterval(start: after(2020), end: after(2320))])
+        XCTAssertEqual(try JSONDecoder().decode(WalkRecord.self, from: JSONEncoder().encode(record)), record)
+    }
+
+    func testManualWalkGoesOnAfterTheAppWasClosed() throws {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        let first = ManualBelt(speed: 3, now: begin)
+        var walk = BeltWalk(body: person)
+        first.onData = { walk.received(seconds: $0.seconds, speed: $0.speed ?? 0, now: first.clock) }
+        first.start(now: begin)
+        first.tick(now: after(10.5))
+        let kept = try JSONDecoder().decode(ManualWalk.self, from: JSONEncoder().encode(ManualWalk(belt: first.state, walk: walk)))
+        XCTAssertEqual(kept, ManualWalk(belt: first.state, walk: walk))
+
+        let second = ManualBelt(kept.belt)
+        walk = kept.walk
+        second.onData = { walk.received(seconds: $0.seconds, speed: $0.speed ?? 0, now: second.clock) }
+        XCTAssertTrue(second.isMoving)
+        second.tick(now: after(1200))
+        XCTAssertEqual(walk.seconds, 1200, accuracy: 0.001)
+        XCTAssertEqual(walk.kilometers, 1, accuracy: 0.001)
+    }
+
+    /// A forgotten walk must not fill Health with hours nobody has walked.
+    func testManualWalkAsksAfterALongTime() {
+        let begin = Date(timeIntervalSinceReferenceDate: 0)
+        func after(_ seconds: Double) -> Date { begin.addingTimeInterval(seconds) }
+        func forgotten(_ act: (ManualBelt) -> Void) -> (belt: ManualBelt, seconds: Double) {
+            let belt = ManualBelt(speed: 3, now: begin)
+            var walk = BeltWalk(body: person)
+            belt.onData = { [unowned belt] in walk.received(seconds: $0.seconds, speed: $0.speed ?? 0, now: belt.clock) }
+            belt.start(now: begin)
+            belt.tick(now: after(600))
+            belt.tick(now: after(36_000))
+            XCTAssertEqual(belt.gap, ManualBelt.Gap(start: after(600), end: after(36_000), goesOn: true))
+            XCTAssertFalse(belt.isMoving)
+            XCTAssertEqual(walk.seconds, 600, accuracy: 0.001)
+            act(belt)
+            XCTAssertNil(belt.gap)
+            return (belt, walk.seconds)
+        }
+        let no = forgotten { $0.answer(wasWalking: false, now: after(36_005)) }
+        XCTAssertEqual(no.seconds, 600, accuracy: 0.001)
+        XCTAssertFalse(no.belt.isMoving)
+        let yes = forgotten { $0.answer(wasWalking: true, now: after(36_005)) }
+        XCTAssertEqual(yes.seconds, 36_005, accuracy: 0.001)
+        XCTAssertTrue(yes.belt.isMoving)
+        let paused = forgotten {
+            $0.stop(now: after(36_002))
+            $0.answer(wasWalking: true, now: after(36_005))
+        }
+        XCTAssertEqual(paused.seconds, 36_000, accuracy: 0.001)
+        XCTAssertFalse(paused.belt.isMoving)
+        let again = forgotten {
+            $0.start(now: after(36_010))
+            $0.tick(now: after(36_020))
+        }
+        XCTAssertEqual(again.seconds, 610, accuracy: 0.001)
+    }
+
+    /// Without a connection the watch starts without a question, so that tap must never reach a connected belt.
+    func testWatchCommandsWithoutAConnection() {
+        for kind in [WatchCommand.Kind.start, .speed] {
+            XCTAssertTrue(WatchCommand(kind: kind, isManual: true).isMeant(forDemo: false, manual: true))
+            XCTAssertFalse(WatchCommand(kind: kind, isManual: true).isMeant(forDemo: false))
+            XCTAssertFalse(WatchCommand(kind: kind, isManual: true).isMeant(forDemo: true))
+            XCTAssertFalse(WatchCommand(kind: kind).isMeant(forDemo: false, manual: true))
+        }
+        for kind in [WatchCommand.Kind.stop, .end] { XCTAssertTrue(WatchCommand(kind: kind, isManual: true).isMeant(forDemo: false)) }
+    }
+
     func testStoreKeepsAndResets() throws {
         let name = "test-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

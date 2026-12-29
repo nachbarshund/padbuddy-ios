@@ -173,6 +173,8 @@ struct BeltView: View {
         if canControl, let range = scanner.speedRange {
             controlCard(range)
         } else if isConnected {
+            Text("PadBuddy kann dieses Band nicht steuern. Trainieren geht trotzdem: Tippe auf dem Startbildschirm auf „Ohne Verbindung trainieren“ und stell das Tempo selbst ein.")
+                .font(.system(size: 15)).foregroundStyle(Theme.label)
             testCard
         }
         ShareLink(item: report.text) { Label("Bericht teilen", systemImage: "square.and.arrow.up") }

@@ -72,7 +72,8 @@ private struct HealthDetails: View {
                 VStack(alignment: .leading, spacing: 20) {
                     HealthCard(record: record)
                     StepsCard(record: record)
-                    Text("Tempo und Zeit kommen von Deinem Laufband, Schritte und Kalorien sind daraus geschätzt.")
+                    Text(record.source == .manual ? "Das Tempo hast Du selbst eingestellt, Strecke, Schritte und Kalorien sind daraus errechnet."
+                        : "Tempo und Zeit kommen von Deinem Laufband, Schritte und Kalorien sind daraus geschätzt.")
                         .font(.system(size: 15)).foregroundStyle(Theme.label)
                 }
                 .padding(20)

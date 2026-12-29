@@ -6,6 +6,7 @@ import UIKit
 @MainActor
 final class LiveWalk {
     private let isDemo: Bool
+    private let isManual: Bool
     private var activity: Activity<WalkActivity>?
     private var pacer = WalkStatusPacer()
     /// Swiped away or ended by iOS: it does not come back during this walk.
@@ -13,8 +14,11 @@ final class LiveWalk {
     /// One after the other, so an old state never overwrites a new one.
     private var lastTask: Task<Void, Never>?
 
-    init(isDemo: Bool) {
+    /// `continues` takes over what is still on the Lock Screen after iOS has closed the app.
+    init(isDemo: Bool, isManual: Bool, continues: Bool) {
         self.isDemo = isDemo
+        self.isManual = isManual
+        if continues { activity = Self.manualActivity }
     }
 
     func show(_ status: WalkStatus, now: Date = .now) {
@@ -42,7 +46,7 @@ final class LiveWalk {
               UIApplication.shared.applicationState == .active, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         pacer = WalkStatusPacer()
         guard let first = pacer.next(status, now: now) else { return }
-        activity = try? Activity.request(attributes: WalkActivity(isDemo: isDemo), content: ActivityContent(state: first, staleDate: first.staleDate(now: now)))
+        activity = try? Activity.request(attributes: WalkActivity(isDemo: isDemo, isManual: isManual), content: ActivityContent(state: first, staleDate: first.staleDate(now: now)))
     }
 
     private func enqueue(_ work: @escaping @MainActor () async -> Void) {
@@ -53,9 +57,14 @@ final class LiveWalk {
         }
     }
 
-    /// Left over if iOS closed the app during a walk.
-    static func endLeftovers() {
-        for activity in Activity<WalkActivity>.activities {
+    private static var manualActivity: Activity<WalkActivity>? {
+        Activity<WalkActivity>.activities.first { $0.attributes.isManual == true && ($0.activityState == .active || $0.activityState == .stale) }
+    }
+
+    /// Left over if iOS closed the app during a walk. Only a walk without a connection can go on.
+    static func endLeftovers(keepsManual: Bool) {
+        let kept = keepsManual ? manualActivity?.id : nil
+        for activity in Activity<WalkActivity>.activities where activity.id != kept {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
     }

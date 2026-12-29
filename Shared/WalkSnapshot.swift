@@ -40,6 +40,8 @@ struct WalkSnapshot: Codable, Equatable {
     var isExample = false
     /// The walk on the iPhone runs on a simulated treadmill, commands work as usual.
     var isDemo: Bool?
+    /// The iPhone is not connected to a treadmill, the user operates it and sets the speed.
+    var isManual: Bool?
     /// The setting on the iPhone.
     var measuresPulse: Bool?
     var sentAt = Date.now
@@ -76,6 +78,8 @@ struct WatchCommand: Codable, Equatable {
     var speed: Double?
     /// The watch showed a demo when this was tapped.
     var isDemo: Bool?
+    /// The watch showed a walk without a connection when this was tapped.
+    var isManual: Bool?
     var sentAt = Date.now
 
     /// A stop is always obeyed. Whatever moves the treadmill or changes its speed must be fresh: a message that was
@@ -87,11 +91,12 @@ struct WatchCommand: Codable, Equatable {
         }
     }
 
-    /// A tap in the demo must never move the real treadmill, not even if the demo has just ended. A stop always counts.
-    func isMeant(forDemo isDemo: Bool) -> Bool {
+    /// A tap in the demo or without a connection must never move the real treadmill, not even if that walk has just ended.
+    /// A stop always counts.
+    func isMeant(forDemo isDemo: Bool, manual isManual: Bool = false) -> Bool {
         switch kind {
         case .refresh, .stop, .end: true
-        case .start, .speed: (self.isDemo ?? false) == isDemo
+        case .start, .speed: (self.isDemo ?? false) == isDemo && (self.isManual ?? false) == isManual
         }
     }
 

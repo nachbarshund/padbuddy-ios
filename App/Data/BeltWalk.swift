@@ -24,10 +24,10 @@ struct SlowDown: Equatable {
     }
 }
 
-/// A real walk, measured by the treadmill. Its own clock decides how long it ran, so nothing is lost
+/// A real walk, measured by the treadmill or, without a connection, by `ManualBelt`. Its own clock decides how long it ran, so nothing is lost
 /// if messages arrive late or the connection was gone for a moment. The belt only knows whole seconds and steps of
 /// 10 meters, so the distance comes from speed and time. Steps and calories are estimates.
-struct BeltWalk: Equatable {
+struct BeltWalk: Codable, Equatable {
     let body: BodyData
 
     private(set) var segments: [WalkSegment] = []

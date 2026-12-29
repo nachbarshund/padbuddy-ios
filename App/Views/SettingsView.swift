@@ -38,14 +38,14 @@ struct SettingsView: View {
                 } header: {
                     Text("Apple Health")
                 } footer: {
-                    Text("Trainings auf dem Laufband kommen mit Dauer, Strecke und Kalorien in Apple Health, Demo-Trainings nie. Hat zur selben Zeit schon Deine Uhr oder eine andere App ein Training aufgezeichnet, speichert PadBuddy keines. Bei den Schritten berücksichtigt PadBuddy, was iPhone und Uhr schon gezählt haben, damit nichts doppelt zählt.")
+                    Text("Trainings kommen mit Dauer, Strecke und Kalorien in Apple Health, auch ohne Verbindung zum Laufband. Demo-Trainings nie. Hat zur selben Zeit schon Deine Uhr oder eine andere App ein Training aufgezeichnet, speichert PadBuddy keines. Bei den Schritten berücksichtigt PadBuddy, was iPhone und Uhr schon gezählt haben, damit nichts doppelt zählt.")
                 }
                 Section {
                     Toggle("Puls auf der Watch messen", isOn: $store.measuresPulse)
                 } header: {
                     Text("Apple Watch")
                 } footer: {
-                    Text("Startet das Laufband, geht PadBuddy auf der Watch auf und misst Deinen Puls. Die Watch zählt dabei wie bei jedem Training Trainingsminuten und Kalorien. Schalte es aus, wenn Du auf der Watch gleichzeitig ein eigenes Training aufzeichnest, denn sie kann nur eines auf einmal.")
+                    Text("Startet ein Training, geht PadBuddy auf der Watch auf und misst Deinen Puls. Die Watch zählt dabei wie bei jedem Training Trainingsminuten und Kalorien. Schalte es aus, wenn Du auf der Watch gleichzeitig ein eigenes Training aufzeichnest, denn sie kann nur eines auf einmal.")
                 }
                 Section {
                     Toggle("Demo anzeigen", isOn: $store.showsDemo)
@@ -56,7 +56,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Demo")
                 } footer: {
-                    Text(store.showsDemo ? "Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben."
+                    Text(store.showsDemo ? "Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Echte Einheiten bleiben."
                          : "Auf dem Startbildschirm ist nichts mehr von der Demo zu sehen. Deine Demo-Einheiten bleiben gespeichert.")
                 }
                 Section("Was ist neu") {

@@ -45,7 +45,7 @@ struct WatchWalkView: View {
     /// What is wrong, or else what the belt does if it does not simply run.
     private var notice: (text: String, isWarning: Bool)? {
         if let problem = phone.problem { return (problem, true) }
-        if !phone.isLive { return ("Keine Verbindung zum iPhone. Stopp notfalls mit der Fernbedienung.", true) }
+        if !phone.isLive { return (isManual ? "Keine Verbindung zum iPhone, dort zählt es weiter." : "Keine Verbindung zum iPhone. Stopp notfalls mit der Fernbedienung.", true) }
         if !snapshot.hasBelt { return ("iPhone hat das Band verloren. Nimm die Fernbedienung.", true) }
         if let message = snapshot.message { return (message, true) }
         switch snapshot.state {
@@ -125,13 +125,14 @@ struct WatchWalkView: View {
         }
     }
 
+    private var isManual: Bool { snapshot.isManual == true }
     private var canChangeSpeed: Bool { snapshot.state == .walking && phone.isLive }
 
     /// Stops the belt and keeps the walk open, afterwards it goes on from here.
     @ViewBuilder
     private func pauseButton(_ scale: CGFloat) -> some View {
         if snapshot.state == .paused || snapshot.state == .ready {
-            Button { asksToStart = true } label: {
+            Button { if isManual { phone.start(isManual: true) } else { asksToStart = true } } label: {
                 actionLabel(phone.waitingFor == .start ? "Startet …" : "Weiter", symbol: "play.fill", scale: scale)
             }
             .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.accent, height: 60 * scale, fontSize: 15 * scale))

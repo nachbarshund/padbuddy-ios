@@ -13,19 +13,22 @@ struct PadBuddyWidgets: WidgetBundle {
 struct WalkActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WalkActivity.self) { context in
-            WalkBanner(status: context.state, isStale: context.isStale, isDemo: context.attributes.isDemo == true)
+            WalkBanner(status: context.state, isStale: context.isStale, isDemo: context.attributes.isDemo == true, isManual: context.attributes.isManual == true)
                 .activityBackgroundTint(.black)
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let status = context.state
-            let isStale = context.isStale
+            let isManual = context.attributes.isManual == true
+            // Without a connection only the steps get old, time and speed stay right.
+            let isStale = context.isStale && !isManual
+            let hasOldSteps = context.isStale && isManual && status.phase == .walking
             let isDemo = context.attributes.isDemo == true
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 4) {
                         StepCount(status: status, size: 40)
                         HStack(spacing: 8) {
-                            StepsLabel(size: 15)
+                            StepsLabel(size: 15, isOld: hasOldSteps)
                             if isDemo { DemoBadge(size: 11) }
                         }
                     }
@@ -43,7 +46,7 @@ struct WalkActivityWidget: Widget {
                         BeltLine(steps: status.steps, isMoving: status.isLive(isStale: isStale))
                         if status.isLive(isStale: isStale) {
                             Button(intent: StopBeltIntent()) {
-                                Label("Band stoppen", systemImage: "stop.fill")
+                                Label(isManual ? "Pausieren" : "Band stoppen", systemImage: isManual ? "pause.fill" : "stop.fill")
                                     .font(.system(size: 17, weight: .bold))
                                     .foregroundStyle(.black)
                                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -60,6 +63,8 @@ struct WalkActivityWidget: Widget {
             } compactTrailing: {
                 if status.isOutdated(isStale: isStale) {
                     OutdatedSign()
+                } else if hasOldSteps {
+                    WalkClock(status: status, isStale: false, size: 15, width: 60, alignment: .trailing)
                 } else {
                     StepCount(status: status, size: 17)
                 }
@@ -100,12 +105,13 @@ private struct WalkBanner: View {
     var status: WalkStatus
     var isStale: Bool
     var isDemo: Bool
+    var isManual: Bool
 
     var body: some View {
         if #available(iOS 18.0, *) {
-            FamilyWalk(status: status, isStale: isStale, isDemo: isDemo)
+            FamilyWalk(status: status, isStale: isStale, isDemo: isDemo, isManual: isManual)
         } else {
-            LockScreenWalk(status: status, isStale: isStale, isDemo: isDemo)
+            LockScreenWalk(status: status, isOutdated: isStale, isDemo: isDemo, isManual: isManual)
         }
     }
 }
@@ -115,13 +121,14 @@ private struct FamilyWalk: View {
     var status: WalkStatus
     var isStale: Bool
     var isDemo: Bool
+    var isManual: Bool
     @Environment(\.activityFamily) private var family
 
     var body: some View {
         if family == .small {
             WatchCard(status: status, isStale: isStale, isDemo: isDemo)
         } else {
-            LockScreenWalk(status: status, isStale: isStale, isDemo: isDemo)
+            LockScreenWalk(status: status, isOutdated: isStale, isDemo: isDemo, isManual: isManual)
         }
     }
 }
@@ -183,8 +190,14 @@ private struct WatchCard: View {
 
 private struct LockScreenWalk: View {
     var status: WalkStatus
-    var isStale: Bool
+    /// The app has not reported for a while.
+    var isOutdated: Bool
     var isDemo: Bool
+    var isManual: Bool
+
+    /// Without a connection time and speed stay right. The steps are marked as old, distance and calories disappear.
+    private var isStale: Bool { isOutdated && !isManual }
+    private var hasOldSteps: Bool { isOutdated && isManual && status.phase == .walking }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -196,35 +209,39 @@ private struct LockScreenWalk: View {
                 }
                 Spacer(minLength: 8)
                 SpeedOrState(status: status, isStale: isStale, isDemo: isDemo)
-                HStack(spacing: 5) {
-                    WalkIcon.calories.view(size: 15)
-                    Text("\(status.calories) kcal").font(.system(size: 15)).monospacedDigit().foregroundStyle(Theme.label)
+                if !hasOldSteps {
+                    HStack(spacing: 5) {
+                        WalkIcon.calories.view(size: 15)
+                        Text("\(status.calories) kcal").font(.system(size: 15)).monospacedDigit().foregroundStyle(Theme.label)
+                    }
+                    .padding(.leading, 6)
                 }
-                .padding(.leading, 6)
             }
             HStack {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     StepCount(status: status, size: 50)
-                    StepsLabel(size: 16)
+                    StepsLabel(size: 16, isOld: hasOldSteps)
                 }
                 Spacer(minLength: 8)
                 if status.isLive(isStale: isStale) {
                     Button(intent: StopBeltIntent()) {
-                        Image(systemName: "stop.fill")
+                        Image(systemName: isManual ? "pause.fill" : "stop.fill")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundStyle(.black)
                             .frame(width: 48, height: 48)
                             .background(Theme.end, in: Circle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Laufband stoppen")
+                    .accessibilityLabel(isManual ? "Training pausieren" : "Laufband stoppen")
                 }
             }
             .frame(height: 50)
             HStack(spacing: 12) {
                 WalkClock(status: status, isStale: isStale, size: 17, width: 66, alignment: .leading)
                 BeltLine(steps: status.steps, isMoving: status.isLive(isStale: isStale))
-                Text("\(Format.kilometers(status.kilometers)) km").font(.system(size: 17)).monospacedDigit().foregroundStyle(Theme.label)
+                if !hasOldSteps {
+                    Text("\(Format.kilometers(status.kilometers)) km").font(.system(size: 17)).monospacedDigit().foregroundStyle(Theme.label)
+                }
             }
         }
         .padding(.horizontal, 18)
@@ -247,11 +264,12 @@ private struct StepCount: View {
 
 private struct StepsLabel: View {
     var size: CGFloat
+    var isOld: Bool
 
     var body: some View {
         HStack(spacing: 6) {
             WalkIcon.steps.view(size: size)
-            Text("Schritte").font(.system(size: size)).foregroundStyle(Theme.label)
+            Text(isOld ? "zuletzt" : "Schritte").font(.system(size: size)).foregroundStyle(Theme.label)
         }
         .fixedSize()
         .accessibilityHidden(true)

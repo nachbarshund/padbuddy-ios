@@ -9,6 +9,8 @@ struct TodayView: View {
     @Binding var sheet: Sheet?
     var news: [Release]
     var openDemo: () -> Void
+    /// A real walk on a treadmill that is not connected.
+    var openManual: () -> Void
     var openWalk: () -> Void
     @Environment(WalkStore.self) private var store
     @Environment(BeltScanner.self) private var belt
@@ -42,6 +44,7 @@ struct TodayView: View {
             Text("Laufband").font(.system(size: 20, weight: .bold)).accessibilityAddTraits(.isHeader)
             VStack(spacing: 12) {
                 beltButton
+                manualButton
                 if store.showsDemo { demoButton }
             }
         }
@@ -119,6 +122,30 @@ struct TodayView: View {
         }
     }
 
+    /// For every treadmill that PadBuddy cannot control.
+    private var manualButton: some View {
+        Button(action: openManual) {
+            HStack(spacing: 14) {
+                Image(systemName: "speedometer")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Ohne Verbindung trainieren").font(.system(size: 17, weight: .bold))
+                    Text("Tempo selbst einstellen, mit jedem Laufband").font(.system(size: 15)).foregroundStyle(Theme.label)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(minHeight: 72)
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     /// Opens the same training screen, only with a simulated treadmill.
     private var demoButton: some View {
         Button(action: openDemo) {
@@ -132,7 +159,7 @@ struct TodayView: View {
                         Text("Demo-Laufband").font(.system(size: 17, weight: .bold))
                         DemoBadge()
                     }
-                    Text("Training ohne Laufband ausprobieren").font(.system(size: 15)).foregroundStyle(Theme.label)
+                    Text("Alles simuliert, nur zum Ausprobieren").font(.system(size: 15)).foregroundStyle(Theme.label)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.label).accessibilityHidden(true)

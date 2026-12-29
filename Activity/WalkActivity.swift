@@ -7,6 +7,8 @@ struct WalkActivity: ActivityAttributes {
 
     /// Nothing is real. Missing in activities that an older version has left.
     var isDemo: Bool?
+    /// No treadmill is connected, the button only pauses the walk.
+    var isManual: Bool?
 }
 
 /// The stop button on the Lock Screen and in the Dynamic Island. iOS runs it inside the app, which holds the connection.

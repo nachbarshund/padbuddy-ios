@@ -18,6 +18,11 @@ struct DetailView: View {
             Text("\(Format.day(record.start)), \(Format.time(record.start)) bis \(Format.time(record.end))")
                 .font(.system(size: 20, weight: .bold))
                 .accessibilityAddTraits(.isHeader)
+            if record.source == .manual {
+                Text("Ohne Verbindung zum Laufband, Tempo selbst eingestellt")
+                    .font(.system(size: 15)).foregroundStyle(Theme.label)
+                    .padding(.top, -16)
+            }
             BeltRing(progress: 1, steps: record.steps, isMoving: false, lineWidth: 16, numberSize: 54)
                 .frame(height: 136)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .leading), count: 3), alignment: .leading, spacing: 20) {

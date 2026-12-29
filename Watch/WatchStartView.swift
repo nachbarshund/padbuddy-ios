@@ -34,7 +34,7 @@ struct WatchStartView: View {
                     .padding(.top, 3 * scale)
                 Spacer(minLength: 0)
                 if canStart || phone.waitingFor == .start {
-                    Button { asksToStart = true } label: {
+                    Button { if isManual { phone.start(isManual: true) } else { asksToStart = true } } label: {
                         Label(phone.waitingFor == .start ? "Startet …" : "Starten", systemImage: "play.fill")
                     }
                     .buttonStyle(WatchButtonStyle(foreground: .black, background: Theme.accent, height: 46 * scale, fontSize: 17 * scale))
@@ -45,6 +45,7 @@ struct WatchStartView: View {
         .startConfirmation(isPresented: $asksToStart, phone: phone)
     }
 
+    private var isManual: Bool { phone.snapshot?.isManual == true }
     private var canStart: Bool { phone.isLive && phone.snapshot?.state == .ready && phone.snapshot?.canStart == true }
 
     private var status: (symbol: String, title: String, text: String) {
@@ -56,17 +57,17 @@ struct WatchStartView: View {
         case .bluetoothOff: ("iphone", "Bluetooth fehlt", "Schalte es am iPhone ein und erlaube es PadBuddy.")
         case .disconnected: ("iphone", "Nicht verbunden", "Schalte das Band ein und öffne PadBuddy auf dem iPhone.")
         case .connecting: ("antenna.radiowaves.left.and.right", "Verbinde …", "Schalte das Laufband ein.")
-        case .ready, .starting, .walking, .ending, .paused: ("figure.walk", "Bereit", snapshot.beltName ?? "Laufband verbunden")
+        case .ready, .starting, .walking, .ending, .paused: ("figure.walk", "Bereit", snapshot.isManual == true ? "Ohne Laufband-Verbindung, mit \(Format.speed(snapshot.speed)) km/h" : snapshot.beltName ?? "Laufband verbunden")
         }
     }
 }
 
 extension View {
-    /// The treadmill never starts without this question.
+    /// A connected treadmill never starts without this question.
     func startConfirmation(isPresented: Binding<Bool>, phone: PhoneLink) -> some View {
         let isDemo = phone.snapshot?.isMadeUp == true
         return confirmationDialog(isDemo ? "Demo-Laufband jetzt starten?" : "Laufband jetzt starten?", isPresented: isPresented, titleVisibility: .visible) {
-            Button("Band starten") { phone.start() }
+            Button("Band starten") { phone.start(isManual: false) }
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text(isDemo ? "Alles ist simuliert, kein echtes Band bewegt sich." : "Es läuft mit dem niedrigsten Tempo an.")

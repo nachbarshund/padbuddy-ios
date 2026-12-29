@@ -17,6 +17,15 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - `WalkLayout` ordnet das Training hoch und quer an. Quer müssen beide ohne Scrollen sichtbar sein, auch auf 667 × 375 Punkten. Andere Bildschirme begrenzen ihre Breite mit `readableWidth()`.
 - Abfragen auf dem iPhone mit `.alert` bauen, nicht mit `.confirmationDialog`: Neuere iOS-Versionen zeigen den als Sprechblase ohne „Abbrechen“ (Wunsch von Christopher: Modal in der Mitte).
 
+## Training ohne Verbindung
+
+- Für jedes Band, das PadBuddy nicht steuern kann (Wunsch von Christopher für 1.0). Es sind echte Einheiten (`source == .manual`, `isReal`): Verlauf, Apple Health, Watch, Puls und Live-Aktivität wie mit verbundenem Band, derselbe Code. `ManualBelt` (getestet) steht für das Band, der Nutzer bedient es selbst und stellt in der App dasselbe Tempo ein, auch vor dem Start und in der Pause.
+- Hier bewegt oder stoppt PadBuddy nichts. Darum keine Texte über ein Band, das anläuft oder herunterfährt, und keine Abfrage vor dem Start.
+- Ohne Bluetooth hält iOS die App im Hintergrund an. Gezählt wird nach der Uhr, die App holt beim nächsten Aufwachen alles nach. Hat iOS sie beendet, geht das Training aus `WalkStore.manualWalk` weiter. War die App über zwei Stunden nicht wach (`longestAbsence`), fragt sie, ob die Zeit zählt, damit ein vergessenes Training Health nicht füllt.
+- Live-Aktivität (`isManual`): Zeit und Tempo stimmen immer, die Schritte veralten und tragen dann „zuletzt“, Strecke und Kalorien verschwinden so lange. Der Knopf heißt „Pausieren“.
+- Läuft das verbundene Band an, wird die offene Einheit gespeichert und macht ihm Platz (`BeltSession.givesWay`).
+- Watch: Kennt das iPhone kein Band, startet die Watch ein Training ohne Verbindung, ohne Rückfrage. Befehle tragen dafür `isManual` und dürfen nie das echte Band starten, darum zählt der angetippte Knopf und nicht der neueste Stand.
+
 ## Demo-Modus
 
 - Die Demo zeigt dasselbe wie das echte Training und läuft durch denselben Code (Wunsch von Christopher, damit er ohne Laufband entwickeln kann): `BeltWalkView`, `BeltSession`, `BeltWalk`, `LJJControl`, Live-Aktivität und Watch. Keine eigenen Demo-Bildschirme bauen. Nur das Band ist ein anderes: `WalkBelt` ist das Protokoll, `BeltScanner` das echte, `DemoBelt` das simulierte (getestet, ohne Bluetooth). Anlauf und Auslaufen in `BeltSimulator` sind am echten Band gemessen.
@@ -78,7 +87,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
 - Vor dem Push die Logik prüfen, das geht auch unter Linux: `bash Tools/test_logic.sh`. Oberfläche und Bluetooth übersetzt erst Xcode Cloud. Ergebnis am Commit ansehen: Status „PadBuddy | TestFlight“.
-- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`; Watch: `ready`, `live`, `control`, `done`).
+- Einen Bildschirm direkt öffnen, zum Beispiel für Bilder im Simulator: Startargument `-screen live` (iPhone: `live`, `manual`, `detail`, `settings`, `belt`, `belt-search`, `belt-connected`, `news`; Watch: `ready`, `live`, `control`, `done`).
 - Das Repository ist öffentlich: keine persönlichen Daten hinein.
 - TestFlight läuft über Xcode Cloud, Auslöser ist eine Änderung an `VERSION` auf `main`. Keine Schlüssel und keine `.p8`-Dateien ins Repository.
 - Änderungen gehen direkt nach `main`.

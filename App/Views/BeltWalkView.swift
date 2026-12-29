@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The walk: everything here comes from the treadmill or is estimated from its speed. The demo differs only in its treadmill
-/// and says so.
+/// and says so. Without a connection the user sets the speed, and no text may promise that PadBuddy moves or stops a belt.
 struct BeltWalkView: View {
     var session: BeltSession
     /// Stops the belt, saves the walk, if there is one, and closes the screen.
@@ -18,8 +18,8 @@ struct BeltWalkView: View {
         WalkLayout(seconds: walk.seconds, steps: walk.steps, isMoving: session.isWalking, status: status, warning: warning, day: day) {
             HStack(spacing: 6) {
                 if belt.isDemo { DemoBadge(size: 14) }
-                Circle().fill(belt.isReady ? Theme.accent : Theme.end).frame(width: 8, height: 8).accessibilityHidden(true)
-                Text(belt.isReady ? belt.savedName ?? "Laufband verbunden" : "Keine Verbindung")
+                if !belt.isManual { Circle().fill(belt.isReady ? Theme.accent : Theme.end).frame(width: 8, height: 8).accessibilityHidden(true) }
+                Text(belt.isManual ? "Ohne Laufband-Verbindung" : belt.isReady ? belt.savedName ?? "Laufband verbunden" : "Keine Verbindung")
                     .font(.system(size: 14)).foregroundStyle(Theme.label).lineLimit(1)
             }
         } metrics: { size in
@@ -29,8 +29,8 @@ struct BeltWalkView: View {
             Spacer(minLength: 4)
             Metric(icon: .calories, value: Format.whole(walk.calories), unit: "kcal aktiv", size: size)
         } controls: { isTight in
-            // Before the start there is nothing to set, the belt begins with its lowest speed.
-            if isMoving || walk.seconds > 0 { speedCard(isTight: isTight) }
+            // Before the start there is nothing to set, a connected belt begins with its lowest speed.
+            if belt.isManual || isMoving || walk.seconds > 0 { speedCard(isTight: isTight) }
         } buttons: {
             buttons
         }
@@ -41,7 +41,16 @@ struct BeltWalkView: View {
             Text(belt.isDemo ? "Alles ist simuliert, kein echtes Laufband bewegt sich. Es beginnt wie ein echtes mit dem niedrigsten Tempo."
                 : "Das Band setzt sich in Bewegung und beginnt mit dem niedrigsten Tempo.")
         }
+        .alert("Bist Du die ganze Zeit gelaufen?", isPresented: hasGap, presenting: session.manualBelt?.gap) { _ in
+            Button("Ja, mitzählen") { session.manualBelt?.answer(wasWalking: true) }
+            Button("Nein, weglassen", role: .cancel) { session.manualBelt?.answer(wasWalking: false) }
+        } message: { gap in
+            Text("Das Training war noch offen. Von \(Format.time(gap.start)) bis \(Format.time(gap.end)) hat PadBuddy nichts von Dir gehört.")
+        }
     }
+
+    /// Only the two answers close the question.
+    private var hasGap: Binding<Bool> { Binding(get: { session.manualBelt?.gap != nil }, set: { _ in }) }
 
     private var cadence: Double {
         session.isWalking ? WalkMath.steps(speed: belt.speed, minutes: 1, body: walk.body) : 0
@@ -54,7 +63,7 @@ struct BeltWalkView: View {
         if session.isEnding, isMoving { return session.isSlowingDown ? nil : "Band hält an …" }
         if session.isWalking { return nil }
         if belt.isMoving { return "Band läuft an …" }
-        return walk.seconds > 0 ? "Pause" : "Bereit"
+        return walk.seconds > 0 ? "Pause" : belt.isManual ? "Stell das Tempo Deines Laufbands ein" : "Bereit"
     }
 
     private var day: String? {
@@ -81,7 +90,7 @@ struct BeltWalkView: View {
         .opacity(isSpeedFixed ? 0.4 : 1)
     }
 
-    private var isSpeedFixed: Bool { session.isEnding || (walk.seconds > 0 && !session.isWalking) }
+    private var isSpeedFixed: Bool { session.isEnding || (!belt.isManual && walk.seconds > 0 && !session.isWalking) }
 
     private var speedChips: some View {
         HStack(spacing: 8) {
@@ -119,7 +128,7 @@ struct BeltWalkView: View {
         } else if isMoving {
             Button { session.halt() } label: { buttonLabel("Pausieren", symbol: "pause.fill") }
                 .buttonStyle(BigButtonStyle(foreground: .white, background: Theme.surfaceHigh))
-                .accessibilityHint("Hält das Band an, das Training bleibt offen")
+                .accessibilityHint(belt.isManual ? "Hält die Zeit an, das Training bleibt offen" : "Hält das Band an, das Training bleibt offen")
             finishButton
         } else if walk.seconds > 0 {
             startButton("Weiter")
@@ -146,7 +155,8 @@ struct BeltWalkView: View {
     }
 
     private func startButton(_ title: String) -> some View {
-        Button { asksToStart = true } label: { buttonLabel(title, symbol: "play.fill") }
+        // Without a connection nothing starts to move, so there is nothing to confirm.
+        Button { if belt.isManual { session.start() } else { asksToStart = true } } label: { buttonLabel(title, symbol: "play.fill") }
             .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
             .disabled(!belt.isReady || !belt.canStart)
             .opacity(belt.isReady && belt.canStart ? 1 : 0.4)
@@ -155,7 +165,7 @@ struct BeltWalkView: View {
     private var finishButton: some View {
         Button(action: end) { buttonLabel("Abschließen", symbol: "stop.fill") }
             .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.end))
-            .accessibilityHint(isMoving ? "Hält das Band an und speichert das Training" : "Speichert das Training")
+            .accessibilityHint(isMoving && !belt.isManual ? "Hält das Band an und speichert das Training" : "Speichert das Training")
     }
 
     /// "Abschließen" is a tight fit beside the ring of an iPhone on its side.
