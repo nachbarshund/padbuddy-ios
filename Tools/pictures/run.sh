@@ -11,7 +11,7 @@ for D in "$PHONE" "$WATCH"; do xcrun simctl boot "$D" || true; done
 for D in "$PHONE" "$WATCH"; do xcrun simctl bootstatus "$D"; done
 xcrun simctl status_bar "$PHONE" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 for S in PhonePictures:$PHONE WatchPictures:$WATCH; do
-  xcodebuild build-for-testing -project PadBuddy.xcodeproj -scheme "${S%%:*}" -destination "id=${S##*:}" -derivedDataPath "build/${S%%:*}" CODE_SIGN_IDENTITY=- | grep -E 'error|\*\*' || true
+  xcodebuild build-for-testing -project PadBuddy.xcodeproj -scheme "${S%%:*}" -destination "id=${S##*:}" -derivedDataPath "build/${S%%:*}" CODE_SIGN_IDENTITY=- > "$OUT/build-${S%%:*}.log" 2>&1 || { grep -E 'error' "$OUT/build-${S%%:*}.log" | sort -u | head -30; exit 1; }
 done
 # On a Friday morning the week has something to show. Afterwards the clock goes back, otherwise the upload fails.
 REAL=$(date +%s); BEGIN=$SECONDS
