@@ -47,19 +47,19 @@ struct BeltWalkView: View {
         session.isWalking ? WalkMath.steps(speed: belt.speed, minutes: 1, body: walk.body) : 0
     }
 
-    private var status: String {
+    /// Nothing while walking, the ring says it all.
+    private var status: String? {
         if !belt.isReady { return "Verbinde neu …" }
         if session.isWalking {
-            if session.isEnding { return "Band hält an …" }
-            return Lap.text(walk.steps)
+            return session.isEnding ? "Band hält an …" : nil
         }
         if belt.isMoving { return "Band läuft an …" }
         return walk.seconds > 0 ? "Pause" : "Bereit"
     }
 
     private var day: String? {
-        if belt.isDemo { return DaySteps.exampleText(walk.steps) }
-        return daySteps.total(store.records, live: session.realSegments).map(DaySteps.text)
+        if belt.isDemo { return DaySteps.ringText(DaySteps.example(walk.steps)) }
+        return daySteps.total(store.records, live: session.realSegments).map(DaySteps.ringText)
     }
 
     private var warning: String? {
