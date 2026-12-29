@@ -34,15 +34,23 @@ final class PhonePictures: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         sleep(4)
         app.buttons["Abschließen"].tap()
-        sleep(20)
-        shot("x-health")
-        // The sheet of Health belongs to another process, asking for its buttons takes too long. So: "all on", then "allow".
-        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.505)).tap()
-        sleep(6)
-        shot("x-health-on")
-        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1)).withOffset(CGVector(dx: 0, dy: -127)).tap()
-        sleep(8)
+        for round in 0..<4 {
+            // On a slow Mac Health gives up before its sheet appears, then the app offers to try again.
+            if round > 0 {
+                guard app.buttons["Noch einmal versuchen"].waitForExistence(timeout: 20) else { break }
+                app.buttons["Noch einmal versuchen"].tap()
+            }
+            sleep(20)
+            shot("x-health")
+            // The sheet of Health belongs to another process, asking for its buttons takes too long. So: "all on", then "allow".
+            let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.505)).tap()
+            sleep(6)
+            shot("x-health-on")
+            screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1)).withOffset(CGVector(dx: 0, dy: -127)).tap()
+            sleep(8)
+            if app.staticTexts["In Apple Health gespeichert"].waitForExistence(timeout: 20) { break }
+        }
         _ = app.staticTexts["In Apple Health gespeichert"].waitForExistence(timeout: 60)
         sleep(2)
         shot("5-ergebnis")
