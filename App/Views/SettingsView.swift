@@ -59,6 +59,16 @@ struct SettingsView: View {
                     Text(store.showsDemo ? "Die Demo zeigt dasselbe wie ein echtes Training, nur mit einem simulierten Laufband. Mit Zeitraffer dauern 45 Minuten nur 45 Sekunden, das gilt ab der nächsten Demo. Zurücksetzen löscht auch Deine eigenen Demo-Einheiten. Einheiten vom Laufband bleiben."
                          : "Auf dem Startbildschirm ist nichts mehr von der Demo zu sehen. Deine Demo-Einheiten bleiben gespeichert.")
                 }
+                Section {
+                    Link("Hilfe", destination: Support.help)
+                    Link("E-Mail schreiben", destination: Support.mail)
+                    Link("Datenschutz", destination: Support.privacy)
+                    Link("Impressum", destination: Support.imprint)
+                } header: {
+                    Text("Hilfe und Datenschutz")
+                } footer: {
+                    Text("Fragen und Fehler gern an \(Support.address). Deine Trainings und Körperdaten bleiben auf Deinen Geräten und in Apple Health, PadBuddy hat keinen eigenen Server.")
+                }
                 Section("Was ist neu") {
                     ForEach(Release.all.prefix(releaseCount)) { ReleaseText(release: $0) }
                     if releaseCount < Release.all.count {

@@ -80,6 +80,11 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 - Einheit löschen (`DetailView`, `WalkCenter.delete`): immer mit Rückfrage. Hat PadBuddy etwas in Health geschrieben (`HealthExport.hasEntries`, fragt Health selbst), wählt man „Auch in Apple Health“ oder „Nur in PadBuddy“. Gelöscht wird nur, was `PadBuddyWalk` mit der Kennung dieser Einheit trägt, nie Daten anderer Quellen. Klappt das in Health nicht, bleibt die Einheit in der App stehen.
 - Bei gesperrtem iPhone kann `finishWorkout` ohne Fehler nichts speichern (https://developer.apple.com/forums/thread/825838). Darum wird nur entsperrt geschrieben, sonst beim nächsten Öffnen. Alles Geschriebene trägt `PadBuddyWalk` mit der Kennung der Einheit, vor jedem neuen Versuch werden Reste entfernt.
 
+## Hilfe und Datenschutz
+
+- Hilfe, Datenschutz und Impressum liegen im Repo `padbuddy-homepage`, die Adressen stehen in `App/Data/Support.swift`. Kontakt der App ist info@christopher-zotter.com (Wunsch von Christopher), diese Adresse darf ins Repository.
+- Apple verlangt den Link zur Datenschutzerklärung in der App (App Review Guidelines, 5.1.1). Speichert, liest oder sendet die App etwas Neues (Health-Daten, Netz, Standort, fremde Pakete), im selben Zug den App-Teil von `datenschutz.html` und bei Bedarf `hilfe.html` anpassen.
+
 ## Bauen
 
 - Gebaut wird nur in Xcode Cloud, nie bei GitHub: keine GitHub Actions anlegen (Wunsch von Christopher).
