@@ -1,4 +1,4 @@
-# Einmalig für die Bilder im App Store (Okay von Christopher, 29.12.2026). Danach wieder entfernen, nie nach main.
+# Lief einmalig am 29.12.2026 bei GitHub (Okay von Christopher). Liegt nur als Vorlage hier, für einen neuen Lauf erst fragen.
 name: Pictures
 on:
   push:
