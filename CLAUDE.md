@@ -91,7 +91,7 @@ SwiftUI, iOS 17 und watchOS 10, ohne fremde Pakete. Oberfläche auf Deutsch, Anr
 
 ## Hilfe und Datenschutz
 
-- Hilfe, Datenschutz und Impressum liegen im Repo `padbuddy-homepage`, die Adressen stehen in `App/Data/Support.swift`. Kontakt der App ist info@christopher-zotter.com (Wunsch von Christopher), diese Adresse darf ins Repository.
+- Hilfe, Datenschutz und Impressum liegen im Repo `padbuddy-homepage`, die Adressen stehen in `App/Data/Support.swift`. Kontakt der App ist info@padbuddy.de, die Seite liegt unter https://www.padbuddy.de (Wunsch von Christopher), diese Adresse darf ins Repository.
 - Apple verlangt den Link zur Datenschutzerklärung in der App (App Review Guidelines, 5.1.1). Speichert, liest oder sendet die App etwas Neues (Health-Daten, Netz, Standort, fremde Pakete), im selben Zug den App-Teil von `datenschutz.html` und bei Bedarf `hilfe.html` anpassen.
 
 ## Bauen

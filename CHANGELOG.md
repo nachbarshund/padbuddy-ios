@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.26.1 · 31.12.2026
+### Neue Adresse: padbuddy.de
+Hilfe, Datenschutz und Impressum öffnen sich jetzt auf www.padbuddy.de. Fragen schickst Du an info@padbuddy.de.
+
 ## 0.26.0 · 31.12.2026
 ### Einheit schließen
 Unter jeder Einheit steht jetzt ein Knopf „Schließen“. Damit kommst Du mit einem Tipp zurück zum Startbildschirm.
