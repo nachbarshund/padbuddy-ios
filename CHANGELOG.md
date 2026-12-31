@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 0.26.0 · 31.12.2026
+### Einheit schließen
+Unter jeder Einheit steht jetzt ein Knopf „Schließen“. Damit kommst Du mit einem Tipp zurück zum Startbildschirm.
+
 ## 0.25.1 · 29.12.2026
 ### Abschluss auch nach kurzem Training
 Nach „Abschließen“ siehst Du jetzt immer Dein Ergebnis. War das Training kürzer als 30 Sekunden, steht dort, dass es nicht gespeichert wurde.

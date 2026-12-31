@@ -99,6 +99,10 @@ struct DetailView: View {
                 .padding(20)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
             }
+            // The arrow at the top does the same, but is easily missed after a walk.
+            Button { dismiss() } label: { Label("Schließen", systemImage: "xmark") }
+                .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
+                .accessibilityHint("Zurück zum Startbildschirm")
             if isSaved {
                 Button("Einheit löschen") { ask(record) }
                     .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
