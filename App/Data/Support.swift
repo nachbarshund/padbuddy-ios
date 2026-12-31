@@ -4,9 +4,9 @@ import Foundation
 /// privacy policy inside the app (App Review Guidelines, 5.1.1) and an easy way to get in touch (1.5).
 enum Support {
     static let address = "info@padbuddy.de"
-    static let help = page("hilfe.html")
-    static let privacy = page("datenschutz.html#app")
-    static let imprint = page("impressum.html")
+    static let help = page("hilfe")
+    static let privacy = page("datenschutz#app")
+    static let imprint = page("impressum")
 
     /// The version in the subject saves a question back.
     static var mail: URL {
