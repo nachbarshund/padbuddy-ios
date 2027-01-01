@@ -3,17 +3,19 @@ import SwiftUI
 /// One line if the walk is in Apple Health, everything else waits behind it. Only problems show up on their own.
 struct HealthSummary: View {
     var record: WalkRecord
+    /// The walk has just ended. Success shows up once the steps are written as well.
+    var isSaving: Bool
     @Environment(HealthExport.self) private var health
     @State private var showsDetails = false
 
     var body: some View {
         // Not a group, so the sheet stays open when the state changes.
         VStack(alignment: .leading, spacing: 12) {
-            if isSaved {
+            if isSaved, !isSaving {
                 Button { showsDetails = true } label: { saved }
                     .buttonStyle(.plain)
                     .accessibilityHint("Zeigt Schritte und Einzelheiten")
-            } else if state == .waiting, health.isWorking, !health.isDenied {
+            } else if isSaving || (state == .waiting && health.isWorking), !health.isDenied {
                 HStack(spacing: 12) {
                     ProgressView()
                     Text("Wird in Apple Health gespeichert …").font(.system(size: 18, weight: .bold))

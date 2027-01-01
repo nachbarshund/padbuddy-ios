@@ -9,6 +9,8 @@ struct DetailView: View {
     @State private var question: Question?
     @State private var isDeleting = false
     @State private var hasFailed = false
+    /// Saving takes a second or two. If Health does not answer, nobody should be held here.
+    @State private var hasWaited = false
 
     /// Whether Apple Health has something of PadBuddy that could go as well.
     private enum Question { case demo, onlyHere, alsoInHealth }
@@ -48,9 +50,21 @@ struct DetailView: View {
         } message: {
             Text("Die Daten in Apple Health ließen sich nicht entfernen. Prüfe in der Health-App unter Deinem Profil, „Apps“ und „PadBuddy“, ob PadBuddy schreiben darf, oder lösche die Einheit nur in PadBuddy.")
         }
+        .task(id: isSaving) {
+            hasWaited = false
+            guard isSaving else { return }
+            try? await Task.sleep(for: .seconds(10))
+            if !Task.isCancelled { hasWaited = true }
+        }
         .background(.black)
         .navigationTitle("Einheit")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// This walk has just ended and is on its way to Health, with everything that belongs to it.
+    private var isSaving: Bool {
+        guard let record = center.ended, record.id == id, record.isReal else { return false }
+        return health.isWorking && health.states[id] != .skipped
     }
 
     private func content(_ record: WalkRecord, isSaved: Bool) -> some View {
@@ -86,7 +100,7 @@ struct DetailView: View {
                 .padding(20)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 28))
             } else if record.isReal {
-                HealthSummary(record: record)
+                HealthSummary(record: record, isSaving: isSaving && !hasWaited)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 10) {
@@ -103,6 +117,8 @@ struct DetailView: View {
             Button { dismiss() } label: { Label("Schließen", systemImage: "xmark") }
                 .buttonStyle(BigButtonStyle(foreground: .black, background: Theme.accent))
                 .accessibilityHint("Zurück zum Startbildschirm")
+                .disabled(isSaving && !hasWaited)
+                .opacity(isSaving && !hasWaited ? 0.5 : 1)
             if isSaved {
                 Button("Einheit löschen") { ask(record) }
                     .buttonStyle(BigButtonStyle(foreground: Theme.end, background: Theme.surface))
