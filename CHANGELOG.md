@@ -4,6 +4,10 @@ Was jede Version von PadBuddy gebracht hat, Neuestes zuerst. Die App zeigt diese
 
 Format je Version: Überschrift mit Nummer und Datum, darunter ein kurzer Titel, dann ein bis drei Sätze Beschreibung.
 
+## 1.0.1 · 01.01.2027
+### Erst speichern, dann schließen
+Solange PadBuddy Dein Training in Apple Health speichert, sind „Schließen“ und „Einheit löschen“ kurz gesperrt.
+
 ## 1.0.0 · 31.12.2026
 ### PadBuddy ist fertig für den App Store
 Die erste volle Version: Trainieren mit verbundenem Laufband oder mit selbst eingestelltem Tempo, auf iPhone und Apple Watch, gespeichert in Apple Health.
